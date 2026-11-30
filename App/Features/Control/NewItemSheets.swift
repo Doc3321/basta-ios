@@ -98,6 +98,8 @@ struct NewProductSheet: View {
     @State private var photo: Data?
     @State private var removedPhoto = false
     @State private var confirmDelete = false
+    /// The full product sheet (descriptions, options, availability, stock, photos…).
+    @State private var fullEditor = false
 
     init(
         products: ProductsModel, editing: MenuTileOut? = nil, done: @escaping (UUID) -> Void = { _ in },
@@ -171,6 +173,16 @@ struct NewProductSheet: View {
                     } footer: {
                         Text("control.product.soldOutHint")
                     }
+                    Section {
+                        Button {
+                            fullEditor = true
+                        } label: {
+                            Label("catalog.allDetails", systemImage: "slider.horizontal.3")
+                        }
+                        .disabled(products.busy)
+                    } footer: {
+                        Text("catalog.allDetailsHint")
+                    }
                 }
                 if let problem = products.problem {
                     Section {
@@ -199,6 +211,20 @@ struct NewProductSheet: View {
                 }
             }
             .navigationTitle(Text(editing == nil ? LocalizedStringKey("control.product.new") : LocalizedStringKey("control.product.edit")))
+            .sheet(isPresented: $fullEditor) {
+                if let editing {
+                    ProductEditorSheet(
+                        productID: editing.id, initial: nil,
+                        saved: { _ in
+                            done(editing.id)
+                            dismiss()
+                        },
+                        archived: { id in
+                            deleted(id, editing.name(locale: locale))
+                            dismiss()
+                        })
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

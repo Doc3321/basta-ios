@@ -1,0 +1,26 @@
+{
+ "address": null,
+ "allowed_doc_types": [],
+ "auto_mode": "off",
+ "business_kind": "exempt",
+ "connected": true,
+ "credentials_hint": null,
+ "email": null,
+ "footer_note": null,
+ "last_test_at": null,
+ "last_test_message": null,
+ "last_test_ok": null,
+ "legal_name": null,
+ "phone": null,
+ "prices_include_vat": true,
+ "provider": "demo",
+ "rules": {
+  "allocation_threshold_agorot": null,
+  "next_threshold_agorot": null,
+  "next_threshold_on": null,
+  "vat_rate_bps": 1
+ },
+ "sandbox": true,
+ "send_to_customer": true,
+ "vat_id": null
+}

@@ -1,0 +1,13 @@
+{
+ "availability": "available",
+ "connected_at": "2026-10-04T06:30:00.123456Z",
+ "error": "text",
+ "key": "garmin",
+ "kind": "oauth",
+ "last_sync_at": "2026-10-04T06:30:00.123456Z",
+ "metrics": [
+  "text"
+ ],
+ "name": "text",
+ "status": "not_connected"
+}

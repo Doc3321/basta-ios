@@ -78,10 +78,22 @@ public final class SessionModel {
 
     /// Which provider buttons to show (`GET /v1/auth/options`); none until it answers.
     public private(set) var providers: SignInProviders = .none
+    /// The deployment sends SMS codes (`AuthOptionsOut.sms`): the office SMS-code sign-in shows.
+    public private(set) var smsSignIn = false
 
+    /// Asks until the API answers (offline at launch, a blip): 1 s, 2 s, 4 s … up to 30 s apart,
+    /// so the Apple / Google buttons appear without leaving the screen. Stops when the screen's
+    /// task is cancelled.
     public func loadProviders() async {
-        if let options = try? await api.send(API.getAuthOptions()) {
-            providers = SignInProviders(options)
+        var pause = 1
+        while !Task.isCancelled {
+            if let options = try? await api.send(API.getAuthOptions()) {
+                providers = SignInProviders(options)
+                smsSignIn = options.sms
+                return
+            }
+            try? await Task.sleep(for: .seconds(pause))
+            pause = min(pause * 2, 30)
         }
     }
 

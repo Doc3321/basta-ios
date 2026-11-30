@@ -1,0 +1,27 @@
+{
+ "buttons": [],
+ "card_message": "text",
+ "day": null,
+ "delivery_fee_agorot": 1,
+ "fulfilment": null,
+ "lines": [],
+ "outcome": "text",
+ "parsed": {
+  "address": "text",
+  "card_message": "text",
+  "date": "text",
+  "fulfilment": "text",
+  "is_order": true,
+  "items": [],
+  "language": "text",
+  "place": "text",
+  "time": "text"
+ },
+ "place": "text",
+ "reason": "text",
+ "reply": "text",
+ "subtotal_agorot": 1,
+ "total_agorot": 1,
+ "window_end": null,
+ "window_start": null
+}

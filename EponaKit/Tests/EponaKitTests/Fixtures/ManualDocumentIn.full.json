@@ -1,0 +1,20 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "client_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "customer_address": "text",
+ "customer_email": "owner@example.com",
+ "customer_name": "text",
+ "customer_phone": "text",
+ "customer_vat_id": "text",
+ "doc_type": "receipt",
+ "lines": [
+  {
+   "description": "text",
+   "quantity": 1,
+   "unit_agorot": 1
+  }
+ ],
+ "payment_method": "cash",
+ "prices_include_vat": true,
+ "remarks": "text"
+}

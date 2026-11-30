@@ -15,6 +15,9 @@ struct EponaBusinessApp: App {
                 .environment(\.fmt, app.fmt)
                 .environment(\.openURL, InAppBrowser.action)
                 .tint(app.theme.accent)
+                // Universal links on the office host (Associated Domains): invites, password
+                // reset, email verification, and office paths for the signed-in app.
+                .onOpenURL { url in app.handle(universalLink: url) }
                 .task {
                     let push = app.push
                     delegate.onToken = { token in Task { await push.didRegister(token) } }

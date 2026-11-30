@@ -5,8 +5,8 @@ import SwiftUI
 // `ReceivingNumbers.tsx`): the business's Bit/PayBox receiving numbers (each added or removed at
 // once; receipts waiting for a newly added number are approved right away), which till sales
 // need a photo of the payment, the checks' windows, gallery and GPS, the receiving account's
-// name and the alerts. The Pay by QR gateway credentials stay on the web (a plain note links
-// there). Reached from More → Finance and from the payment photos queue.
+// name and the alerts, and the Pay by QR gateway (GatewayWP2.swift, write-only credentials).
+// Reached from More → Finance, from the payments settings tab and from the payment photos queue.
 
 struct ProofSettingsScreen: View {
     @Environment(AppModel.self) private var app
@@ -52,14 +52,7 @@ struct ProofSettingsView: View {
                 account
                 alerts
             }
-            Section {
-                Label("proof.settings.gatewayNote", systemImage: "qrcode")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                WebEditLink(entry: .proofSettings, title: "proof.settings.gatewayOnWeb")
-            } header: {
-                Text("proof.settings.gatewayTitle")
-            }
+            PaymentGatewaySection()
         }
         .scrollContentBackground(.hidden)
         .background(Backdrop())

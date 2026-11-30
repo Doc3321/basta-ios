@@ -1,0 +1,24 @@
+{
+ "connected": {
+  "cash": 1
+ },
+ "default_steps_goal": 1,
+ "disabled_providers": [
+  "text"
+ ],
+ "providers": [
+  {
+   "availability": "available",
+   "connected_at": "2026-10-04T06:30:00.123456Z",
+   "error": "text",
+   "key": "garmin",
+   "kind": "oauth",
+   "last_sync_at": "2026-10-04T06:30:00.123456Z",
+   "metrics": [
+    "text"
+   ],
+   "name": "text",
+   "status": "not_connected"
+  }
+ ]
+}

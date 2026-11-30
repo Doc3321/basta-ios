@@ -1,0 +1,9 @@
+{
+ "business_name": "text",
+ "expires_at": "2026-10-04T06:30:00.123456Z",
+ "has_account": true,
+ "logo_url": "text",
+ "name": "text",
+ "phone_hint": "text",
+ "primary_color": "text"
+}

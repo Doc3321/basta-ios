@@ -1,0 +1,13 @@
+{
+ "accepting_orders": true,
+ "auto_confirm": true,
+ "days_ahead": 1,
+ "intro_en": "text",
+ "intro_he": "text",
+ "pay_later": true,
+ "pay_later_methods": [
+  "cash"
+ ],
+ "pay_now": true,
+ "void_window_minutes": 1
+}

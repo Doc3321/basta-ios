@@ -76,6 +76,8 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case saleCorrections(open: UUID?)
     /// `/station/wallet`: the employee's own sales today ("דווח על טעות").
     case mySales
+    /// `/quotes/<id>`: one event quote (`/quotes/new` opens the quotes board).
+    case quote(UUID)
     /// Any screen of the Business hub (`/chain/transfers#…`, `/forecast/ordering`, …).
     case hub(HubEntry)
     /// `/learn`: "מרכז למידה" (the guided tours' topics as step cards).
@@ -90,8 +92,14 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case workerPreview(UUID?)
     /// `/reach/card/<stand id>`: the stand's "loved it?" QR card.
     case reachCard(UUID)
+    /// `/settings/branding`, `/settings/whatsapp`, `/app-builder`: the business's presence settings.
+    case presence(BusinessPresenceScreen)
     /// Anything else: the notification centre.
     case notifications
+    /// `/settings/account`: profile, password, sign-in phone, 2FA, the businesses (WP5).
+    case account
+    /// `/settings/activity`: the activity apps clients may connect (WP5).
+    case activitySettings
 
     public var id: Self { self }
 
@@ -150,6 +158,9 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["station", "restock"]: return .restock
         case ["station", "sell"], ["pos"], ["pos", "summary"], ["pos", "handover"]: return .sell
         case ["shop"]: return .orders
+        // The products (the web's catalog, with any `?…`) and the shop's setup.
+        case ["shop", "catalog"]: return .hub(.catalog)
+        case ["shop", "setup"]: return .hub(.shopSetup)
         case ["payments", "proofs"], ["payments", "proofs", "review"]:
             return .proofs(open: query["open"].flatMap(UUID.init(uuidString:)))
         case ["ops", "stock"]: return .stockHub
@@ -170,7 +181,12 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["ops", "sale-corrections"]:
             return .saleCorrections(open: query["open"].flatMap(UUID.init(uuidString:)))
         case ["station", "wallet"]: return .mySales
+        case ["settings", "account"]: return .account
+        case ["settings", "activity"]: return .activitySettings
         default: break
+        }
+        if parts.count == 2, parts[0] == "quotes" {
+            return UUID(uuidString: parts[1]).map(DeepLink.quote) ?? .hub(.quotes)
         }
         if parts.count == 3, parts[0] == "shop", parts[1] == "workers" {
             return UUID(uuidString: parts[2]).map(DeepLink.shopWorker) ?? .hub(.shopWorkers)
@@ -193,6 +209,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         if parts.count == 3, parts[0] == "reach", parts[1] == "card", let stand = UUID(uuidString: parts[2]) {
             return .reachCard(stand)
         }
+        if let screen = BusinessPresenceScreen.forWebPath(parts) { return .presence(screen) }
         if let entry = HubEntry.forWebPath(url) { return .hub(entry) }
         return .notifications
     }

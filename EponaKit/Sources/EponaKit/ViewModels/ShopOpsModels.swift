@@ -230,6 +230,13 @@ public final class WorkerBoardModel {
 
     public var queryKey: String { let r = range; return "\(r.start)|\(r.end)" }
 
+    /// Reads the workers again after one was added or edited (WP5's details form).
+    public func reloadWorkers() async {
+        if let list = try? await api.send(API.listShopWorkers()) {
+            workers = list.filter { $0.archived != true }
+        }
+    }
+
     public func load() async {
         if workers.isEmpty, let list = try? await api.send(API.listShopWorkers()) {
             workers = list.filter { $0.archived != true }

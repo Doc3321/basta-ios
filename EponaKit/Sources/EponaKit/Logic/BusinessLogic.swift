@@ -23,6 +23,8 @@ public enum HubEntry: String, CaseIterable, Sendable, Hashable, Identifiable {
     /// The shop's back room (the web's `/shop/*` tabs): the delivery run, the production list,
     /// clock shifts, the workers' sales report and the ready-made products.
     case deliveries, production, shopShifts, shopWorkers, shopSetup
+    /// "מוצרים" (`/shop/catalog`): every product with the full product sheet.
+    case catalog
     /// The payments ledger (`/payments`), the stands comparison (`/chain/compare`) and the office
     /// team (`/settings/staff`).
     case payments, compare, staff
@@ -31,7 +33,7 @@ public enum HubEntry: String, CaseIterable, Sendable, Hashable, Identifiable {
 
     public var section: HubSection {
         switch self {
-        case .deliveries, .production, .shopShifts, .shopWorkers, .shopSetup: .operations
+        case .deliveries, .production, .shopShifts, .shopWorkers, .shopSetup, .catalog: .operations
         case .quotes, .subscriptions, .giftCards, .waOrdering, .preorders: .sales
         case .transfers, .supplySplit, .factors, .rules, .stallToday: .operations
         case .menu, .stock, .stands, .markdowns, .ordering, .supplierOrder, .decisions: .operations
@@ -75,7 +77,7 @@ public enum HubEntry: String, CaseIterable, Sendable, Hashable, Identifiable {
         case .opsSettings: ["pos", "chain"]
         case .proofSettings: ["pos"]
         // The web's shop pages gate on `shop` (orders) or `pos` (the till's workers and shifts).
-        case .deliveries, .production, .shopSetup: ["shop"]
+        case .deliveries, .production, .shopSetup, .catalog: ["shop"]
         case .shopShifts, .shopWorkers: ["pos"]
         // The web's nav: payments with its feature, the comparison under the chain; the team
         // is in settings for every business (no feature switch).
@@ -110,7 +112,7 @@ public enum HubEntry: String, CaseIterable, Sendable, Hashable, Identifiable {
         case .opsSettings: ["ops:manage"]
         case .proofSettings: ["payments:manage"]
         case .deliveries, .production: ["shop:read"]
-        case .shopShifts, .shopWorkers, .shopSetup: ["shop:manage"]
+        case .shopShifts, .shopWorkers, .shopSetup, .catalog: ["shop:manage"]
         case .payments: ["payments:read"]
         case .compare: ["chain:read"]
         case .staff: ["staff:manage"]
@@ -157,6 +159,7 @@ extension HubEntry {
         case .shopShifts: "shop/shifts"
         case .shopWorkers: "shop/workers"
         case .shopSetup: "shop/setup"
+        case .catalog: "shop/catalog"
         case .payments: "payments"
         case .compare: "chain/compare"
         case .staff: "settings/staff"

@@ -1,0 +1,31 @@
+{
+ "active": true,
+ "capacity": 1,
+ "class_type_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "credits": 1,
+ "description": "text",
+ "ends_on": "2026-10-04",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "package",
+ "name": "text",
+ "price_agorot": 1,
+ "public": true,
+ "public_url": "text",
+ "remaining": 1,
+ "slug": "text",
+ "sold": 1,
+ "starts_on": "2026-10-04",
+ "unlocks": {
+  "community_channel": "text",
+  "content": [
+   "text"
+  ],
+  "features": [
+   "text"
+  ]
+ },
+ "valid_days": 1,
+ "weekly_limit": 1
+}

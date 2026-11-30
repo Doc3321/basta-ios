@@ -1,0 +1,34 @@
+{
+ "client_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "company_name": "text",
+ "company_vat_id": "text",
+ "contact_email": "owner@example.com",
+ "contact_name": "text",
+ "contact_phone": "text",
+ "delivery_fee_agorot": 1,
+ "deposit_pct": 1,
+ "discount_agorot": 1,
+ "event_date": "2026-10-04",
+ "event_time": "text",
+ "event_type": "wedding",
+ "intro": "text",
+ "lines": [
+  {
+   "description": "text",
+   "details": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "unit_agorot": 1
+  }
+ ],
+ "locale": "he",
+ "photo_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "prices_include_vat": true,
+ "setup_fee_agorot": 1,
+ "terms": "text",
+ "title": "text",
+ "valid_until": "2026-10-04",
+ "venue": "text"
+}

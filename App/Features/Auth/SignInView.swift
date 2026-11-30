@@ -26,12 +26,17 @@ struct OfficeSignInView: View {
     @Environment(Theme.self) private var theme
     @Environment(\.openURL) private var openURL
     @State private var webPage: WebPage?
+    /// Forgot password, in the app (`PasswordResetFlow`).
+    @State private var forgot = false
+    /// The office SMS-code sign-in instead of the password (when the API sends SMS).
+    @State private var method: Method = .password
     @State private var email = ""
     @State private var password = ""
     @State private var showPassword = false
     @FocusState private var field: Field?
 
     enum Field { case email, password }
+    enum Method: Hashable { case password, sms }
 
     var body: some View {
         let session = app.session
@@ -49,6 +54,19 @@ struct OfficeSignInView: View {
                             .font(.body)
                             .foregroundStyle(BrandColor.inkMuted)
                     }
+                    if session.smsSignIn {
+                        Picker("signIn.method.label", selection: $method) {
+                            Text("signIn.method.password").tag(Method.password)
+                            Text("signIn.method.sms").tag(Method.sms)
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: method) { _, _ in session.problem = nil }
+                    }
+                    if session.smsSignIn && method == .sms {
+                        SmsSignInForm()
+                        // Google / Apple refusals land on the session.
+                        if let problem = session.problem { ProblemBanner(error: problem) }
+                    } else {
                     VStack(spacing: Space.s3) {
                         TextField("field.emailOrPhone", text: $email)
                             .accessibilityIdentifier("signIn.email")
@@ -108,15 +126,14 @@ struct OfficeSignInView: View {
                     .accessibilityIdentifier("signIn.submit")
                     .disabled(session.busy || email.isEmpty || password.isEmpty)
                     .sensoryFeedback(.error, trigger: session.problem != nil) { _, new in new }
+                    }
 
                     if session.providers.any {
                         ProviderButtons(providers: session.providers)
                     }
 
                     HStack {
-                        Button("signIn.forgot") {
-                            webPage = WebPage(url: app.environment.officeWeb.appendingPathComponent("forgot-password"))
-                        }
+                        Button("signIn.forgot") { forgot = true }
                         Spacer()
                         // Opening a business happens in Safari, outside the app: the web office
                         // holds the plans (App Store guideline 3.1.1).
@@ -143,6 +160,9 @@ struct OfficeSignInView: View {
         .task { await app.session.loadProviders() }
         .sheet(item: $webPage) { page in
             SafariSheet(url: page.url).ignoresSafeArea()
+        }
+        .sheet(isPresented: $forgot) {
+            PasswordResetFlow { forgot = false }
         }
     }
 

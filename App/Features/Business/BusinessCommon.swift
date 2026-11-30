@@ -42,6 +42,7 @@ enum HubCopy {
         case .shopShifts: "hub.shopShifts"
         case .shopWorkers: "hub.shopWorkers"
         case .shopSetup: "hub.shopSetup"
+        case .catalog: "catalog.title"
         case .payments: "hub.payments"
         case .compare: "hub.compare"
         case .staff: "hub.staff"
@@ -84,6 +85,7 @@ enum HubCopy {
         case .shopShifts: "clock"
         case .shopWorkers: "person.2.badge.gearshape"
         case .shopSetup: "plus.square.on.square"
+        case .catalog: "shippingbox.circle"
         case .payments: "creditcard"
         case .compare: "chart.bar.xaxis"
         case .staff: "person.2.badge.key"
@@ -164,7 +166,8 @@ struct HubDestination: View {
         case .shopShifts: ShopShiftsScreen()
         case .shopWorkers: ShopWorkersScreen()
         case .shopSetup: ShopSetupScreen()
-        case .payments: PaymentsLedgerScreen()
+        case .catalog: ShopCatalogScreen()
+        case .payments: PaymentsTabsScreen()
         case .compare: ChainCompareScreen()
         case .staff: OfficeStaffScreen()
         }

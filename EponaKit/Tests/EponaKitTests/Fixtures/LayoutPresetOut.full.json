@@ -1,0 +1,13 @@
+{
+ "active": true,
+ "key": "classic",
+ "tab_count": 1,
+ "tabs": [
+  {
+   "icon": "text",
+   "key": "text",
+   "label_en": "text",
+   "label_he": "text"
+  }
+ ]
+}

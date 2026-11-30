@@ -29,6 +29,12 @@ struct DeepLinkDestination: View {
         case .stockReports: ControlDestination(route: .stockReports, scope: scope)
         case .saleCorrections: ControlDestination(route: .saleCorrections, scope: scope)
         case .mySales: MySalesView()
+        case .quote(let id):
+            if Set(scope.hub.sections(app.session.capabilities).flatMap { $0.entries }).contains(.quotes) {
+                QuoteDetailView(model: scope.quotes, id: id)
+            } else {
+                NotificationCenterView(scope: scope)
+            }
         case .forecast: ForecastView(model: scope.forecast)
         case .briefing: BriefingView(model: scope.briefing).navigationTitle(Text("briefing.title"))
         case .hub(let entry):
@@ -38,6 +44,7 @@ struct DeepLinkDestination: View {
                 NotificationCenterView(scope: scope)
             }
         case .learn: LearnCenterScreen()
+        case .presence(let screen): PresenceDestination(screen: screen)
         case .handovers: HandoverTimelineView(model: scope.handovers)
         case .openDay: ControlDestination(route: .openDay(worker: nil, branch: nil), scope: scope)
         case .competitions: CompetitionsView(model: scope.competitions)
@@ -54,6 +61,8 @@ struct DeepLinkDestination: View {
         case .stockHub: StockLinkScreen(scope: scope)
         case .workerPreview(let id): WorkerPreviewLinkScreen(workerID: id)
         case .reachCard(let id): ReachCardLinkScreen(branchID: id)
+        case .account: AccountSettingsScreen()
+        case .activitySettings: ActivitySettingsScreen()
         case .controlCenter, .station, .opsHub, .notifications:
             NotificationCenterView(scope: scope)
         }

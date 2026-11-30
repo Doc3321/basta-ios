@@ -837,6 +837,15 @@ struct EmployeeDetailView: View {
                 .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
                 .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
             VStack(spacing: Space.s2) {
+                // Name, phone, rates for the estimates, stands, active (WP5's details form).
+                if caps.manageShop {
+                    WorkerDetailsButton(workerID: d.workerId) {
+                        Task {
+                            await model.load()
+                            await app.scope?.employees.load()
+                        }
+                    }
+                }
                 if caps.isOwner {
                     Button {
                         owner = OwnerSheet(model: MakeOwnerModel(

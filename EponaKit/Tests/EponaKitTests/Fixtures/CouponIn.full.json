@@ -1,0 +1,11 @@
+{
+ "active": true,
+ "amount_off_agorot": 1,
+ "code": "text",
+ "expires_on": "2026-10-04",
+ "max_redemptions": 1,
+ "percent_off": 1,
+ "product_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ]
+}

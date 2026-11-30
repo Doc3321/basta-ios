@@ -54,6 +54,10 @@ targets:
       properties:
         aps-environment: $(APS_ENVIRONMENT)
         com.apple.developer.applesignin: [Default]
+        # Universal links: invites (/invite, /join/*), password reset and email verification on
+        # the office host open the app (`AuthLink`), once the web serves
+        # https://app.eponaapp.com/.well-known/apple-app-site-association naming this app id.
+        com.apple.developer.associated-domains: ["applinks:app.eponaapp.com"]
     info:
       path: App/Info.plist
       properties:

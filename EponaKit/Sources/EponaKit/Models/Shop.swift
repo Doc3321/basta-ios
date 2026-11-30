@@ -676,6 +676,22 @@ public struct ShopOrderOut: Codable, Sendable, Hashable, Identifiable {
     public let totalAgorot: Int
     public let windowEnd: Int?
     public let windowStart: Int?
+    // The order sheet's details (read tolerantly; the screens hide what is absent).
+    public let deliveryFeeAgorot: Int?
+    public let discountAgorot: Int?
+    /// Content edits are still allowed (before the sale day's cutoff, not paid online).
+    public let editable: Bool?
+    public let events: [ShopOrderEventOut]?
+    public let locationNameEn: String?
+    public let locationNameHe: String?
+    /// `cash`, `bit`, `card`, `online`, …; nil while unpaid.
+    public let paymentMethod: String?
+    public let recipientPhone: String?
+    /// The staff's internal note (`PATCH /v1/shop/orders/{id}`).
+    public let staffNote: String?
+    public let subtotalAgorot: Int?
+    public let zoneNameEn: String?
+    public let zoneNameHe: String?
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case address
@@ -693,6 +709,25 @@ public struct ShopOrderOut: Codable, Sendable, Hashable, Identifiable {
         case totalAgorot = "total_agorot"
         case windowEnd = "window_end"
         case windowStart = "window_start"
+        case deliveryFeeAgorot = "delivery_fee_agorot"
+        case discountAgorot = "discount_agorot"
+        case editable, events
+        case locationNameEn = "location_name_en"
+        case locationNameHe = "location_name_he"
+        case paymentMethod = "payment_method"
+        case recipientPhone = "recipient_phone"
+        case staffNote = "staff_note"
+        case subtotalAgorot = "subtotal_agorot"
+        case zoneNameEn = "zone_name_en"
+        case zoneNameHe = "zone_name_he"
+    }
+
+    /// The pickup place or delivery zone's name in the app's language.
+    public func placeName(locale: String) -> String? {
+        let he = locationNameHe ?? zoneNameHe
+        let en = locationNameEn ?? zoneNameEn
+        if locale == "en", let en, !en.isEmpty { return en }
+        return (he?.isEmpty == false) ? he : nil
     }
 }
 

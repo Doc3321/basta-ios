@@ -342,6 +342,13 @@ enum ProblemCopy {
         "account-deletion-blocked": "problem.account-deletion-blocked",
         "shop-transfer-short": "problem.shop-transfer-short",
         "shop-no-reward": "problem.shop-no-reward",
+        // Shop orders and products.
+        "shop-already-paid": "problem.shop-already-paid",
+        "shop-no-buyer": "problem.shop-no-buyer",
+        "shop-not-paid": "problem.shop-not-paid",
+        "shop-no-recipient": "problem.shop-no-recipient",
+        "shop-order-locked": "problem.shop-order-locked",
+        "file-scan-pending": "problem.file-scan-pending",
         "preorder-product-twice": "problem.preorder-product-twice",
         "preorder-stand-twice": "problem.preorder-stand-twice",
         "stall-overlap": "problem.stall-overlap",

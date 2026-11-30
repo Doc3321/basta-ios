@@ -388,6 +388,8 @@ struct OfficeStaffView: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: OfficeStaffModel
     @State private var removing: StaffOut?
+    /// "באילו דוכנים" for a stand-limited member without a worker (WP5).
+    @State private var standsFor: StaffOut?
 
     private var isOwner: Bool { app.session.capabilities.isOwner }
     private var me: UUID? { app.session.me?.user.id }
@@ -418,6 +420,19 @@ struct OfficeStaffView: View {
                 Text("staff.subtitle")
             }
             inviteSection
+            // Custom roles and the stand role templates (owners, like the web's RolesManager).
+            if isOwner {
+                Section {
+                    NavigationLink {
+                        StaffRolesScreen()
+                    } label: {
+                        Label("team.roles.title", systemImage: "person.badge.key")
+                    }
+                } footer: {
+                    Text("team.roles.linkHint")
+                }
+                .listRowBackground(BrandColor.surface)
+            }
             Section("staff.pending") {
                 if model.invites.isEmpty {
                     Text("staff.noInvites").foregroundStyle(BrandColor.inkMuted)
@@ -455,6 +470,11 @@ struct OfficeStaffView: View {
         .sheet(isPresented: Binding(get: { model.verify.asking }, set: { if !$0 { model.verify.dismiss() } })) {
             ReverifySheet(step: model.verify)
         }
+        .sheet(item: $standsFor) { member in
+            StaffStandsSheet(member: member) { _ in
+                Task { await model.load() }
+            }
+        }
     }
 
     private func memberRow(_ member: StaffOut) -> some View {
@@ -478,6 +498,10 @@ struct OfficeStaffView: View {
                 }
                 .disabled(model.busyID != nil)
                 HStack(spacing: Space.s2) {
+                    if RoleRules.picksStands(member, roles: model.roles) {
+                        Button("team.stands.button", systemImage: "mappin.and.ellipse") { standsFor = member }
+                            .accessibilityHint(Text("team.stands.buttonHint \(member.branchIds?.count ?? 0)"))
+                    }
                     if StaffRules.canSendCode(member, viewerIsOwner: isOwner, viewerUserID: me) {
                         Button("staff.sendCode", systemImage: "message") { Task { await model.sendLoginCode(member) } }
                             .accessibilityHint(Text("staff.sendCodeHint \(member.signinPhoneHint ?? "")"))

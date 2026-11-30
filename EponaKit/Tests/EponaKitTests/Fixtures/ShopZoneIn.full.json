@@ -1,0 +1,28 @@
+{
+ "active": true,
+ "areas": [
+  "text"
+ ],
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "fee_agorot": 1,
+ "free_over_agorot": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "min_order_agorot": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "slots": [
+  {
+   "active": true,
+   "capacity": 1,
+   "end_minute": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "start_minute": 1,
+   "weekdays": [
+    1
+   ]
+  }
+ ],
+ "weekdays": [
+  1
+ ]
+}

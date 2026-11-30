@@ -1,0 +1,11 @@
+{
+ "active": true,
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "commission_bps": 1,
+ "google_email": "text",
+ "hourly_rate_agorot": 1,
+ "name": "text",
+ "phone": "text"
+}

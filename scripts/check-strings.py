@@ -43,6 +43,8 @@ AREAS = {
     "copilot", "team",
     # The app's own rating ask.
     "rating",
+    # The shop's back office: products, the shop's setup.
+    "catalog", "shopSetup",
 }
 # Literals that look like copy keys but aren't: SF Symbols and storage keys.
 NOT_COPY = {

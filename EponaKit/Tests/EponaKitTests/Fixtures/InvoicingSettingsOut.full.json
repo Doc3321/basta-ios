@@ -1,0 +1,28 @@
+{
+ "address": "text",
+ "allowed_doc_types": [
+  "receipt"
+ ],
+ "auto_mode": "off",
+ "business_kind": "exempt",
+ "connected": true,
+ "credentials_hint": "text",
+ "email": "text",
+ "footer_note": "text",
+ "last_test_at": "2026-10-04T06:30:00.123456Z",
+ "last_test_message": "text",
+ "last_test_ok": true,
+ "legal_name": "text",
+ "phone": "text",
+ "prices_include_vat": true,
+ "provider": "demo",
+ "rules": {
+  "allocation_threshold_agorot": 1,
+  "next_threshold_agorot": 1,
+  "next_threshold_on": "2026-10-04",
+  "vat_rate_bps": 1
+ },
+ "sandbox": true,
+ "send_to_customer": true,
+ "vat_id": "text"
+}

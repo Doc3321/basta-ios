@@ -44,6 +44,9 @@ final class AppModel {
     /// Where a tapped push (or a bell row) asked to go; `MainTabView` switches tab or presents
     /// the screen and clears it.
     var pendingRoute: DeepLink?
+    /// A sign-in flow a universal link opened (invite, reset, verify email): a sheet over
+    /// whatever shows (`AuthLinkSheet`, `AppModel.handle(universalLink:)`).
+    var authLink: AuthLink?
     private let images = NSCache<NSString, UIImage>()
 
     init() {

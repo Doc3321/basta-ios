@@ -61,31 +61,42 @@ public struct QuoteOut: Codable, Sendable, Hashable, Identifiable {
     public let acceptedAt: Date?
     public let acceptedName: String?
     public let changeRequest: String?
+    public let clientId: UUID?
     public let companyName: String?
+    public let companyVatId: String?
     public let contactEmail: String?
     public let contactName: String
     public let contactPhone: String?
     public let deliveryFeeAgorot: Int
     public let depositAgorot: Int
+    public let depositDocumentId: UUID?
     public let depositPaidAt: Date?
+    public let depositPct: Int?
     public let discountAgorot: Int
     public let eventDate: LocalDate?
     public let eventTime: String?
     public let eventType: EventType
     public let events: [QuoteEventOut]
+    public let finalDocumentId: UUID?
     public let id: UUID
+    public let intro: String?
     public let lines: [QuoteLineOut]
     public let linkExpiresAt: Date?
+    public let locale: String?
     public let netAgorot: Int
     public let number: Int
+    public let photos: [QuotePhotoOut]?
+    public let pricesIncludeVat: Bool?
     public let publicPath: String?
     public let sentAt: Date?
     public let setupFeeAgorot: Int
     public let status: QuoteStatus
+    public let terms: String?
     public let title: String
     public let totalAgorot: Int
     public let validUntil: LocalDate?
     public let vatAgorot: Int
+    public let vatRateBps: Int?
     public let venue: String?
     public let viewedAt: Date?
 
@@ -93,28 +104,37 @@ public struct QuoteOut: Codable, Sendable, Hashable, Identifiable {
         case acceptedAt = "accepted_at"
         case acceptedName = "accepted_name"
         case changeRequest = "change_request"
+        case clientId = "client_id"
         case companyName = "company_name"
+        case companyVatId = "company_vat_id"
         case contactEmail = "contact_email"
         case contactName = "contact_name"
         case contactPhone = "contact_phone"
         case deliveryFeeAgorot = "delivery_fee_agorot"
         case depositAgorot = "deposit_agorot"
+        case depositDocumentId = "deposit_document_id"
         case depositPaidAt = "deposit_paid_at"
+        case depositPct = "deposit_pct"
         case discountAgorot = "discount_agorot"
         case eventDate = "event_date"
         case eventTime = "event_time"
         case eventType = "event_type"
-        case events, id, lines
+        case events
+        case finalDocumentId = "final_document_id"
+        case id, intro, lines
         case linkExpiresAt = "link_expires_at"
+        case locale
         case netAgorot = "net_agorot"
-        case number
+        case number, photos
+        case pricesIncludeVat = "prices_include_vat"
         case publicPath = "public_path"
         case sentAt = "sent_at"
         case setupFeeAgorot = "setup_fee_agorot"
-        case status, title
+        case status, terms, title
         case totalAgorot = "total_agorot"
         case validUntil = "valid_until"
         case vatAgorot = "vat_agorot"
+        case vatRateBps = "vat_rate_bps"
         case venue
         case viewedAt = "viewed_at"
     }
@@ -136,12 +156,15 @@ public struct QuoteEventOut: Codable, Sendable, Hashable {
 public struct QuoteLineOut: Codable, Sendable, Hashable {
     public let description: String
     public let details: String?
+    public let productId: UUID?
     public let quantity: Int
     public let totalAgorot: Int
     public let unitAgorot: Int
 
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case description, details, quantity
+        case description, details
+        case productId = "product_id"
+        case quantity
         case totalAgorot = "total_agorot"
         case unitAgorot = "unit_agorot"
     }
@@ -222,10 +245,14 @@ public struct InvoiceDocumentsOut: Codable, Sendable, Hashable {
 
 /// spec: InvoiceDocumentOut
 public struct InvoiceDocumentOut: Codable, Sendable, Hashable, Identifiable {
+    public let allocationNumber: String?
+    public let allocationRequired: Bool?
     public let attempts: Int
     public let branchName: String?
     public let clientId: UUID?
     public let createdAt: Date
+    public let creditOfId: UUID?
+    public let creditedById: UUID?
     public let customerEmail: String?
     public let customerName: String
     public let customerPhone: String?
@@ -238,6 +265,8 @@ public struct InvoiceDocumentOut: Codable, Sendable, Hashable, Identifiable {
     public let lines: [DocLineOut]
     public let number: String?
     public let provider: String?
+    public let remarks: String?
+    public let sourceType: String?
     public let status: InvoiceStatus
     public let totalAgorot: Int
     public let vatAgorot: Int
@@ -246,10 +275,14 @@ public struct InvoiceDocumentOut: Codable, Sendable, Hashable, Identifiable {
     public var reachable: Bool { clientId != nil || customerPhone != nil || customerEmail != nil }
 
     enum CodingKeys: String, CodingKey, CaseIterable {
+        case allocationNumber = "allocation_number"
+        case allocationRequired = "allocation_required"
         case attempts
         case branchName = "branch_name"
         case clientId = "client_id"
         case createdAt = "created_at"
+        case creditOfId = "credit_of_id"
+        case creditedById = "credited_by_id"
         case customerEmail = "customer_email"
         case customerName = "customer_name"
         case customerPhone = "customer_phone"
@@ -259,7 +292,9 @@ public struct InvoiceDocumentOut: Codable, Sendable, Hashable, Identifiable {
         case id
         case issueDate = "issue_date"
         case lastError = "last_error"
-        case lines, number, provider, status
+        case lines, number, provider, remarks
+        case sourceType = "source_type"
+        case status
         case totalAgorot = "total_agorot"
         case vatAgorot = "vat_agorot"
     }
@@ -305,11 +340,19 @@ public struct CommerceSettingsOut: Codable, Sendable, Hashable {
 /// Only the fields sent change (`exclude_none` on the API).
 /// spec: CommerceSettingsIn
 public struct CommerceSettingsIn: Codable, Sendable, Hashable {
+    public var waConfirmByReply: Bool?
+    public var waNewCustomers: Bool?
     public var waOrdering: Bool?
 
-    public init(waOrdering: Bool?) { self.waOrdering = waOrdering }
+    public init(waOrdering: Bool? = nil, waConfirmByReply: Bool? = nil, waNewCustomers: Bool? = nil) {
+        self.waOrdering = waOrdering
+        self.waConfirmByReply = waConfirmByReply
+        self.waNewCustomers = waNewCustomers
+    }
 
     enum CodingKeys: String, CodingKey, CaseIterable {
+        case waConfirmByReply = "wa_confirm_by_reply"
+        case waNewCustomers = "wa_new_customers"
         case waOrdering = "wa_ordering"
     }
 }

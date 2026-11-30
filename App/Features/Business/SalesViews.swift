@@ -2,6 +2,7 @@ import EponaKit
 import SwiftUI
 
 // Sales and finance: event quotes, invoices, subscriptions, gift cards, WhatsApp ordering.
+// The builders, settings and simulator these screens open live in the *WP2.swift files.
 
 // MARK: quotes
 
@@ -64,6 +65,8 @@ struct QuotesView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     @Bindable var model: QuotesModel
+    @State private var building = false
+    @State private var opened: QuoteRoute?
 
     var body: some View {
         List {
@@ -95,13 +98,29 @@ struct QuotesView: View {
                     NavigationLink(value: QuoteRoute(id: q.id)) { QuoteCardRow(quote: q) }
                 }
             }
-            Section {
-                WebEditLink(entry: .quotes, title: "quotes.newOnWeb")
+            if model.loaded {
+                QuoteUpcomingSection(fulfilments: model.fulfilments)
             }
         }
         .navigationTitle(Text("hub.quotes"))
         .navigationDestination(for: QuoteRoute.self) { route in
             QuoteDetailView(model: model, id: route.id)
+        }
+        .navigationDestination(item: $opened) { route in
+            QuoteDetailView(model: model, id: route.id)
+        }
+        .toolbar {
+            if app.session.capabilities.manageShop {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("quotes.builder.new", systemImage: "plus") { building = true }
+                }
+            }
+        }
+        .sheet(isPresented: $building) {
+            QuoteBuilderSheet(quote: nil) { out in
+                Task { await model.saved(out) }
+                opened = QuoteRoute(id: out.id)
+            }
         }
         .refreshable { await model.load() }
         .task { await model.load() }
@@ -158,11 +177,15 @@ struct QuoteCardRow: View {
 struct QuoteDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
+    @Environment(\.dismiss) private var dismiss
     let model: QuotesModel
     let id: UUID
     @State private var quote: QuoteOut?
     @State private var link: URL?
     @State private var sent = false
+    @State private var editing = false
+    @State private var deleting = false
+    @State private var copied: QuoteRoute?
 
     var body: some View {
         let canManage = app.session.capabilities.manageShop
@@ -251,9 +274,10 @@ struct QuoteDetailView: View {
                 } header: {
                     Text("quotes.customerLink")
                 }
-                if canManage && !QuoteMoves.allowed(from: q.status).isEmpty {
+                QuoteDocumentsSection(model: model, quote: q, canManage: canManage) { quote = $0 }
+                if canManage && !QuoteBuilderRules.moves(from: q.status).isEmpty {
                     Section("quotes.moves") {
-                        ForEach(QuoteMoves.allowed(from: q.status), id: \.self) { target in
+                        ForEach(QuoteBuilderRules.moves(from: q.status), id: \.self) { target in
                             Button(role: target == .declined ? .destructive : nil) {
                                 Task { if let out = await model.move(q.id, to: target) { quote = out } }
                             } label: {
@@ -281,7 +305,48 @@ struct QuoteDetailView: View {
         }
         .navigationTitle(Text(quote?.title ?? ""))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { detailToolbar(canManage: canManage) }
+        .sheet(isPresented: $editing) {
+            QuoteBuilderSheet(quote: quote) { out in
+                quote = out
+                Task { await model.saved(out) }
+            }
+        }
+        .navigationDestination(item: $copied) { route in
+            QuoteDetailView(model: model, id: route.id)
+        }
+        .confirmationDialog(Text("quotes.builder.deleteConfirm"), isPresented: $deleting, titleVisibility: .visible) {
+            Button("quotes.builder.delete", role: .destructive) {
+                Task { if await model.delete(id) { dismiss() } }
+            }
+            Button("action.cancel", role: .cancel) {}
+        }
+        .refreshable { if let out = await model.detail(id) { quote = out } }
         .task { quote = await model.detail(id) }
+    }
+
+    /// Edit (while the content can change), duplicate, delete.
+    @ToolbarContentBuilder
+    private func detailToolbar(canManage: Bool) -> some ToolbarContent {
+        if canManage, let q = quote {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    if QuoteBuilderRules.editable(q.status) {
+                        Button { editing = true } label: { IconLabel(title: "quotes.builder.edit", symbol: "pencil") }
+                    }
+                    Button { duplicate(q.id) } label: { IconLabel(title: "quotes.builder.duplicate", symbol: "plus.square.on.square") }
+                    Button(role: .destructive) { deleting = true } label: { IconLabel(title: "quotes.builder.delete", symbol: "trash") }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .disabled(model.busy)
+                .accessibilityLabel(Text("quotes.builder.more"))
+            }
+        }
+    }
+
+    private func duplicate(_ id: UUID) {
+        Task { if let out = await model.duplicate(id) { copied = QuoteRoute(id: out.id) } }
     }
 
     private func amountRow(_ title: LocalizedStringKey, _ agorot: Int) -> some View {
@@ -323,6 +388,8 @@ struct InvoicesView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     @Bindable var model: InvoicesModel
+    @State private var creating = false
+    @State private var crediting: InvoiceDocumentOut?
 
     var body: some View {
         let canManage = app.session.capabilities.permissions.contains("payments:manage")
@@ -361,13 +428,35 @@ struct InvoicesView: View {
                     Text("invoices.none").foregroundStyle(BrandColor.inkMuted)
                 }
                 ForEach(model.docs) { doc in
-                    InvoiceRow(doc: doc, canManage: canManage, busy: model.busy.contains(doc.id), model: model)
+                    InvoiceRow(doc: doc, canManage: canManage, busy: model.busy.contains(doc.id), model: model) { crediting = doc }
                 }
             }
         }
         .searchable(text: $model.search, prompt: Text("invoices.search"))
         .onSubmit(of: .search) { Task { await model.load() } }
         .navigationTitle(Text("hub.invoices"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink {
+                    InvoicingSettingsScreen(invoices: model)
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel(Text("invoices.settings.title"))
+            }
+            if canManage {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("invoices.manual.new", systemImage: "plus") { creating = true }
+                }
+            }
+        }
+        .sheet(isPresented: $creating) {
+            NavigationStack { ManualDocumentSheet(model: model) }
+        }
+        .sheet(item: $crediting) { doc in
+            NavigationStack { CreditNoteSheet(model: model, doc: doc) }
+                .presentationDetents([.medium])
+        }
         .refreshable { await model.load() }
         .task { await model.load() }
         .onChange(of: model.range) { _, _ in Task { await model.load() } }
@@ -382,6 +471,7 @@ struct InvoiceRow: View {
     let canManage: Bool
     let busy: Bool
     let model: InvoicesModel
+    var credit: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
@@ -406,6 +496,14 @@ struct InvoiceRow: View {
             if doc.demo {
                 Text("invoices.demo").font(.caption2).foregroundStyle(BrandColor.warning)
             }
+            if doc.creditedById != nil {
+                Text("invoices.credited").font(.caption2).foregroundStyle(BrandColor.inkMuted)
+            }
+            if let allocation = doc.allocationNumber {
+                Text("invoices.allocation \(Bidi.ltr(allocation))").font(.caption2).foregroundStyle(BrandColor.inkMuted)
+            } else if doc.allocationRequired == true {
+                Text("invoices.allocationMissing").font(.caption2).foregroundStyle(BrandColor.warning)
+            }
             if doc.status == .failed, let error = doc.lastError {
                 Text("invoices.failedWhy \(error) \(doc.attempts)").font(.caption).foregroundStyle(BrandColor.danger)
             }
@@ -420,6 +518,11 @@ struct InvoiceRow: View {
                 }
                 if canManage && InvoiceRules.canResend(doc) {
                     Button("invoices.resend", systemImage: "paperplane") { Task { await model.resend(doc) } }
+                        .buttonStyle(.glass)
+                        .disabled(busy)
+                }
+                if canManage && model.canCredit(doc) {
+                    Button("invoices.credit.title", systemImage: "arrow.uturn.backward", role: .destructive, action: credit)
                         .buttonStyle(.glass)
                         .disabled(busy)
                 }
@@ -439,6 +542,12 @@ struct SubscriptionsView: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: SubscriptionsModel
     @State private var cancelling: ShopSubscriptionOut?
+    @State private var editingPlan: PlanSheetItem?
+
+    struct PlanSheetItem: Identifiable {
+        let id = UUID()
+        let plan: SubPlanOut?
+    }
 
     var body: some View {
         let canManage = app.session.capabilities.manageShop
@@ -468,9 +577,19 @@ struct SubscriptionsView: View {
                     }
                 }
             }
+            if let run = model.lastRun {
+                NoticeBannerText(text: run.created == 0 ? Text("subscriptions.run.none") : Text("subscriptions.run.created \(run.created)"))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    .task(id: run) {
+                        try? await Task.sleep(for: .seconds(5))
+                        model.lastRun = nil
+                    }
+            }
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
             }
+            SubscriptionPlansSection(model: model, canManage: canManage) { plan in editingPlan = PlanSheetItem(plan: plan) }
             Section {
                 Picker("subscriptions.show", selection: $model.filter) {
                     Text("subscriptions.current").tag(String?.none)
@@ -529,6 +648,26 @@ struct SubscriptionsView: View {
             }
         }
         .navigationTitle(Text("hub.subscriptions"))
+        .toolbar {
+            if canManage {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await model.runNow() }
+                    } label: {
+                        if model.running {
+                            ProgressView()
+                        } else {
+                            Label("subscriptions.run.now", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
+                    .disabled(model.running)
+                }
+            }
+        }
+        .sheet(item: $editingPlan) { item in
+            NavigationStack { SubscriptionPlanSheet(model: model, plan: item.plan) }
+        }
+        .sensoryFeedback(.success, trigger: model.lastRun) { _, new in new != nil }
         .refreshable { await model.load() }
         .task { await model.load() }
         .confirmationDialog(Text("subscriptions.cancelTitle"), isPresented: Binding(get: { cancelling != nil }, set: { if !$0 { cancelling = nil } }), titleVisibility: .visible, presenting: cancelling) { sub in
@@ -598,6 +737,9 @@ struct GiftCardsView: View {
     @State private var code = ""
     @State private var issuing = false
     @State private var voiding: GiftCardOut?
+    @State private var reissuing: GiftCardOut?
+    @State private var reason = ""
+    @State private var showingCode = false
 
     var body: some View {
         let canManage = app.session.capabilities.manageShop
@@ -658,6 +800,26 @@ struct GiftCardsView: View {
                         if canManage && GiftCardRules.canVoid(card) {
                             Button("giftCards.void", systemImage: "nosign", role: .destructive) { voiding = card }
                         }
+                        if canManage && card.status == "active" {
+                            Button("giftCards.reissue", systemImage: "arrow.triangle.2.circlepath") {
+                                reason = ""
+                                reissuing = card
+                            }
+                            .tint(BrandColor.info)
+                        }
+                    }
+                    .contextMenu {
+                        if canManage && card.status == "active" {
+                            Button {
+                                reason = ""
+                                reissuing = card
+                            } label: {
+                                IconLabel(title: "giftCards.reissue", symbol: "arrow.triangle.2.circlepath")
+                            }
+                        }
+                        if canManage && GiftCardRules.canVoid(card) {
+                            Button(role: .destructive) { voiding = card } label: { IconLabel(title: "giftCards.void", symbol: "nosign") }
+                        }
                     }
                 }
             }
@@ -674,6 +836,25 @@ struct GiftCardsView: View {
         .task { await model.load() }
         .sheet(isPresented: $issuing, onDismiss: { model.forgetIssued() }) {
             NavigationStack { GiftIssueSheet(model: model) { issuing = false } }
+        }
+        .sheet(isPresented: $showingCode, onDismiss: { model.forgetIssued() }) {
+            NavigationStack { GiftIssueSheet(model: model, title: "giftCards.reissue") { showingCode = false } }
+        }
+        .alert(
+            Text("giftCards.reissueTitle \(reissuing?.last4 ?? "")"),
+            isPresented: Binding(get: { reissuing != nil }, set: { if !$0 { reissuing = nil } }),
+            presenting: reissuing
+        ) { card in
+            TextField("giftCards.reason", text: $reason)
+            Button("giftCards.reissue") {
+                let why = reason
+                Task {
+                    if await model.reissue(card, reason: String(why.prefix(200))) { showingCode = true }
+                }
+            }
+            Button("action.back", role: .cancel) {}
+        } message: { _ in
+            Text("giftCards.reissueBody")
         }
         .confirmationDialog(Text("giftCards.voidTitle"), isPresented: Binding(get: { voiding != nil }, set: { if !$0 { voiding = nil } }), titleVisibility: .visible, presenting: voiding) { card in
             Button("giftCards.void", role: .destructive) { Task { await model.void(card, reason: nil) } }
@@ -700,6 +881,7 @@ enum GiftCopy {
 struct GiftIssueSheet: View {
     @Environment(\.fmt) private var fmt
     let model: GiftCardsModel
+    var title: LocalizedStringKey = "giftCards.issue"
     let done: () -> Void
     @State private var amount = ""
     @State private var buyer = ""
@@ -734,7 +916,7 @@ struct GiftIssueSheet: View {
                 }
             }
         }
-        .navigationTitle(Text("giftCards.issue"))
+        .navigationTitle(Text(title))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(model.issued != nil)
         .toolbar {
@@ -755,7 +937,7 @@ struct GiftIssueSheet: View {
 
 // MARK: WhatsApp ordering
 
-/// The switch and the latest messages understood as orders (read only).
+/// The switches, the latest messages understood as orders, the simulator and how it works.
 struct WaOrderingView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
@@ -769,6 +951,7 @@ struct WaOrderingView: View {
                     Label("waOrders.toggle", systemImage: "message.badge")
                 }
                 .disabled(!canManage || model.saving || model.settings == nil)
+                WaSettingsRows(model: model, canManage: canManage)
             } footer: {
                 Text("waOrders.hint")
             }
@@ -798,7 +981,8 @@ struct WaOrderingView: View {
                     }
                 }
             }
-            Section { WebEditLink(entry: .waOrdering) }
+            WaSimulatorSection(model: model, canManage: canManage)
+            WaHowSection()
         }
         .navigationTitle(Text("hub.waOrdering"))
         .refreshable { await model.load() }

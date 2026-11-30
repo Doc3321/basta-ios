@@ -1,0 +1,11 @@
+{
+ "connected_at": "2026-10-04T06:30:00.123456Z",
+ "display_phone": "text",
+ "enabled": true,
+ "mode": "live",
+ "number": "shared",
+ "opted_in": 1,
+ "opted_out": 1,
+ "photo_logging": true,
+ "quick_logging": true
+}

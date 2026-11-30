@@ -1,0 +1,21 @@
+{
+ "accent_color": "text",
+ "app_name": "text",
+ "app_url": "text",
+ "assistant_name": null,
+ "contrast": {
+  "accent_ratio": 1.5,
+  "accent_text": "text",
+  "ok": true,
+  "primary_ratio": 1.5,
+  "primary_text": "text",
+  "problems": []
+ },
+ "default_locale": "text",
+ "display_font": "text",
+ "has_logo": true,
+ "icons_version": null,
+ "primary_color": "text",
+ "short_name": "text",
+ "theme": {}
+}

@@ -1,0 +1,44 @@
+{
+ "buttons": [
+  "text"
+ ],
+ "card_message": "text",
+ "day": "2026-10-04",
+ "delivery_fee_agorot": 1,
+ "fulfilment": "text",
+ "lines": [
+  {
+   "line_total_agorot": 1,
+   "name": "text",
+   "options_label": "text",
+   "quantity": 1
+  }
+ ],
+ "outcome": "text",
+ "parsed": {
+  "address": "text",
+  "card_message": "text",
+  "date": "text",
+  "fulfilment": "text",
+  "is_order": true,
+  "items": [
+   {
+    "options": [
+     "text"
+    ],
+    "phrase": "text",
+    "quantity": 1
+   }
+  ],
+  "language": "text",
+  "place": "text",
+  "time": "text"
+ },
+ "place": "text",
+ "reason": "text",
+ "reply": "text",
+ "subtotal_agorot": 1,
+ "total_agorot": 1,
+ "window_end": 1,
+ "window_start": 1
+}

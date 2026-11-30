@@ -1,0 +1,13 @@
+{
+ "account_hint": "text",
+ "connected": true,
+ "demo": true,
+ "last_test_at": "2026-10-04T06:30:00.123456Z",
+ "last_test_message": "text",
+ "last_test_ok": true,
+ "provider": "demo",
+ "required_fields": {
+  "key": 1
+ },
+ "sandbox": true
+}

@@ -5,9 +5,7 @@ import Foundation
 extension API {
     // MARK: the stands (`chain/router.py`, `shop/branches_router.py`)
 
-    /// Every stand with its map point, hours, managers, and who can manage
-    /// (`can_manage`, `members`). Archived stands are listed with `archived_at`.
-    public static func listChainBranches() -> Endpoint<BranchesOut> { .init(.get, "/v1/chain/branches") }
+    // listChainBranches() lives in Endpoints.swift (now returns hours, managers, can_manage, members).
     /// The built-in cities (a stand picked by city sits on its centre).
     public static func listChainCities() -> Endpoint<[CityOut]> { .init(.get, "/v1/chain/cities") }
     /// The stand's map point (city or coordinates), code and presence radius. Whole-chain

@@ -40,6 +40,9 @@ struct RootView: View {
                     .zIndex(3)
             }
         }
+        .sheet(item: Binding(get: { app.authLink }, set: { app.authLink = $0 })) { link in
+            AuthLinkSheet(link: link)
+        }
         .animation(Motion.snappy(reduceMotion), value: app.session.phase)
         .animation(Motion.snappy(reduceMotion), value: app.lock.locked)
         .onChange(of: app.session.phase) { _, phase in

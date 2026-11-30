@@ -487,11 +487,15 @@ struct ShopWorkersScreen: View {
 }
 
 /// "עובדים": the owner's sales leaderboard for the period (estimates, not payroll) and every
-/// worker, each opening their own report. Adding workers, PINs and roles stay on the employees
-/// screen (`EmployeesView`).
+/// worker, each opening their own report. Managers add a worker or edit one's details, rates and
+/// stands here (`WorkerFormSheet`); owners export the period's report. Invites and roles stay on
+/// the employees screen (`EmployeesView`).
 struct ShopWorkersView: View {
     @Environment(\.fmt) private var fmt
+    @Environment(AppModel.self) private var app
     @Bindable var model: WorkerBoardModel
+    /// The details form (WP5): a worker's id, or nil for a new one.
+    @State private var editing: WorkerFormTarget?
 
     var body: some View {
         List {
@@ -514,6 +518,11 @@ struct ShopWorkersView: View {
                         }
                     }
                 }
+                Section {
+                    WorkerExportButton(start: model.range.start, end: model.range.end)
+                } footer: {
+                    Text("team.export.footer")
+                }
             }
             Section("shopWorkers.workers") {
                 if model.workers.isEmpty {
@@ -530,7 +539,36 @@ struct ShopWorkersView: View {
                             if !w.active { ToneBadge(text: Text("shopWorkers.inactive"), tone: .neutral) }
                         }
                     }
+                    .swipeActions(edge: .trailing) {
+                        if app.session.capabilities.manageShop {
+                            Button("team.worker.edit", systemImage: "square.and.pencil") {
+                                editing = WorkerFormTarget(workerID: w.id)
+                            }
+                            .tint(BrandColor.meadow)
+                        }
+                    }
+                    .contextMenu {
+                        if app.session.capabilities.manageShop {
+                            Button("team.worker.editDetails", systemImage: "square.and.pencil") {
+                                editing = WorkerFormTarget(workerID: w.id)
+                            }
+                        }
+                    }
                 }
+            }
+        }
+        .toolbar {
+            if app.session.capabilities.manageShop {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("team.worker.new", systemImage: "person.badge.plus") {
+                        editing = WorkerFormTarget(workerID: nil)
+                    }
+                }
+            }
+        }
+        .sheet(item: $editing) { target in
+            WorkerFormSheet(workerID: target.workerID) { _ in
+                Task { await model.reloadWorkers() }
             }
         }
         .background(Backdrop())
@@ -664,21 +702,13 @@ struct WorkerReportView: View {
 
 // MARK: ready-made products
 
+/// `/shop/setup`: the setup's sections (`ShopSetupWP1.swift`), the ready-made products among them.
 struct ShopSetupScreen: View {
-    @Environment(AppModel.self) private var app
-    @State private var model: ShopTemplatesModel?
-
-    var body: some View {
-        Group {
-            if let model { ShopTemplatesView(model: model) } else { ProgressView() }
-        }
-        .task { if model == nil { model = ShopTemplatesModel(api: app.api) } }
-    }
+    var body: some View { ShopSetupHubView() }
 }
 
 /// "מוצרים מוכנים" (the web's `TemplatesCard`): one tap adds a product to the shop, always
-/// without a price; until the shop is on, the screen says so. The rest of the shop's settings
-/// stay on the web.
+/// without a price; until the shop is on, the screen says so.
 struct ShopTemplatesView: View {
     @Bindable var model: ShopTemplatesModel
 
@@ -717,7 +747,7 @@ struct ShopTemplatesView: View {
         }
         .background(Backdrop())
         .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.shopSetup"))
+        .navigationTitle(Text("shopSetup.templates"))
         .refreshable { await model.load() }
         .task { if model.templates == nil { await model.load() } }
     }

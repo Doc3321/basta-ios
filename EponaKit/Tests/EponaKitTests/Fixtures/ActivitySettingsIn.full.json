@@ -1,0 +1,6 @@
+{
+ "default_steps_goal": 1,
+ "disabled_providers": [
+  "garmin"
+ ]
+}

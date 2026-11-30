@@ -1,0 +1,12 @@
+{
+ "address": "text",
+ "auto_mode": "off",
+ "business_kind": "exempt",
+ "email": "owner@example.com",
+ "footer_note": "text",
+ "legal_name": "text",
+ "phone": "text",
+ "prices_include_vat": true,
+ "send_to_customer": true,
+ "vat_id": "text"
+}

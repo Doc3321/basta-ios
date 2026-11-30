@@ -1,0 +1,9 @@
+{
+ "count_by": "item",
+ "enabled": true,
+ "punches_needed": 1,
+ "reward_amount_agorot": 1,
+ "reward_kind": "free_item",
+ "title_en": "text",
+ "title_he": "text"
+}

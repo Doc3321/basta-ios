@@ -1,0 +1,32 @@
+{
+ "active": true,
+ "corporate": true,
+ "description_en": "text",
+ "description_he": "text",
+ "frequency": "weekly",
+ "fulfilment": "pickup",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "items": [
+  {
+   "options": {
+    "key": 1
+   },
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "items_label_en": "text",
+ "items_label_he": "text",
+ "list_price_agorot": 1,
+ "location_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "name_en": "text",
+ "name_he": "text",
+ "payment_modes": [
+  "online"
+ ],
+ "position": 1,
+ "price_agorot": 1,
+ "slot_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "subscribers": 1,
+ "weekday": 1
+}

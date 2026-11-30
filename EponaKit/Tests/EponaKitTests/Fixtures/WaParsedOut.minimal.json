@@ -1,0 +1,11 @@
+{
+ "address": "text",
+ "card_message": "text",
+ "date": "text",
+ "fulfilment": "text",
+ "is_order": true,
+ "items": [],
+ "language": "text",
+ "place": "text",
+ "time": "text"
+}

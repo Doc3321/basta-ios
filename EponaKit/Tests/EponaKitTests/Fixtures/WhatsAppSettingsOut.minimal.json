@@ -1,0 +1,11 @@
+{
+ "connected_at": null,
+ "display_phone": null,
+ "enabled": true,
+ "mode": "live",
+ "number": "shared",
+ "opted_in": 1,
+ "opted_out": 1,
+ "photo_logging": true,
+ "quick_logging": true
+}

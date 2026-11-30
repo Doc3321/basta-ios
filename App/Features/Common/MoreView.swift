@@ -287,6 +287,20 @@ struct SettingsView: View {
                     }
                 }
             }
+            // "אפליקציות פעילות": what clients may connect and the default steps goal (WP5).
+            if !app.session.capabilities.employee, app.session.capabilities.permissions.contains("settings:manage") {
+                Section {
+                    NavigationLink {
+                        ActivitySettingsScreen()
+                    } label: {
+                        Label("settings.activity.title", systemImage: "figure.walk")
+                    }
+                } footer: {
+                    Text("settings.activity.settingsHint")
+                }
+            }
+            // The business's presence: branding, WhatsApp, the app builder (WP6).
+            PresenceSettingsSection()
             // "My goal today" for each worker or stand (`ops:manage`, like the web's /ops/settings).
             if app.session.capabilities.manageOps, !app.session.capabilities.employee {
                 Section {
@@ -298,8 +312,11 @@ struct SettingsView: View {
                 }
             }
             Section {
-                Button("settings.account", systemImage: "person.crop.circle") {
-                    openURL(app.environment.officeWeb.appendingPathComponent("settings/account"))
+                // Profile, password, sign-in phone, 2FA and the businesses: native (WP5).
+                NavigationLink {
+                    AccountSettingsScreen()
+                } label: {
+                    Label("settings.account", systemImage: "person.crop.circle")
                 }
                 NavigationLink(value: MoreView.Route.deleteAccount) {
                     Label("settings.deleteAccount", systemImage: "person.crop.circle.badge.minus")

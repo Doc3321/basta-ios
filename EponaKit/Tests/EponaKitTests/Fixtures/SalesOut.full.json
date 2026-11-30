@@ -1,0 +1,46 @@
+{
+ "active_subscriptions": 1,
+ "buyers": 1,
+ "by_day": [
+  {
+   "count": 1,
+   "day": "2026-10-04",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_product": [
+  {
+   "count": 1,
+   "kind": "text",
+   "name": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "revenue_agorot": 1
+  }
+ ],
+ "challenges": [
+  {
+   "capacity": 1,
+   "ends_on": "2026-10-04",
+   "name": "text",
+   "participants": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "revenue_agorot": 1,
+   "starts_on": "2026-10-04"
+  }
+ ],
+ "coupons": [
+  {
+   "code": "text",
+   "discount_agorot": 1,
+   "redeemed": 1
+  }
+ ],
+ "days": 1,
+ "discounts_agorot": 1,
+ "gross_agorot": 1,
+ "mrr_agorot": 1,
+ "net_agorot": 1,
+ "payments": 1,
+ "platform_fees_agorot": 1,
+ "refunds_agorot": 1
+}

@@ -94,6 +94,16 @@ struct PortfolioSheet: View {
                         Text("portfolio.hidden \(hidden)")
                     }
                 }
+                // "התחבר לעסק קיים" (WP5); a new business is opened on the web only (3.1.1).
+                Section {
+                    NavigationLink {
+                        LinkBusinessScreen()
+                    } label: {
+                        Label("portfolio.link.title", systemImage: "link.badge.plus")
+                    }
+                } footer: {
+                    Text("portfolio.link.rowHint")
+                }
             }
             .navigationTitle(Text("portfolio.title"))
             .navigationBarTitleDisplayMode(.inline)
