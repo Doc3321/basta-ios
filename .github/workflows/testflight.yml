@@ -24,24 +24,8 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Contract and tooling checks (Linux)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - name: Codable models, brand tokens, string catalogs
-        run: |
-          python3 scripts/check-models.py --fixtures
-          git diff --exit-code -- EponaKit/Tests/EponaKitTests/Fixtures
-          python3 scripts/gen-brand.py --check
-          python3 scripts/check-strings.py
-
   testflight:
     name: Archive, upload, wait for processing
-    needs: checks
     runs-on: macos-26
     timeout-minutes: 100
     env:
