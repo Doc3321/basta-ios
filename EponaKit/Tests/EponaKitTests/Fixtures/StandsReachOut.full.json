@@ -1,0 +1,15 @@
+{
+ "broadcasts_on": true,
+ "business": "text",
+ "logo_url": "text",
+ "stands": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "city": "text",
+   "fans": 1,
+   "fans_total": 1,
+   "name": "text",
+   "url": "text"
+  }
+ ]
+}

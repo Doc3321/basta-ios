@@ -1,0 +1,142 @@
+{
+ "absences": [
+  {
+   "distance_bucket": "<100",
+   "ended_at": "2026-10-04T06:30:00.123456Z",
+   "minutes": 1,
+   "started_at": "2026-10-04T06:30:00.123456Z"
+  }
+ ],
+ "actual_agorot": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "branch_name": "text",
+ "bundle": "text",
+ "can_manage": true,
+ "can_set_role": true,
+ "closed": true,
+ "day": "2026-10-04",
+ "discounts": [
+  {
+   "amount_agorot": 1,
+   "at": "2026-10-04T06:30:00.123456Z",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "note": "text",
+   "pct": 1,
+   "reason": "text",
+   "reviewed": true
+  }
+ ],
+ "expected_agorot": 1,
+ "expected_lines": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "total_agorot": 1,
+   "units": 1
+  }
+ ],
+ "google_email": "text",
+ "history": [
+  {
+   "at": "2026-10-04T06:30:00.123456Z",
+   "by": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "kind": "text",
+   "note": "text",
+   "product_en": "text",
+   "product_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "invite": "pending",
+ "left": 1,
+ "name": "text",
+ "number": 1,
+ "on_shift": true,
+ "opened_at": "2026-10-04T06:30:00.123456Z",
+ "phone_hint": "text",
+ "photo_url": "text",
+ "presence": {
+  "away_min": 1,
+  "since": "2026-10-04T06:30:00.123456Z",
+  "state": "inside"
+ },
+ "products": [
+  {
+   "allocated": 1,
+   "eta_at": "2026-10-04T06:30:00.123456Z",
+   "eta_confidence": "high",
+   "eta_min": 1,
+   "kind": "text",
+   "left": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "sold": 1,
+   "station_left": 1,
+   "status": "good",
+   "supplied": 1
+  }
+ ],
+ "received_confirmed_at": "2026-10-04T06:30:00.123456Z",
+ "remaining_lines": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "total_agorot": 1,
+   "units": 1
+  }
+ ],
+ "remaining_value_agorot": 1,
+ "sales_agorot": 1,
+ "sales_count": 1,
+ "sold": 1,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "good",
+ "stock_value_agorot": 1,
+ "supplied": 1,
+ "till": {
+  "bit_agorot": 1,
+  "card_agorot": 1,
+  "cash_agorot": 1,
+  "cash_expected_agorot": 1,
+  "held_agorot": 1,
+  "held_count": 1,
+  "other_agorot": 1,
+  "paybox_agorot": 1
+ },
+ "transfers": [
+  {
+   "batch": "text",
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "day": "2026-10-04",
+   "decided_at": "2026-10-04T06:30:00.123456Z",
+   "expires_at": "2026-10-04T06:30:00.123456Z",
+   "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "from_name": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "photo_url": "text",
+   "product_en": "text",
+   "product_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "sentence_en": "text",
+   "sentence_he": "text",
+   "source": "text",
+   "status": "pending",
+   "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "to_name": "text"
+  }
+ ],
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

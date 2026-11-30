@@ -1,0 +1,6 @@
+{
+ "allowed": true,
+ "block": "quiet_hours",
+ "next_allowed": "2026-10-04T06:30:00.123456Z",
+ "overridable": true
+}

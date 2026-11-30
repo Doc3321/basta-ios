@@ -1,0 +1,36 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "client_uuid": "text",
+ "combos": [
+  {
+   "combo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "instruments": [
+  {
+   "code": "text",
+   "kind": "text"
+  }
+ ],
+ "items": [
+  {
+   "discount_agorot": 1,
+   "discount_note": "text",
+   "discount_reason": "text",
+   "name": "text",
+   "options": [
+    "text"
+   ],
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "unit_price_agorot": 1
+  }
+ ],
+ "method": "cash",
+ "phone": "text",
+ "redeem_reward": true,
+ "shift_uuid": "text",
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "tip_agorot": 1
+}

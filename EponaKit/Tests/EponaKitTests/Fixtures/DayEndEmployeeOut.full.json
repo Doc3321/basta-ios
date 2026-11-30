@@ -1,0 +1,19 @@
+{
+ "bit_agorot": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "card_agorot": 1,
+ "cash_sales_agorot": 1,
+ "closed_at": "2026-10-04T06:30:00.123456Z",
+ "counted_cash_agorot": 1,
+ "difference_agorot": 1,
+ "expected_cash_agorot": 1,
+ "name": "text",
+ "paybox_agorot": 1,
+ "sales_count": 1,
+ "status": "ok",
+ "stock_left": 1,
+ "total_sales_agorot": 1,
+ "units_sold": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

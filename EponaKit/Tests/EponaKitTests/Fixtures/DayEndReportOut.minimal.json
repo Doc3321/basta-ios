@@ -1,0 +1,30 @@
+{
+ "day": "2026-10-04",
+ "discrepancies": 1,
+ "discrepancy_agorot": 1,
+ "employees": [],
+ "generated_at": "2026-10-04T06:30:00.123456Z",
+ "payments": {
+  "buckets": [],
+  "total_agorot": 1,
+  "transactions": 1,
+  "unresolved": 1,
+  "verified_agorot": 1,
+  "verified_count": 1
+ },
+ "summary": {
+  "bit_agorot": 1,
+  "bonuses_agorot": 1,
+  "card_agorot": 1,
+  "cash_agorot": 1,
+  "discounts_agorot": 1,
+  "expenses_agorot": 1,
+  "goods_agorot": 1,
+  "net_agorot": 1,
+  "paybox_agorot": 1,
+  "revenue_agorot": 1,
+  "units": 1,
+  "wages_agorot": 1
+ },
+ "warnings": []
+}

@@ -1,0 +1,137 @@
+{
+ "alerts": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "day": "2026-10-04",
+   "facts": {
+    "key": 1
+   },
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "read": true,
+   "resolved": true,
+   "rule": "text",
+   "severity": "text"
+  }
+ ],
+ "branch": {
+  "active": true,
+  "address": "text",
+  "archived_at": "2026-10-04T06:30:00.123456Z",
+  "city": "text",
+  "city_key": "text",
+  "code": "text",
+  "hours": {
+   "key": 1
+  },
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "is_default": true,
+  "lat": 1.5,
+  "lng": 1.5,
+  "managers": [
+   {
+    "name": "text",
+    "user_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  ],
+  "name": "text",
+  "open_now": true,
+  "phone": "text",
+  "position": 1,
+  "presence_radius_m": 1
+ },
+ "channels": {
+  "online": true
+ },
+ "daily": [
+  {
+   "day": "2026-10-04",
+   "online_agorot": 1,
+   "stall_agorot": 1
+  }
+ ],
+ "hourly": [
+  {
+   "agorot": 1,
+   "hour": 1
+  }
+ ],
+ "of": 1,
+ "rank": 1,
+ "shifts": [
+  {
+   "closed_at": "2026-10-04T06:30:00.123456Z",
+   "difference_agorot": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "opened_at": "2026-10-04T06:30:00.123456Z",
+   "person": "text",
+   "sales": 1
+  }
+ ],
+ "stats": {
+  "active": true,
+  "avg_basket_agorot": 1,
+  "city": "text",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "name": "text",
+  "online_agorot": 1,
+  "open_hours": 1.5,
+  "per_open_hour_agorot": 1,
+  "previous_agorot": 1,
+  "sales_agorot": 1,
+  "stall_agorot": 1,
+  "top_products": [
+   {
+    "agorot": 1,
+    "name": "text",
+    "quantity": 1
+   }
+  ],
+  "transactions": 1
+ },
+ "today": {
+  "active": true,
+  "alerts": 1,
+  "cash_difference_agorot": 1,
+  "city": "text",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "last_week_agorot": 1,
+  "lat": 1.5,
+  "lng": 1.5,
+  "low_stock": [
+   {
+    "left": 1,
+    "product": "text"
+   }
+  ],
+  "name": "text",
+  "on_shift": [
+   "text"
+  ],
+  "online_agorot": 1,
+  "open_now": true,
+  "open_shifts": 1,
+  "orders_waiting": 1,
+  "sales_agorot": 1,
+  "sold_out": [
+   "text"
+  ],
+  "transactions": 1
+ },
+ "top_products": [
+  {
+   "agorot": 1,
+   "name": "text",
+   "quantity": 1
+  }
+ ],
+ "workers": [
+  {
+   "name": "text",
+   "revenue_agorot": 1,
+   "sales": 1,
+   "voids": 1
+  }
+ ]
+}

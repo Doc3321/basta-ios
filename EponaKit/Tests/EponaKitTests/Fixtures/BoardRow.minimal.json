@@ -1,0 +1,21 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "by_method": {},
+ "cash_expected_agorot": 1,
+ "discounts_agorot": 1,
+ "discounts_count": 1,
+ "kinds": [],
+ "last_sale_at": null,
+ "left_expected": 1,
+ "missing": null,
+ "on_shift_since": null,
+ "products": [],
+ "sales_agorot": 1,
+ "sales_count": 1,
+ "station_id": null,
+ "status": "text",
+ "supplied": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

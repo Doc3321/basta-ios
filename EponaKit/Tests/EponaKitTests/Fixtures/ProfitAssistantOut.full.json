@@ -1,0 +1,31 @@
+{
+ "can_answer": true,
+ "expenses_today": 1,
+ "products_total": 1,
+ "products_with_cost": 1,
+ "questions": [
+  {
+   "amounts": [
+    1
+   ],
+   "key": "text",
+   "kind": "product_cost",
+   "labels": [
+    "text"
+   ],
+   "name_en": "text",
+   "name_he": "text",
+   "options": [
+    {
+     "amount_agorot": 1,
+     "basis": "similar",
+     "pct": 1
+    }
+   ],
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "sold_units": 1
+  }
+ ],
+ "wage_set": true
+}

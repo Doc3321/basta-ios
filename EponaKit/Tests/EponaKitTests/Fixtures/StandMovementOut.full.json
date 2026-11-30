@@ -1,0 +1,14 @@
+{
+ "at": "2026-10-04T06:30:00.123456Z",
+ "by": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "note": "text",
+ "product_en": "text",
+ "product_he": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "reason": "text",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

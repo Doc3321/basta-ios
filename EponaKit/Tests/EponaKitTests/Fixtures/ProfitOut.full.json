@@ -1,0 +1,71 @@
+{
+ "end": "2026-10-04",
+ "exempt": true,
+ "missing_cost": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "products": [
+  {
+   "avg_price_agorot": 1,
+   "cost_agorot": 1,
+   "goods_agorot": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "net_agorot": 1,
+   "net_revenue_agorot": 1,
+   "per_unit_agorot": 1,
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "revenue_agorot": 1,
+   "share_agorot": 1,
+   "units": 1,
+   "waste_agorot": 1,
+   "waste_units": 1
+  }
+ ],
+ "since": "2026-10-04T06:30:00.123456Z",
+ "stands": [
+  {
+   "bonuses_agorot": 1,
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "expenses_agorot": 1,
+   "goods_agorot": 1,
+   "labor_agorot": 1,
+   "margin_pct": 1.5,
+   "name": "text",
+   "net_agorot": 1,
+   "net_revenue_agorot": 1,
+   "per_unit_agorot": 1,
+   "revenue_agorot": 1,
+   "units": 1,
+   "vat_agorot": 1,
+   "waste_agorot": 1
+  }
+ ],
+ "start": "2026-10-04",
+ "summary": {
+  "bonuses_agorot": 1,
+  "daily_wage_agorot": 1,
+  "expenses_agorot": 1,
+  "flowers_agorot": 1,
+  "net_agorot": 1,
+  "revenue_agorot": 1,
+  "wages_agorot": 1,
+  "worker_days": 1
+ },
+ "totals": {
+  "bonuses_agorot": 1,
+  "expenses_agorot": 1,
+  "goods_agorot": 1,
+  "labor_agorot": 1,
+  "margin_pct": 1.5,
+  "net_agorot": 1,
+  "net_revenue_agorot": 1,
+  "per_unit_agorot": 1,
+  "revenue_agorot": 1,
+  "units": 1,
+  "vat_agorot": 1,
+  "waste_agorot": 1
+ },
+ "vat_bps": 1
+}

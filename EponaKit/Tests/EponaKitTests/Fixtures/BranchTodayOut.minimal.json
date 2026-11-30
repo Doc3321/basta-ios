@@ -1,0 +1,20 @@
+{
+ "active": true,
+ "alerts": 1,
+ "cash_difference_agorot": null,
+ "city": null,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "last_week_agorot": 1,
+ "lat": null,
+ "lng": null,
+ "low_stock": [],
+ "name": "text",
+ "on_shift": [],
+ "online_agorot": 1,
+ "open_now": true,
+ "open_shifts": 1,
+ "orders_waiting": 1,
+ "sales_agorot": 1,
+ "sold_out": [],
+ "transactions": 1
+}

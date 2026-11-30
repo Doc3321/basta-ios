@@ -1,0 +1,31 @@
+{
+ "ai_drafted": true,
+ "audience": "all",
+ "body": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "channels": [
+  "text"
+ ],
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "demo": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "occasion_key": "text",
+ "product_ids": [
+  "text"
+ ],
+ "send_at": "2026-10-04T06:30:00.123456Z",
+ "sent_at": "2026-10-04T06:30:00.123456Z",
+ "stats": {
+  "push": 1,
+  "recipients": 1,
+  "skipped": 1,
+  "sms": 1,
+  "whatsapp": 1
+ },
+ "status": "draft",
+ "tag": "text",
+ "title": "text",
+ "urgent": true,
+ "url": "text"
+}

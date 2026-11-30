@@ -1,0 +1,17 @@
+{
+ "change_request": null,
+ "company_name": null,
+ "contact_name": "text",
+ "deposit_agorot": 1,
+ "event_date": null,
+ "event_type": "wedding",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "number": 1,
+ "sent_at": null,
+ "status": "draft",
+ "title": "text",
+ "total_agorot": 1,
+ "updated_at": "2026-10-04T06:30:00.123456Z",
+ "venue": null,
+ "viewed_at": null
+}

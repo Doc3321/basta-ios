@@ -1,0 +1,57 @@
+{
+ "branches": [
+  {
+   "key": "value"
+  }
+ ],
+ "day": "2026-10-04",
+ "generated_at": "2026-10-04T06:30:00.123456Z",
+ "header": {
+  "by_method": {
+   "cash": 1
+  },
+  "cash_in_field_agorot": 1,
+  "closed_stations": 1,
+  "missing_units": 1,
+  "on_shift": 1,
+  "online_agorot": 1,
+  "pending_requests": 1,
+  "sales_count": 1,
+  "total_agorot": 1
+ },
+ "rows": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "by_method": {
+    "cash": 1
+   },
+   "cash_expected_agorot": 1,
+   "discounts_agorot": 1,
+   "discounts_count": 1,
+   "kinds": [
+    {
+     "name": "text",
+     "quantity": 1
+    }
+   ],
+   "last_sale_at": "2026-10-04T06:30:00.123456Z",
+   "left_expected": 1,
+   "missing": 1,
+   "on_shift_since": "2026-10-04T06:30:00.123456Z",
+   "products": [
+    {
+     "name": "text",
+     "quantity": 1
+    }
+   ],
+   "sales_agorot": 1,
+   "sales_count": 1,
+   "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "status": "text",
+   "supplied": 1,
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "worker_name": "text"
+  }
+ ]
+}

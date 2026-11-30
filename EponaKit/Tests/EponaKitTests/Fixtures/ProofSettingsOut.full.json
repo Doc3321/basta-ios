@@ -1,0 +1,23 @@
+{
+ "account_names": [
+  "text"
+ ],
+ "account_phone": "text",
+ "account_phones": [
+  "text"
+ ],
+ "alert_push": true,
+ "alert_whatsapp_phone": "text",
+ "amount_tolerance_agorot": 1,
+ "capture_window_minutes": 1,
+ "cash_threshold_agorot": 1,
+ "gallery_allowed": true,
+ "gps_enabled": true,
+ "gps_radius_m": 1,
+ "missing_grace_minutes": 1,
+ "near_duplicate_bits": 1,
+ "photo_methods": [
+  "bit"
+ ],
+ "time_window_minutes": 1
+}

@@ -1,0 +1,34 @@
+{
+ "actions": [],
+ "as_of": "2026-10-04T06:30:00.123456Z",
+ "bunches_left": 1,
+ "bunches_supplied": 1,
+ "day": "2026-10-04",
+ "discounts_agorot": 1,
+ "discounts_count": 1,
+ "forecast_agorot": 1,
+ "held_agorot": 1,
+ "pending_transfers": [],
+ "recorded_agorot": 1,
+ "sales_count": 1,
+ "scoped": true,
+ "stands": [],
+ "suggestions": [],
+ "thresholds": {
+  "green_pct": 1,
+  "red_pct": 1,
+  "red_units": 1
+ },
+ "till": {
+  "bit_agorot": 1,
+  "card_agorot": 1,
+  "cash_agorot": 1,
+  "cash_expected_agorot": 1,
+  "held_agorot": 1,
+  "held_count": 1,
+  "paybox_agorot": 1
+ },
+ "top_stand": null,
+ "workers_active": 1,
+ "workers_total": 1
+}

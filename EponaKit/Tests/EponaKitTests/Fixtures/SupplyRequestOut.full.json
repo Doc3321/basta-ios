@@ -1,0 +1,30 @@
+{
+ "approved_quantity": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "day": "2026-10-04",
+ "decided_at": "2026-10-04T06:30:00.123456Z",
+ "decision_note": "text",
+ "external_quantity": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "note": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "product_name": "text",
+ "quantity": 1,
+ "received_at": "2026-10-04T06:30:00.123456Z",
+ "received_quantity": 1,
+ "source_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "text",
+ "transfers": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "km": 1.5,
+   "quantity": 1,
+   "transfer_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

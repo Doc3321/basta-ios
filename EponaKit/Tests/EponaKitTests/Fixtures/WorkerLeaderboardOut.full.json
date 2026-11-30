@@ -1,0 +1,26 @@
+{
+ "end": "2026-10-04",
+ "estimate_note": "text",
+ "rows": [
+  {
+   "average_agorot": 1,
+   "cash_difference_agorot": 1,
+   "commission_estimate_agorot": 1,
+   "hours": 1.5,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "items": 1,
+   "kind": "worker",
+   "name": "text",
+   "per_hour_agorot": 1,
+   "refunds_done": 1,
+   "revenue_agorot": 1,
+   "sales": 1,
+   "tips_agorot": 1,
+   "voided_agorot": 1,
+   "voids": 1,
+   "voids_done": 1,
+   "wage_estimate_agorot": 1
+  }
+ ],
+ "start": "2026-10-04"
+}

@@ -1,0 +1,6 @@
+// Release: the App Store build against eponaapp.com.
+#include "Shared.xcconfig"
+
+EPONA_ENV = production
+EPONA_BUNDLE_ID = $(EPONA_BUNDLE_BASE)
+APS_ENVIRONMENT = production

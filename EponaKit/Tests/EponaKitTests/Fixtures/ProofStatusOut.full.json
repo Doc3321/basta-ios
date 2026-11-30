@@ -1,0 +1,15 @@
+{
+ "duplicate": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "reasons": [
+  {
+   "code": "text",
+   "facts": {
+    "key": 1
+   },
+   "severity": "flag"
+  }
+ ],
+ "sale_client_uuid": "text",
+ "status": "awaiting_photo"
+}

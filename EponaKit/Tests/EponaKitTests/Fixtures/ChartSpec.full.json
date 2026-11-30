@@ -1,0 +1,15 @@
+{
+ "series": [
+  {
+   "name": "text",
+   "points": [
+    {
+     "label": "text",
+     "value": 1.5
+    }
+   ]
+  }
+ ],
+ "type": "bar",
+ "unit": "ils"
+}

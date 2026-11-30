@@ -1,0 +1,24 @@
+{
+ "changes": [],
+ "closed_on_holidays": true,
+ "enabled": true,
+ "holidays": [],
+ "live": {
+  "on": true,
+  "place": null,
+  "started_at": null,
+  "until": null
+ },
+ "places": [],
+ "slots": [],
+ "status": {
+  "business": "text",
+  "closure": null,
+  "current": null,
+  "live": true,
+  "next": null,
+  "open": true,
+  "today": [],
+  "week": []
+ }
+}

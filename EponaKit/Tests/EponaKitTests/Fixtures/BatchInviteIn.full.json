@@ -1,0 +1,20 @@
+{
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "bundle": "stall_employee",
+ "expires_in_days": 1,
+ "locale": "he",
+ "max_uses": 1,
+ "mode": "list",
+ "people": [
+  {
+   "branch_ids": [
+    "6f1d1c1e-0000-4000-8000-000000000001"
+   ],
+   "bundle": "stall_employee",
+   "name": "text",
+   "phone": "text"
+  }
+ ]
+}

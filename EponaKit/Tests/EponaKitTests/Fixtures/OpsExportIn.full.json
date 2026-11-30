@@ -1,0 +1,10 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "end": "2026-10-04",
+ "format": "xlsx",
+ "group": "product",
+ "kind": "daily_close",
+ "locale": "he",
+ "start": "2026-10-04",
+ "worker": "text"
+}

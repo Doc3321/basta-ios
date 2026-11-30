@@ -1,0 +1,16 @@
+{
+ "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "from_left": 1,
+ "from_name": "text",
+ "km": null,
+ "photo_url": null,
+ "product_en": "text",
+ "product_he": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "sentence_en": "text",
+ "sentence_he": "text",
+ "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "to_left": 1,
+ "to_name": "text"
+}

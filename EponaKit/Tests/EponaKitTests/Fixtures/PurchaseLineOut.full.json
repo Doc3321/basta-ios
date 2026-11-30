@@ -1,0 +1,10 @@
+{
+ "for_products": [
+  "text"
+ ],
+ "name": "text",
+ "needed": 1.5,
+ "order": 1,
+ "pack_size": 1,
+ "unit": "text"
+}

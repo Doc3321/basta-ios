@@ -1,0 +1,13 @@
+{
+ "broadcast_id": null,
+ "override": {
+  "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "day": "2026-10-04",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "price_agorot": 1,
+  "product": "text",
+  "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "regular_agorot": 1
+ },
+ "share_text": "text"
+}

@@ -1,0 +1,88 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "categories": [
+  {
+   "hidden": true,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name_en": "text",
+   "name_he": "text",
+   "position": 1
+  }
+ ],
+ "combos": [
+  {
+   "color": "text",
+   "combo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "components": [
+    {
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "quantity": 1
+    }
+   ],
+   "list_total_agorot": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "pos_sort": 1,
+   "price_agorot": 1,
+   "remaining": 1,
+   "section_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "suggest": true,
+   "tile_label_en": "text",
+   "tile_label_he": "text"
+  }
+ ],
+ "day": "2026-10-04",
+ "items": [
+  {
+   "barcode": "text",
+   "category_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "description_en": "text",
+   "description_he": "text",
+   "kind": "text",
+   "list_price_agorot": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "options": [
+    {
+     "choices": [
+      {
+       "delta_agorot": 1,
+       "key": "text",
+       "name_en": "text",
+       "name_he": "text"
+      }
+     ],
+     "key": "text",
+     "max": 1,
+     "multi": true,
+     "name_en": "text",
+     "name_he": "text",
+     "required": true
+    }
+   ],
+   "photo_url": "text",
+   "pos_sort": 1,
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "remaining": 1,
+   "section_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "sku": "text",
+   "sold_out": true,
+   "tile_color": "text",
+   "tile_label_en": "text",
+   "tile_label_he": "text"
+  }
+ ],
+ "preview": true,
+ "sections": [
+  {
+   "color": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name_en": "text",
+   "name_he": "text",
+   "position": 1
+  }
+ ],
+ "seller_stock": true
+}

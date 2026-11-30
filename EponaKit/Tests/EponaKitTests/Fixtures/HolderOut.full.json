@@ -1,0 +1,9 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "name": "text",
+ "pending_handover_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "since": "2026-10-04T06:30:00.123456Z",
+ "via_handover": true,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

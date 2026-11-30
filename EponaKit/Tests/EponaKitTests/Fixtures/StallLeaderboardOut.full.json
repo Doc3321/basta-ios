@@ -1,0 +1,20 @@
+{
+ "end": "2026-10-04",
+ "me_rank": 1,
+ "mode": "text",
+ "period": "day",
+ "rows": [
+  {
+   "branch_name": "text",
+   "count": 1,
+   "me": true,
+   "name": "text",
+   "rank": 1,
+   "sales_agorot": 1,
+   "streak": 1,
+   "units": 1,
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "start": "2026-10-04"
+}

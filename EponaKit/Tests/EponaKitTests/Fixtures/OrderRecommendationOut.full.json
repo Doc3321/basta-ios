@@ -1,0 +1,85 @@
+{
+ "business": "text",
+ "closed_days": [
+  "2026-10-04"
+ ],
+ "confidence": "text",
+ "days": 1,
+ "end": "2026-10-04",
+ "leftover_applies": true,
+ "occasions": [
+  {
+   "key": "text",
+   "multiplier": 1.5,
+   "name_en": "text",
+   "name_he": "text",
+   "offset": 1,
+   "on": "2026-10-04"
+  }
+ ],
+ "previous_end": "2026-10-04",
+ "previous_partial": true,
+ "previous_start": "2026-10-04",
+ "products": [
+  {
+   "change_pct": 1,
+   "comparable_days": 1,
+   "comparable_weeks": 1,
+   "confidence": "text",
+   "days": [
+    {
+     "day": "2026-10-04",
+     "forecast": 1
+    }
+   ],
+   "delta": 1,
+   "explain_en": "text",
+   "explain_he": "text",
+   "forecast": 1,
+   "leftover": 1,
+   "leftover_used": 1,
+   "perishable": true,
+   "previous_sold": 1,
+   "previous_supplied": 1,
+   "product": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "recommended": 1,
+   "stands": [
+    {
+     "branch": "text",
+     "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "forecast": 1,
+     "leftover": 1,
+     "leftover_used": 1,
+     "previous_sold": 1,
+     "recommended": 1
+    }
+   ],
+   "stockout_days": 1,
+   "waste_trim": 1
+  }
+ ],
+ "start": "2026-10-04",
+ "suppliers": [
+  {
+   "lines": [
+    {
+     "for_products": [
+      "text"
+     ],
+     "name": "text",
+     "needed": 1.5,
+     "order": 1,
+     "pack_size": 1,
+     "unit": "text"
+    }
+   ],
+   "name": "text",
+   "phone": "text",
+   "share_text": "text",
+   "supplier_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "whatsapp_url": "text"
+  }
+ ],
+ "units": 1
+}

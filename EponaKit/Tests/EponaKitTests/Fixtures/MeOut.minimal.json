@@ -1,0 +1,13 @@
+{
+ "business": null,
+ "businesses": [],
+ "mfa": "setup",
+ "user": {
+  "email": "text",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "is_platform_admin": true,
+  "locale": "text",
+  "mfa_enabled": true,
+  "name": "text"
+ }
+}

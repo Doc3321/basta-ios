@@ -1,0 +1,19 @@
+{
+ "available": true,
+ "by_branch": {
+  "cash": 1
+ },
+ "day": "2026-10-04",
+ "hits": [
+  {
+   "at": "2026-10-04T06:30:00.123456Z",
+   "body_en": "text",
+   "body_he": "text",
+   "branch": "text",
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "severity": "text",
+   "title_en": "text",
+   "title_he": "text"
+  }
+ ]
+}

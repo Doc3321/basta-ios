@@ -1,0 +1,19 @@
+{
+ "ai_drafted": true,
+ "audience": "all",
+ "body": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "channels": [
+  "push"
+ ],
+ "kind": "hot_now",
+ "occasion_key": "text",
+ "product_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "send_at": "2026-10-04T06:30:00.123456Z",
+ "tag": "text",
+ "title": "text",
+ "urgent": true,
+ "url": "text"
+}

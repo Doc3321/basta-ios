@@ -1,0 +1,14 @@
+{
+ "branch_name": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "items": [
+  {
+   "name": "text",
+   "quantity": 1
+  }
+ ],
+ "method": "text",
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "total_agorot": 1,
+ "worker_name": "text"
+}

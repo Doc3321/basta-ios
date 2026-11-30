@@ -1,0 +1,17 @@
+{
+ "batch": "text",
+ "can_undo": true,
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "day": "2026-10-04",
+ "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "from_name": "text",
+ "lines": [],
+ "receiver": null,
+ "sentence_en": "text",
+ "sentence_he": "text",
+ "status": "text",
+ "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "to_name": "text",
+ "total": 1,
+ "transfers": []
+}

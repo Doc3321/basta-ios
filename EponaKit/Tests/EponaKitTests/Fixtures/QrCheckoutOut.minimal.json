@@ -1,0 +1,13 @@
+{
+ "amount_agorot": 1,
+ "client_uuid": "text",
+ "demo": true,
+ "expires_at": "2026-10-04T06:30:00.123456Z",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "method": null,
+ "paid_at": null,
+ "pay_url": "text",
+ "provider": "text",
+ "sale_id": null,
+ "status": "pending"
+}

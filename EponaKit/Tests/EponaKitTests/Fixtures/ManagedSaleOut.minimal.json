@@ -1,0 +1,22 @@
+{
+ "auto_verified": true,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "client_uuid": "text",
+ "corrected": true,
+ "corrections": [],
+ "day": "2026-10-04",
+ "editable": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "items": [],
+ "locked": true,
+ "method": "cash",
+ "proof_review": null,
+ "proof_status": null,
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "status": "completed",
+ "tip_agorot": 1,
+ "total_agorot": 1,
+ "worker_id": null,
+ "worker_name": null
+}

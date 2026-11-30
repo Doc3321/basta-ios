@@ -1,0 +1,16 @@
+{
+ "app_name": "text",
+ "assistant_name": "text",
+ "client_tab_count": 1,
+ "default_locale": "text",
+ "default_theme": "system",
+ "display_font": "text",
+ "has_logo": true,
+ "icons_version": "text",
+ "name": "text",
+ "short_name": "text",
+ "slug": "text",
+ "theme": {
+  "key": "value"
+ }
+}

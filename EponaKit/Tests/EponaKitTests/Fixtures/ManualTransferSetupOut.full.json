@@ -1,0 +1,63 @@
+{
+ "day": "2026-10-04",
+ "products": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "stands": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "closed_from": true,
+   "left": 1,
+   "locks": [
+    {
+     "can_reopen": true,
+     "closed_at": "2026-10-04T06:30:00.123456Z",
+     "closed_by": "day_end",
+     "closer_name": "text",
+     "id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "needs": [
+      "text"
+     ],
+     "who_can_reopen": [
+      "text"
+     ]
+    }
+   ],
+   "name": "text",
+   "receiver": {
+    "closed": true,
+    "left": 1,
+    "name": "text",
+    "number": 1,
+    "on_shift": true,
+    "photo_url": "text",
+    "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   },
+   "receivers": [
+    {
+     "closed": true,
+     "left": 1,
+     "name": "text",
+     "number": 1,
+     "on_shift": true,
+     "photo_url": "text",
+     "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+    }
+   ],
+   "stock": [
+    {
+     "left": 1,
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+    }
+   ]
+  }
+ ],
+ "unit_en": "text",
+ "unit_he": "text"
+}

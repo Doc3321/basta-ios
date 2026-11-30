@@ -1,0 +1,15 @@
+{
+ "customers": 1,
+ "opted_in": 1,
+ "recent_buyers": 1,
+ "stands": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text",
+   "opted_in": 1
+  }
+ ],
+ "tags": {
+  "cash": 1
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "client_uuid": "text",
+ "day": "2026-10-04",
+ "discount_agorot": 1,
+ "duplicate": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "items": [
+  {
+   "key": 1
+  }
+ ],
+ "member_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "method": "text",
+ "reward_used": true,
+ "rewards_earned": 1,
+ "shift_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "tip_agorot": 1,
+ "total_agorot": 1,
+ "voided": true,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

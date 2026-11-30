@@ -1,0 +1,14 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "day": "2026-10-04",
+ "decided_at": "2026-10-04T06:30:00.123456Z",
+ "estimated_agorot": 1,
+ "facts": {
+  "key": 1
+ },
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "transfer",
+ "measured_agorot": 1,
+ "status": "estimated"
+}

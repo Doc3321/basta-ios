@@ -1,0 +1,16 @@
+{
+ "place": "text",
+ "rows": [
+  {
+   "name": "text",
+   "options_label": "text",
+   "orders": 1,
+   "product_id": "text",
+   "quantity": 1
+  }
+ ],
+ "slot_key": "text",
+ "total": 1,
+ "window_end": 1,
+ "window_start": 1
+}

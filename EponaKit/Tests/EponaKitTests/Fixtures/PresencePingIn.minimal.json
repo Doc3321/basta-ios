@@ -1,0 +1,9 @@
+{
+ "accuracy_m": 1.5,
+ "at": "2026-10-04T06:30:00.123456Z",
+ "client_uuid": "text",
+ "lat": 1.5,
+ "lng": 1.5,
+ "source": "web",
+ "trigger": "watch"
+}

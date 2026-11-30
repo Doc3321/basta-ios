@@ -1,0 +1,12 @@
+{
+ "branch_id": null,
+ "branch_name": null,
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "day": "2026-10-04",
+ "facts": {},
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "read": true,
+ "resolved": true,
+ "rule": "text",
+ "severity": "text"
+}

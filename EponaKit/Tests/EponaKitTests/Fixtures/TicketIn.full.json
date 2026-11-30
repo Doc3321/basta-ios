@@ -1,0 +1,33 @@
+{
+ "body": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "client_uuid": "text",
+ "kind": "sale_edit",
+ "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "priority": "low",
+ "restock": {
+  "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "quantity": 1
+ },
+ "sale": {
+  "action": "edit",
+  "lines": [
+   {
+    "line": 1,
+    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "quantity": 1,
+    "unit_price_agorot": 1
+   }
+  ],
+  "method": "cash",
+  "sale_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "total_agorot": 1
+ },
+ "stock": {
+  "mode": "count",
+  "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "quantity": 1,
+  "reason": "text"
+ },
+ "title": "text"
+}

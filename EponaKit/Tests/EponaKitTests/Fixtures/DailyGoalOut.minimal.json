@@ -1,0 +1,11 @@
+{
+ "done": 1,
+ "metric": "units",
+ "pct": 1,
+ "period": "today",
+ "reached": true,
+ "remaining": 1,
+ "source": "competition",
+ "target": 1,
+ "team": true
+}

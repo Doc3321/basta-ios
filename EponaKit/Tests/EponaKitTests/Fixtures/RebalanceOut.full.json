@@ -1,0 +1,27 @@
+{
+ "at": "2026-10-04T06:30:00.123456Z",
+ "suggestions": [
+  {
+   "day": "2026-10-04",
+   "message_en": "text",
+   "message_he": "text",
+   "moves": [
+    {
+     "from_branch": "text",
+     "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "km": 1.5,
+     "quantity": 1,
+     "source_remaining": 1,
+     "source_velocity": 1.5,
+     "surplus": 1
+    }
+   ],
+   "need": 1,
+   "product": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "to_branch": "text",
+   "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ]
+}

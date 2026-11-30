@@ -1,0 +1,23 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "by_method": {},
+ "close": null,
+ "day": "2026-10-04",
+ "discounts_count": 1,
+ "expenses": [],
+ "last_sale_at": null,
+ "left": 1,
+ "opening_float_agorot": 1,
+ "products": [],
+ "requests": [],
+ "sales_agorot": 1,
+ "sales_count": 1,
+ "shift_open": true,
+ "sold": 1,
+ "station_id": null,
+ "status": "text",
+ "supplied": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

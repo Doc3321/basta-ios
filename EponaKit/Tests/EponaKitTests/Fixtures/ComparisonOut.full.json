@@ -1,0 +1,49 @@
+{
+ "channels": {
+  "online": true
+ },
+ "daily": [
+  {
+   "day": "2026-10-04",
+   "online_agorot": 1,
+   "stall_agorot": 1
+  }
+ ],
+ "end": "2026-10-04",
+ "hourly": [
+  {
+   "agorot": 1,
+   "hour": 1
+  }
+ ],
+ "online_agorot": 1,
+ "previous_agorot": 1,
+ "previous_end": "2026-10-04",
+ "previous_start": "2026-10-04",
+ "rows": [
+  {
+   "active": true,
+   "avg_basket_agorot": 1,
+   "city": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text",
+   "online_agorot": 1,
+   "open_hours": 1.5,
+   "per_open_hour_agorot": 1,
+   "previous_agorot": 1,
+   "sales_agorot": 1,
+   "stall_agorot": 1,
+   "top_products": [
+    {
+     "agorot": 1,
+     "name": "text",
+     "quantity": 1
+    }
+   ],
+   "transactions": 1
+  }
+ ],
+ "sales_agorot": 1,
+ "start": "2026-10-04",
+ "transactions": 1
+}

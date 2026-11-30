@@ -1,0 +1,342 @@
+{
+ "actual_agorot": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "by_method": {
+  "cash": 1
+ },
+ "close": {
+  "approved_at": "2026-10-04T06:30:00.123456Z",
+  "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "branch_name": "text",
+  "cash_count": {
+   "counts": {
+    "cash": 1
+   },
+   "expected_cash_agorot": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "partial": true,
+   "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "reported_cash_agorot": 1,
+   "total_agorot": 1
+  },
+  "day": "2026-10-04",
+  "expected": {
+   "cash": 1
+  },
+  "expenses_agorot": 1,
+  "gaps": {
+   "cash": 1
+  },
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "missing_units": 1,
+  "net_agorot": 1,
+  "note": "text",
+  "open_stations": [
+   "text"
+  ],
+  "photo_exif_at": "2026-10-04T06:30:00.123456Z",
+  "products": [
+   {
+    "category": "text",
+    "counted": 1,
+    "expected": 1,
+    "kind": "text",
+    "missing": 1,
+    "name_en": "text",
+    "name_he": "text",
+    "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  ],
+  "reopen_reason": "text",
+  "reopened_at": "2026-10-04T06:30:00.123456Z",
+  "reported": {
+   "cash": 1
+  },
+  "sales_agorot": 1,
+  "scope": "text",
+  "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "stations": [
+   {
+    "approved_at": "2026-10-04T06:30:00.123456Z",
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "branch_name": "text",
+    "cash_count": {
+     "counts": {
+      "cash": 1
+     },
+     "expected_cash_agorot": 1,
+     "id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "partial": true,
+     "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "reported_cash_agorot": 1,
+     "total_agorot": 1
+    },
+    "day": "2026-10-04",
+    "expected": {
+     "cash": 1
+    },
+    "expenses_agorot": 1,
+    "gaps": {
+     "cash": 1
+    },
+    "id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "missing_units": 1,
+    "net_agorot": 1,
+    "note": "text",
+    "open_stations": [
+     "text"
+    ],
+    "photo_exif_at": "2026-10-04T06:30:00.123456Z",
+    "products": [
+     {
+      "category": "text",
+      "counted": 1,
+      "expected": 1,
+      "kind": "text",
+      "missing": 1,
+      "name_en": "text",
+      "name_he": "text",
+      "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+     }
+    ],
+    "reopen_reason": "text",
+    "reopened_at": "2026-10-04T06:30:00.123456Z",
+    "reported": {
+     "cash": 1
+    },
+    "sales_agorot": 1,
+    "scope": "text",
+    "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "stations": [
+     {
+      "approved_at": "2026-10-04T06:30:00.123456Z",
+      "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+      "branch_name": "text",
+      "cash_count": {
+       "counts": {
+        "cash": 1
+       },
+       "expected_cash_agorot": 1,
+       "id": "6f1d1c1e-0000-4000-8000-000000000001",
+       "partial": true,
+       "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+       "reported_cash_agorot": 1,
+       "total_agorot": 1
+      },
+      "day": "2026-10-04",
+      "expected": {
+       "cash": 1
+      },
+      "expenses_agorot": 1,
+      "gaps": {
+       "cash": 1
+      },
+      "id": "6f1d1c1e-0000-4000-8000-000000000001",
+      "missing_units": 1,
+      "net_agorot": 1,
+      "note": "text",
+      "open_stations": [
+       "text"
+      ],
+      "photo_exif_at": "2026-10-04T06:30:00.123456Z",
+      "products": [
+       {
+        "category": "text",
+        "counted": 1,
+        "expected": 1,
+        "kind": "text",
+        "missing": 1,
+        "name_en": "text",
+        "name_he": "text",
+        "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+       }
+      ],
+      "reopen_reason": "text",
+      "reopened_at": "2026-10-04T06:30:00.123456Z",
+      "reported": {
+       "cash": 1
+      },
+      "sales_agorot": 1,
+      "scope": "text",
+      "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+      "stations": [
+       {
+        "approved_at": "2026-10-04T06:30:00.123456Z",
+        "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+        "branch_name": "text",
+        "day": "2026-10-04",
+        "expected": {
+         "cash": 1
+        },
+        "expenses_agorot": 1,
+        "gaps": {
+         "cash": 1
+        },
+        "id": "6f1d1c1e-0000-4000-8000-000000000001",
+        "missing_units": 1,
+        "net_agorot": 1,
+        "note": "text",
+        "photo_exif_at": "2026-10-04T06:30:00.123456Z",
+        "products": [
+         {
+          "category": "text",
+          "counted": 1,
+          "expected": 1,
+          "kind": "text",
+          "missing": 1,
+          "name_en": "text",
+          "name_he": "text",
+          "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+         }
+        ],
+        "reopen_reason": "text",
+        "reopened_at": "2026-10-04T06:30:00.123456Z",
+        "reported": {
+         "cash": 1
+        },
+        "sales_agorot": 1,
+        "scope": "text",
+        "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+        "status": "text",
+        "submitted_at": "2026-10-04T06:30:00.123456Z",
+        "till_photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+        "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+        "worker_name": "text",
+        "z_photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+       }
+      ],
+      "status": "text",
+      "submitted_at": "2026-10-04T06:30:00.123456Z",
+      "till_photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+      "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+      "worker_name": "text",
+      "z_photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+     }
+    ],
+    "status": "text",
+    "submitted_at": "2026-10-04T06:30:00.123456Z",
+    "till_photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "worker_name": "text",
+    "z_photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  ],
+  "status": "text",
+  "submitted_at": "2026-10-04T06:30:00.123456Z",
+  "till_photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "worker_name": "text",
+  "z_photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+ },
+ "day": "2026-10-04",
+ "discounts_count": 1,
+ "expected_agorot": 1,
+ "expected_lines": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "total_agorot": 1,
+   "units": 1
+  }
+ ],
+ "expenses": [
+  {
+   "amount_agorot": 1,
+   "category": "text",
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "has_photo": true,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "note": "text"
+  }
+ ],
+ "last_sale_at": "2026-10-04T06:30:00.123456Z",
+ "left": 1,
+ "opening_float_agorot": 1,
+ "pending_reports": [
+  {
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "kind": "text",
+   "name_en": "text",
+   "name_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "products": [
+  {
+   "category": "text",
+   "counted": 1,
+   "eta_at": "2026-10-04T06:30:00.123456Z",
+   "eta_confidence": "high",
+   "eta_min": 1,
+   "expected": 1,
+   "issued": 1,
+   "kind": "text",
+   "missing": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "received": 1,
+   "returned": 1,
+   "sold": 1,
+   "supplied": 1,
+   "transfer_in": 1,
+   "transfer_out": 1,
+   "waste": 1
+  }
+ ],
+ "remaining_value_agorot": 1,
+ "requests": [
+  {
+   "approved_quantity": 1,
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "day": "2026-10-04",
+   "decided_at": "2026-10-04T06:30:00.123456Z",
+   "decision_note": "text",
+   "external_quantity": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "note": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "product_name": "text",
+   "quantity": 1,
+   "received_at": "2026-10-04T06:30:00.123456Z",
+   "received_quantity": 1,
+   "source_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "status": "text",
+   "transfers": [
+    {
+     "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "branch_name": "text",
+     "km": 1.5,
+     "quantity": 1,
+     "transfer_id": "6f1d1c1e-0000-4000-8000-000000000001"
+    }
+   ],
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "worker_name": "text"
+  }
+ ],
+ "sales_agorot": 1,
+ "sales_count": 1,
+ "shift_open": true,
+ "sold": 1,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "text",
+ "supplied": 1,
+ "takings_today": [
+  {
+   "amount_agorot": 1,
+   "count": 1,
+   "method": "text"
+  }
+ ],
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

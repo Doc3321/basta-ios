@@ -1,0 +1,66 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "day": "2026-10-04",
+ "handovers": [
+  {
+   "accepted_at": "2026-10-04T06:30:00.123456Z",
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "cash_accepted_agorot": 1,
+   "cash_counted_agorot": 1,
+   "cash_expected_agorot": 1,
+   "cash_gap_agorot": 1,
+   "client_uuid": "text",
+   "close_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "day": "2026-10-04",
+   "dispute_note": "text",
+   "disputed_units": 1,
+   "from_name": "text",
+   "from_worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "lines": [
+    {
+     "accepted": 1,
+     "counted": 1,
+     "disputed": 1,
+     "expected": 1,
+     "gap": 1,
+     "name_en": "text",
+     "name_he": "text",
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+    }
+   ],
+   "missing_units": 1,
+   "note": "text",
+   "resolution": "text",
+   "resolve_note": "text",
+   "resolved_at": "2026-10-04T06:30:00.123456Z",
+   "started_at": "2026-10-04T06:30:00.123456Z",
+   "status": "pending",
+   "to_name": "text",
+   "to_worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "people": [
+  {
+   "cash_gap_agorot": 1,
+   "holding": true,
+   "missing_units": 1,
+   "name": "text",
+   "sales": 1,
+   "sales_agorot": 1,
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "segments": [
+  {
+   "end": "2026-10-04T06:30:00.123456Z",
+   "ended_by": "handover",
+   "handover_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text",
+   "start": "2026-10-04T06:30:00.123456Z",
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ]
+}

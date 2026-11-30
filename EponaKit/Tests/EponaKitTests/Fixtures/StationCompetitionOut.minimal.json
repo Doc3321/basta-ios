@@ -1,0 +1,29 @@
+{
+ "above": null,
+ "competition": {
+  "branch_ids": [],
+  "daily_goal": null,
+  "days_left": 1,
+  "ends_on": "2026-10-04",
+  "finished_at": null,
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "metric": "sales",
+  "name": "text",
+  "name_mode": "named",
+  "per_hour": true,
+  "period": "day",
+  "prize": null,
+  "product_id": null,
+  "product_kind": null,
+  "scope": "all",
+  "starts_on": "2026-10-04",
+  "status": "active",
+  "target": null,
+  "whatsapp": true,
+  "winner": null
+ },
+ "days": [],
+ "me": null,
+ "participants": 1,
+ "top": []
+}

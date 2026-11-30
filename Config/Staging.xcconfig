@@ -1,0 +1,6 @@
+// Staging: release-optimized build against staging.eponaapp.com (TestFlight internal testing).
+#include "Shared.xcconfig"
+
+EPONA_ENV = staging
+EPONA_BUNDLE_ID = $(EPONA_BUNDLE_BASE).staging
+APS_ENVIRONMENT = production

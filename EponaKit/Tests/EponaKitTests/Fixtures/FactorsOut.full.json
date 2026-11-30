@@ -1,0 +1,50 @@
+{
+ "backtest": [
+  {
+   "actual": 1.5,
+   "day": "2026-10-04",
+   "predicted": 1.5
+  }
+ ],
+ "baseline_mape": 1.5,
+ "best": {
+  "hour": 1,
+  "hour_share": 1.5,
+  "stand": "text",
+  "stand_per_day_agorot": 1.5,
+  "weekday": 1,
+  "weekday_lift": 1.5
+ },
+ "fitted_at": "2026-10-04T06:30:00.123456Z",
+ "mape": 1.5,
+ "profile": {
+  "key": 1
+ },
+ "samples": 1,
+ "stands": {
+  "key": "value"
+ },
+ "summary": {
+  "key": 1
+ },
+ "tomorrow": [
+  {
+   "kind": "text",
+   "label_en": "text",
+   "label_he": "text",
+   "multiplier": 1.5
+  }
+ ],
+ "upcoming": [
+  {
+   "city": "text",
+   "day": "2026-10-04",
+   "hot": true,
+   "precip_mm": 1.5,
+   "rainy": true,
+   "temp_max": 1.5,
+   "temp_min": 1.5
+  }
+ ],
+ "weather_provider": "text"
+}

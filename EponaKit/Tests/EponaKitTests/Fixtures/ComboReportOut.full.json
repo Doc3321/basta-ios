@@ -1,0 +1,23 @@
+{
+ "combos_sold": 1,
+ "end": "2026-10-04",
+ "rows": [
+  {
+   "combo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "components": [
+    {
+     "name_he": "text",
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "units": 1
+    }
+   ],
+   "list_value_agorot": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "revenue_agorot": 1,
+   "sold": 1
+  }
+ ],
+ "sales_with_combo": 1,
+ "start": "2026-10-04"
+}

@@ -1,0 +1,42 @@
+{
+ "auto_transfers": true,
+ "bonus_rules": [
+  {
+   "amount_agorot": 1,
+   "days": 1,
+   "kind": "top_week",
+   "pct_bps": 1
+  }
+ ],
+ "cash_gap_agorot": 1,
+ "daily_target_agorot": 1,
+ "discount_alert_count": 1,
+ "discount_alert_pct": 1,
+ "discount_reasons": [
+  {
+   "en": "text",
+   "he": "text",
+   "key": "text",
+   "no_limit": true,
+   "note_required": true
+  }
+ ],
+ "expense_categories": [
+  "text"
+ ],
+ "leaderboard_mode": "named",
+ "max_discount_pct": {
+  "cash": 1
+ },
+ "missing_alert_units": 1,
+ "presence_enabled": true,
+ "presence_grace_min": 1,
+ "presence_radius_m": 1,
+ "status_green_pct": 1,
+ "status_red_pct": 1,
+ "status_red_units": 1,
+ "transfer_expiry_minutes": 1,
+ "unit_en": "text",
+ "unit_he": "text",
+ "whatsapp_alerts": true
+}

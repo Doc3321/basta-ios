@@ -1,0 +1,13 @@
+{
+ "amount_agorot": 1,
+ "checkout_url": "text",
+ "client_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "description": "text",
+ "discount_agorot": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "method": "text",
+ "paid_at": "2026-10-04T06:30:00.123456Z",
+ "platform_fee_agorot": 1,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "text"
+}

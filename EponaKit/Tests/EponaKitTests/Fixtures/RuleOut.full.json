@@ -1,0 +1,28 @@
+{
+ "available": true,
+ "channels": [
+  "inapp"
+ ],
+ "dedup_minutes": 1,
+ "describe_en": "text",
+ "describe_he": "text",
+ "enabled": true,
+ "fired_7d": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "name": "text",
+ "params": {
+  "key": 1
+ },
+ "position": 1,
+ "quiet_end": 1,
+ "quiet_start": 1,
+ "roles": [
+  "owner"
+ ],
+ "scope_ids": [
+  "text"
+ ],
+ "scope_kind": "business",
+ "severity": "info",
+ "type": "text"
+}

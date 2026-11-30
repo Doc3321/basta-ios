@@ -1,0 +1,6 @@
+{
+ "body": {},
+ "http_method": "POST",
+ "kind": "sale_method",
+ "path": "text"
+}

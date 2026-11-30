@@ -1,0 +1,37 @@
+{
+ "amount_agorot": 1,
+ "branches": [
+  {
+   "amount_agorot": 1,
+   "by_method": {
+    "cash": 1
+   },
+   "count": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text"
+  }
+ ],
+ "count": 1,
+ "day": "2026-10-04",
+ "flagged": 1,
+ "gateway_agorot": 1,
+ "methods": [
+  {
+   "amount_agorot": 1,
+   "channel": "recorded",
+   "count": 1,
+   "method": "text"
+  }
+ ],
+ "workers": [
+  {
+   "amount_agorot": 1,
+   "by_method": {
+    "cash": 1
+   },
+   "count": 1,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text"
+  }
+ ]
+}

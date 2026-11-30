@@ -1,0 +1,61 @@
+{
+ "average_agorot": 1,
+ "by_day": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_product": [
+  {
+   "name": "text",
+   "quantity": 1,
+   "revenue_agorot": 1
+  }
+ ],
+ "cash_difference_agorot": 1,
+ "commission_estimate_agorot": 1,
+ "end": "2026-10-04",
+ "estimate_note": "text",
+ "hours": 1.5,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "items": 1,
+ "kind": "worker",
+ "name": "text",
+ "per_hour_agorot": 1,
+ "refunds_done": 1,
+ "revenue_agorot": 1,
+ "sales": 1,
+ "shifts": [
+  {
+   "bit_agorot": 1,
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "card_agorot": 1,
+   "cash_agorot": 1,
+   "cash_refunds_agorot": 1,
+   "client_uuid": "text",
+   "closed_at": "2026-10-04T06:30:00.123456Z",
+   "counted_cash_agorot": 1,
+   "difference_agorot": 1,
+   "expected_cash_agorot": 1,
+   "fix_note": "text",
+   "fixed": true,
+   "hours": 1.5,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "member_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "opened_at": "2026-10-04T06:30:00.123456Z",
+   "opening_float_agorot": 1,
+   "person_name": "text",
+   "sales": 1,
+   "tips_agorot": 1,
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "start": "2026-10-04",
+ "tips_agorot": 1,
+ "voided_agorot": 1,
+ "voids": 1,
+ "voids_done": 1,
+ "wage_estimate_agorot": 1
+}

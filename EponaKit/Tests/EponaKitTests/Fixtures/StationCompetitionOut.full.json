@@ -1,0 +1,102 @@
+{
+ "above": {
+  "gap_to_next": 1.5,
+  "hours": 1.5,
+  "key": "text",
+  "me": true,
+  "name": "text",
+  "prize": "text",
+  "progress": 1.5,
+  "rank": 1,
+  "raw": 1,
+  "score": 1.5,
+  "stamps": [
+   "text"
+  ],
+  "streak": 1
+ },
+ "competition": {
+  "branch_ids": [
+   "6f1d1c1e-0000-4000-8000-000000000001"
+  ],
+  "daily_goal": 1,
+  "days_left": 1,
+  "end_minute": 1,
+  "ends_on": "2026-10-04",
+  "finished_at": "2026-10-04T06:30:00.123456Z",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "metric": "sales",
+  "minutes_left": 1,
+  "mode": "leaderboard",
+  "name": "text",
+  "name_mode": "named",
+  "per_hour": true,
+  "period": "day",
+  "prize": "text",
+  "prize_amounts": [
+   1
+  ],
+  "prizes": [
+   "text"
+  ],
+  "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "product_kind": "text",
+  "scope": "all",
+  "start_minute": 1,
+  "starts_on": "2026-10-04",
+  "status": "active",
+  "target": 1,
+  "whatsapp": true,
+  "winner": {
+   "key": 1
+  }
+ },
+ "days": [
+  "2026-10-04"
+ ],
+ "me": {
+  "gap_to_next": 1.5,
+  "hours": 1.5,
+  "key": "text",
+  "me": true,
+  "name": "text",
+  "prize": "text",
+  "progress": 1.5,
+  "rank": 1,
+  "raw": 1,
+  "score": 1.5,
+  "stamps": [
+   "text"
+  ],
+  "streak": 1
+ },
+ "notices": [
+  {
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "facts": {
+    "key": 1
+   },
+   "kind": "overtaken"
+  }
+ ],
+ "participants": 1,
+ "team_total": 1.5,
+ "top": [
+  {
+   "gap_to_next": 1.5,
+   "hours": 1.5,
+   "key": "text",
+   "me": true,
+   "name": "text",
+   "prize": "text",
+   "progress": 1.5,
+   "rank": 1,
+   "raw": 1,
+   "score": 1.5,
+   "stamps": [
+    "text"
+   ],
+   "streak": 1
+  }
+ ]
+}

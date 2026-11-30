@@ -1,0 +1,12 @@
+{
+ "invite": {
+  "expired": true,
+  "expires_at": "2026-10-04T06:30:00.123456Z",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "name": "text",
+  "phone": "text",
+  "sent_at": "2026-10-04T06:30:00.123456Z"
+ },
+ "sms_sent": true,
+ "url": "text"
+}

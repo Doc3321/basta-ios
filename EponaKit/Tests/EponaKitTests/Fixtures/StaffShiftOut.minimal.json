@@ -1,0 +1,14 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "confirmed_at": null,
+ "day": "2026-10-04",
+ "end_minute": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "note": null,
+ "start_minute": 1,
+ "status": "scheduled",
+ "swap": null,
+ "worker_id": null,
+ "worker_name": null
+}

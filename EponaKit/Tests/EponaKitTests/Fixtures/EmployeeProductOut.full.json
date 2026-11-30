@@ -1,0 +1,17 @@
+{
+ "allocated": 1,
+ "eta_at": "2026-10-04T06:30:00.123456Z",
+ "eta_confidence": "high",
+ "eta_min": 1,
+ "kind": "text",
+ "left": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "photo_url": "text",
+ "price_agorot": 1,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "sold": 1,
+ "station_left": 1,
+ "status": "good",
+ "supplied": 1
+}

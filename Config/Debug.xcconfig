@@ -1,0 +1,8 @@
+// Debug: production by default (staging has no public host yet); Settings → Developer switches
+// to staging or local at runtime.
+#include "Shared.xcconfig"
+
+EPONA_ENV = production
+EPONA_BUNDLE_ID = $(EPONA_BUNDLE_BASE).dev
+APS_ENVIRONMENT = development
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG $(inherited)

@@ -1,0 +1,12 @@
+{
+ "branch": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "capped": true,
+ "forecast": 1,
+ "need": 1,
+ "quantity": 1,
+ "reason": "text",
+ "reason_en": "text",
+ "reason_he": "text",
+ "stock": 1
+}

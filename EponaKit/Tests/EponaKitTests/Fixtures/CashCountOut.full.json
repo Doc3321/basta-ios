@@ -1,0 +1,19 @@
+{
+ "confidence": 1.5,
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "denominations": [
+  {
+   "count": 1,
+   "denomination": "text",
+   "subtotal_agorot": 1,
+   "value_agorot": 1
+  }
+ ],
+ "difference_agorot": 1,
+ "expected_cash_agorot": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "even",
+ "partial": true,
+ "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "total_agorot": 1
+}

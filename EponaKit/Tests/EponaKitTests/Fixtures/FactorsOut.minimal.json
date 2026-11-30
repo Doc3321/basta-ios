@@ -1,0 +1,14 @@
+{
+ "backtest": [],
+ "baseline_mape": null,
+ "best": null,
+ "fitted_at": null,
+ "mape": null,
+ "profile": {},
+ "samples": 1,
+ "stands": {},
+ "summary": null,
+ "tomorrow": [],
+ "upcoming": [],
+ "weather_provider": null
+}

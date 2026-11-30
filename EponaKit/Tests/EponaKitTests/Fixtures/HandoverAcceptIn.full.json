@@ -1,0 +1,13 @@
+{
+ "accept_uuid": "text",
+ "cash_counted_agorot": 1,
+ "counts": [
+  {
+   "counted": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "note": "text",
+ "pin": "text",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

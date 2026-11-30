@@ -1,0 +1,9 @@
+{
+ "default": 1.5,
+ "key": "text",
+ "kind": "text",
+ "label_en": "text",
+ "label_he": "text",
+ "max": 1.5,
+ "min": 1.5
+}

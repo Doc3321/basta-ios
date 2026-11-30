@@ -1,0 +1,28 @@
+{
+ "businesses": [
+  {
+   "active": true,
+   "alerts_open": 1,
+   "branches": 1,
+   "clients": 1,
+   "has_logo": true,
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text",
+   "new_clients_week": 1,
+   "open_shifts": 1,
+   "orders_today": 1,
+   "orders_waiting": 1,
+   "primary_color": "text",
+   "role": "text",
+   "sales_last_week_agorot": 1,
+   "sales_today_agorot": 1,
+   "slug": "text",
+   "unlimited": true,
+   "vertical": "text"
+  }
+ ],
+ "clients": 1,
+ "hidden": 1,
+ "orders_today": 1,
+ "sales_today_agorot": 1
+}

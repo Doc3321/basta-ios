@@ -1,0 +1,20 @@
+{
+ "ai_drafted": true,
+ "audience": "all",
+ "body": "text",
+ "channels": [],
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "demo": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "occasion_key": null,
+ "product_ids": [],
+ "send_at": null,
+ "sent_at": null,
+ "stats": {},
+ "status": "draft",
+ "tag": null,
+ "title": "text",
+ "urgent": true,
+ "url": null
+}

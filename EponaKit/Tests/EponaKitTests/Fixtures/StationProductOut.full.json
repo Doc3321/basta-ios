@@ -1,0 +1,22 @@
+{
+ "category": "text",
+ "counted": 1,
+ "eta_at": "2026-10-04T06:30:00.123456Z",
+ "eta_confidence": "high",
+ "eta_min": 1,
+ "expected": 1,
+ "issued": 1,
+ "kind": "text",
+ "missing": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "price_agorot": 1,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "received": 1,
+ "returned": 1,
+ "sold": 1,
+ "supplied": 1,
+ "transfer_in": 1,
+ "transfer_out": 1,
+ "waste": 1
+}

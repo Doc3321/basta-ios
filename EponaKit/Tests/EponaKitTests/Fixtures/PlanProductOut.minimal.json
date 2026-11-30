@@ -1,0 +1,16 @@
+{
+ "category": null,
+ "from_stands": 1,
+ "lines": [],
+ "need": 1,
+ "product": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "supplier": {
+  "name": null,
+  "pack_size": 1,
+  "phone": null,
+  "supplier_id": null
+ },
+ "supplier_packs": 1,
+ "supplier_units": 1
+}

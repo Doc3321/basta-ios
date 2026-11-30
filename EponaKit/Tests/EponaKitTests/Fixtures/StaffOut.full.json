@@ -1,0 +1,15 @@
+{
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "bundle": "text",
+ "email": "text",
+ "membership_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "name": "text",
+ "role": "text",
+ "role_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "signin_phone_hint": "text",
+ "status": "text",
+ "user_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

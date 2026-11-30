@@ -1,0 +1,12 @@
+{
+ "max_pct": 1,
+ "reasons": [
+  {
+   "en": "text",
+   "he": "text",
+   "key": "text",
+   "no_limit": true,
+   "note_required": true
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "goal": {
+  "competition_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "done": 1,
+  "label": "text",
+  "metric": "units",
+  "pct": 1,
+  "period": "today",
+  "product_name_en": "text",
+  "product_name_he": "text",
+  "reached": true,
+  "remaining": 1,
+  "reward": "text",
+  "reward_agorot": 1,
+  "source": "competition",
+  "target": 1,
+  "team": true
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "can_reopen": true,
+ "closed_at": "2026-10-04T06:30:00.123456Z",
+ "closed_by": "day_end",
+ "closer_name": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "needs": [
+  "text"
+ ],
+ "who_can_reopen": [
+  "text"
+ ]
+}

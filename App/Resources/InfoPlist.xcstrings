@@ -1,0 +1,142 @@
+{
+  "sourceLanguage": "he",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta Ai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basta Ai"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המצלמה סורקת ברקודים וקודי QR של מוצרים לקופה, מזהה מוצר בתמונה למכירה, ומצלמת אישורי תשלום, פחת, קופה, דוח Z וקבלות, רק כשאתם מבקשים."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera scans product barcodes and QR codes into the till, identifies a product in a photo for a sale, and photographs payment confirmations, waste, the till, the Z report and receipts, only when you ask."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID פותח את האפליקציה אחרי שהייתה ברקע, כדי שנתוני העסק יישארו שלכם."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID unlocks the app after it was in the background, so your business data stays yours."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עם ״תמיד״ הטלפון מודיע לעסק רק כשנכנסים לדוכן או יוצאים ממנו בזמן משמרת, גם כשהמסך כבוי. המיקום המדויק והמסלול לא נשמרים, ואפשר להשהות בכל רגע."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With “Always” the phone tells the business only when you arrive at or leave the stand during your shift, even with the screen off. Your exact location and route are never stored, and you can pause at any time."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם העסק משתמש בזה ואישרת, הטלפון בודק בזמן משמרת רק אם את/ה בדוכן, בלי לשמור מסלול. אפשר גם לצרף מיקום אחד לצילום תשלום, רק כשמפעילים את זה לצילום."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the business uses it and you agreed, during your shift the phone checks only whether you're at the stand, never storing a route. You can also add one location to a payment photo, only when you switch it on for that photo."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המיקרופון מקליט שאלה לעסק או מכירה שאתם אומרים בקופה, רק כשאתם לוחצים עליו. הזיהוי נעשה בטלפון."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone records a question for your business or a sale you say at the till, only when you tap it. Recognition happens on the phone."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי לשמור קבלה כתמונה בתמונות, רק כשאתם בוחרים בכך."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save a receipt image to Photos, only when you choose to."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה שאמרתם (שאלה או מכירה) מתומלל בטלפון עצמו, בלי לשלוח הקלטה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you said (a question or a sale) is transcribed on the phone itself, without sending a recording."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

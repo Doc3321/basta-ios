@@ -1,0 +1,14 @@
+{
+ "amount_agorot": 1,
+ "boxes": {
+  "key": 1
+ },
+ "confidence": "text",
+ "is_confirmation": true,
+ "paid_at": "2026-10-04T06:30:00.123456Z",
+ "payer_name": "text",
+ "provider": "text",
+ "recipient_name": "text",
+ "recipient_phone": "text",
+ "reference": "text"
+}

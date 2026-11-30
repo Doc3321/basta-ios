@@ -1,0 +1,14 @@
+{
+ "buckets": [
+  {
+   "amount_agorot": 1,
+   "bucket": "verified",
+   "count": 1
+  }
+ ],
+ "total_agorot": 1,
+ "transactions": 1,
+ "unresolved": 1,
+ "verified_agorot": 1,
+ "verified_count": 1
+}

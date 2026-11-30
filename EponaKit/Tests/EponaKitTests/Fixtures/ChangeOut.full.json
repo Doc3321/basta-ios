@@ -1,0 +1,17 @@
+{
+ "date": "2026-10-04",
+ "end": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "closed",
+ "note": "text",
+ "place": {
+  "address": "text",
+  "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "maps_url": "text",
+  "name": "text",
+  "note": "text",
+  "waze_url": "text"
+ },
+ "start": "text"
+}

@@ -1,0 +1,37 @@
+{
+ "change_pct": 1,
+ "comparable_days": 1,
+ "comparable_weeks": 1,
+ "confidence": "text",
+ "days": [
+  {
+   "day": "2026-10-04",
+   "forecast": 1
+  }
+ ],
+ "delta": 1,
+ "explain_en": "text",
+ "explain_he": "text",
+ "forecast": 1,
+ "leftover": 1,
+ "leftover_used": 1,
+ "perishable": true,
+ "previous_sold": 1,
+ "previous_supplied": 1,
+ "product": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "recommended": 1,
+ "stands": [
+  {
+   "branch": "text",
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "forecast": 1,
+   "leftover": 1,
+   "leftover_used": 1,
+   "previous_sold": 1,
+   "recommended": 1
+  }
+ ],
+ "stockout_days": 1,
+ "waste_trim": 1
+}

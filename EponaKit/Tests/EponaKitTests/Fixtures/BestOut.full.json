@@ -1,0 +1,8 @@
+{
+ "hour": 1,
+ "hour_share": 1.5,
+ "stand": "text",
+ "stand_per_day_agorot": 1.5,
+ "weekday": 1,
+ "weekday_lift": 1.5
+}

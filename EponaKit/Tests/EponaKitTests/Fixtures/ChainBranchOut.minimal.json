@@ -1,0 +1,17 @@
+{
+ "active": true,
+ "address": null,
+ "city": null,
+ "city_key": null,
+ "code": null,
+ "hours": {},
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "is_default": true,
+ "lat": null,
+ "lng": null,
+ "managers": [],
+ "name": "text",
+ "open_now": true,
+ "phone": null,
+ "position": 1
+}

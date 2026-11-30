@@ -1,0 +1,14 @@
+{
+ "business": "text",
+ "confidence": "text",
+ "end": "2026-10-04",
+ "lines": [],
+ "start": "2026-10-04",
+ "supplier": {
+  "name": null,
+  "phone": null
+ },
+ "unit_en": "text",
+ "unit_he": "text",
+ "units": 1
+}

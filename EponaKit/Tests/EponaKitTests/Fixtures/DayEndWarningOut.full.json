@@ -1,0 +1,9 @@
+{
+ "amount_agorot": 1,
+ "count": 1,
+ "kind": "cash_short",
+ "names": [
+  "text"
+ ],
+ "severity": "error"
+}

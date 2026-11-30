@@ -1,0 +1,52 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "confirmed_at": "2026-10-04T06:30:00.123456Z",
+ "incoming": [
+  {
+   "batch": "text",
+   "created_at": "2026-10-04T06:30:00.123456Z",
+   "day": "2026-10-04",
+   "decided_at": "2026-10-04T06:30:00.123456Z",
+   "expires_at": "2026-10-04T06:30:00.123456Z",
+   "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "from_name": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "photo_url": "text",
+   "product_en": "text",
+   "product_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "sentence_en": "text",
+   "sentence_he": "text",
+   "source": "text",
+   "status": "pending",
+   "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "to_name": "text"
+  }
+ ],
+ "lines": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "opened_at": "2026-10-04T06:30:00.123456Z",
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "total": 1,
+ "unconfirmed": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "unconfirmed_total": 1,
+ "unit_en": "text",
+ "unit_he": "text"
+}

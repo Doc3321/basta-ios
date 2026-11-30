@@ -1,0 +1,35 @@
+{
+ "by_method": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_product": [
+  {
+   "name": "text",
+   "quantity": 1,
+   "revenue_agorot": 1
+  }
+ ],
+ "combos": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "day": "2026-10-04",
+ "online_collected": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "sales": 1,
+ "tips_agorot": 1,
+ "total_agorot": 1,
+ "voids": 1
+}

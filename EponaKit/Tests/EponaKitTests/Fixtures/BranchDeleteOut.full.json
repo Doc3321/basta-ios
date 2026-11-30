@@ -1,0 +1,20 @@
+{
+ "branch": {
+  "active": true,
+  "address": "text",
+  "archived_at": "2026-10-04T06:30:00.123456Z",
+  "city": "text",
+  "hours": {
+   "key": 1
+  },
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "is_default": true,
+  "manager_ids": [
+   "6f1d1c1e-0000-4000-8000-000000000001"
+  ],
+  "name": "text",
+  "phone": "text",
+  "position": 1
+ },
+ "outcome": "deleted"
+}

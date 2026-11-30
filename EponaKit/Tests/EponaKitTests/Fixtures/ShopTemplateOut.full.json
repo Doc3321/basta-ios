@@ -1,0 +1,16 @@
+{
+ "category_en": "text",
+ "category_he": "text",
+ "description_en": "text",
+ "description_he": "text",
+ "key": "text",
+ "kind": "simple",
+ "name_en": "text",
+ "name_he": "text",
+ "options": 1,
+ "preorder": true,
+ "recommended": true,
+ "template": {
+  "key": 1
+ }
+}

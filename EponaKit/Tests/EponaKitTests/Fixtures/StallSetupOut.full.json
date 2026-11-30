@@ -1,0 +1,144 @@
+{
+ "changes": [
+  {
+   "date": "2026-10-04",
+   "end": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "kind": "closed",
+   "note": "text",
+   "place": {
+    "address": "text",
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "maps_url": "text",
+    "name": "text",
+    "note": "text",
+    "waze_url": "text"
+   },
+   "start": "text"
+  }
+ ],
+ "closed_on_holidays": true,
+ "enabled": true,
+ "holidays": [
+  {
+   "closed": true,
+   "date": "2026-10-04",
+   "name_en": "text",
+   "name_he": "text"
+  }
+ ],
+ "live": {
+  "on": true,
+  "place": {
+   "address": "text",
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "maps_url": "text",
+   "name": "text",
+   "note": "text",
+   "waze_url": "text"
+  },
+  "started_at": "2026-10-04T06:30:00.123456Z",
+  "until": "2026-10-04T06:30:00.123456Z"
+ },
+ "places": [
+  {
+   "address": "text",
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "maps_url": "text",
+   "name": "text",
+   "note": "text",
+   "waze_url": "text"
+  }
+ ],
+ "slots": [
+  {
+   "end": "text",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "overnight": true,
+   "place_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "start": "text",
+   "weekday": 1
+  }
+ ],
+ "status": {
+  "business": "text",
+  "closure": {
+   "date": "2026-10-04",
+   "holiday": true,
+   "holiday_name_en": "text",
+   "holiday_name_he": "text",
+   "note": "text"
+  },
+  "current": {
+   "ends_at": "2026-10-04T06:30:00.123456Z",
+   "place": {
+    "address": "text",
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "maps_url": "text",
+    "name": "text",
+    "note": "text",
+    "waze_url": "text"
+   },
+   "source": "weekly",
+   "starts_at": "2026-10-04T06:30:00.123456Z"
+  },
+  "live": true,
+  "next": {
+   "ends_at": "2026-10-04T06:30:00.123456Z",
+   "place": {
+    "address": "text",
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "maps_url": "text",
+    "name": "text",
+    "note": "text",
+    "waze_url": "text"
+   },
+   "source": "weekly",
+   "starts_at": "2026-10-04T06:30:00.123456Z"
+  },
+  "open": true,
+  "today": [
+   {
+    "ends_at": "2026-10-04T06:30:00.123456Z",
+    "place": {
+     "address": "text",
+     "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "maps_url": "text",
+     "name": "text",
+     "note": "text",
+     "waze_url": "text"
+    },
+    "source": "weekly",
+    "starts_at": "2026-10-04T06:30:00.123456Z"
+   }
+  ],
+  "week": [
+   {
+    "closure": {
+     "date": "2026-10-04",
+     "holiday": true,
+     "holiday_name_en": "text",
+     "holiday_name_he": "text",
+     "note": "text"
+    },
+    "date": "2026-10-04",
+    "openings": [
+     {
+      "ends_at": "2026-10-04T06:30:00.123456Z",
+      "place": {
+       "name": "text"
+      },
+      "source": "weekly",
+      "starts_at": "2026-10-04T06:30:00.123456Z"
+     }
+    ]
+   }
+  ]
+ }
+}

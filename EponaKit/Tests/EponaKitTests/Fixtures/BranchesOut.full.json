@@ -1,0 +1,38 @@
+{
+ "branches": [
+  {
+   "active": true,
+   "address": "text",
+   "archived_at": "2026-10-04T06:30:00.123456Z",
+   "city": "text",
+   "city_key": "text",
+   "code": "text",
+   "hours": {
+    "key": 1
+   },
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "is_default": true,
+   "lat": 1.5,
+   "lng": 1.5,
+   "managers": [
+    {
+     "name": "text",
+     "user_id": "6f1d1c1e-0000-4000-8000-000000000001"
+    }
+   ],
+   "name": "text",
+   "open_now": true,
+   "phone": "text",
+   "position": 1,
+   "presence_radius_m": 1
+  }
+ ],
+ "can_manage": true,
+ "members": [
+  {
+   "name": "text",
+   "role": "text",
+   "user_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "daily_goal": 1,
+ "end_minute": 1,
+ "ends_on": "2026-10-04",
+ "metric": "sales",
+ "mode": "leaderboard",
+ "name": "text",
+ "name_mode": "named",
+ "per_hour": true,
+ "period": "day",
+ "prize": "text",
+ "prize_amounts": [
+  1
+ ],
+ "prizes": [
+  "text"
+ ],
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "product_kind": "text",
+ "scope": "all",
+ "start_minute": 1,
+ "starts_on": "2026-10-04",
+ "target": 1,
+ "whatsapp": true
+}

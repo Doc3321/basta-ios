@@ -1,0 +1,31 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "cash_count_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "client_uuid": "text",
+ "counts": [
+  {
+   "counted": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "day": "2026-10-04",
+ "expenses": [
+  {
+   "amount_agorot": 1,
+   "category": "text",
+   "client_uuid": "text",
+   "note": "text",
+   "photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "note": "text",
+ "photo_exif_at": "2026-10-04T06:30:00.123456Z",
+ "reported": {
+  "bit": 1,
+  "card": 1,
+  "cash": 1,
+  "paybox": 1
+ },
+ "till_photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "z_photo_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

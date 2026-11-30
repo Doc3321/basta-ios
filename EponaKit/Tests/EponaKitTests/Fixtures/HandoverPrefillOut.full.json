@@ -1,0 +1,19 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "cash_expected_agorot": 1,
+ "day": "2026-10-04",
+ "lines": [
+  {
+   "accepted": 1,
+   "counted": 1,
+   "disputed": 1,
+   "expected": 1,
+   "gap": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

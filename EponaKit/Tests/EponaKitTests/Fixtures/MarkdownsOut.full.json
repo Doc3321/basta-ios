@@ -1,0 +1,33 @@
+{
+ "active": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "day": "2026-10-04",
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "price_agorot": 1,
+   "product": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "regular_agorot": 1
+  }
+ ],
+ "branch": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "lead_minutes": 1,
+ "minutes_to_close": 1,
+ "suggestions": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "capped_by_cost": true,
+   "discount_pct": 1,
+   "expected_left": 1,
+   "floor_agorot": 1,
+   "left": 1,
+   "left_share": 1.5,
+   "name": "text",
+   "new_price_agorot": 1,
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ]
+}

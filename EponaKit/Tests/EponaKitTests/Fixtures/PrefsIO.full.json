@@ -1,0 +1,11 @@
+{
+ "channels": [
+  "inapp"
+ ],
+ "digest": true,
+ "min_severity": "info",
+ "quiet_end": 1,
+ "quiet_start": 1,
+ "sales": true,
+ "whatsapp_phone": "text"
+}

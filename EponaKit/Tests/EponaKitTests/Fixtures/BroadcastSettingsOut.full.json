@@ -1,0 +1,7 @@
+{
+ "fixed_friday": "text",
+ "fixed_saturday": "text",
+ "holidays": true,
+ "shabbat_mode": "off",
+ "sms_fallback": true
+}

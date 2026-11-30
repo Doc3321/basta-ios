@@ -1,0 +1,150 @@
+{
+ "can_close": true,
+ "closing": {
+  "bit_agorot": 1,
+  "cash_agorot": 1,
+  "changes": [
+   {
+    "after": 1,
+    "before": 1,
+    "field": "text"
+   }
+  ],
+  "closed_at": "2026-10-04T06:30:00.123456Z",
+  "closed_by_name": "text",
+  "day": "2026-10-04",
+  "discrepancies": 1,
+  "discrepancy_agorot": 1,
+  "expenses_agorot": 1,
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "net_agorot": 1,
+  "note": "text",
+  "override_reason": "text",
+  "paybox_agorot": 1,
+  "previous_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "reopen_reason": "text",
+  "reopened_at": "2026-10-04T06:30:00.123456Z",
+  "reopened_by_name": "text",
+  "revenue_agorot": 1,
+  "status": "closed",
+  "unverified": 1,
+  "warnings": 1
+ },
+ "report": {
+  "blocked": true,
+  "bonuses": [
+   {
+    "amount_agorot": 1,
+    "competition": "text",
+    "name": "text",
+    "place": 1,
+    "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  ],
+  "checklist": [
+   {
+    "amount_agorot": 1,
+    "count": 1,
+    "info": true,
+    "key": "tills_submitted",
+    "names": [
+     "text"
+    ],
+    "ok": true
+   }
+  ],
+  "day": "2026-10-04",
+  "discrepancies": 1,
+  "discrepancy_agorot": 1,
+  "employees": [
+   {
+    "bit_agorot": 1,
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "branch_name": "text",
+    "card_agorot": 1,
+    "cash_sales_agorot": 1,
+    "closed_at": "2026-10-04T06:30:00.123456Z",
+    "counted_cash_agorot": 1,
+    "difference_agorot": 1,
+    "expected_cash_agorot": 1,
+    "name": "text",
+    "paybox_agorot": 1,
+    "sales_count": 1,
+    "status": "ok",
+    "stock_left": 1,
+    "total_sales_agorot": 1,
+    "units_sold": 1,
+    "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  ],
+  "generated_at": "2026-10-04T06:30:00.123456Z",
+  "payments": {
+   "buckets": [
+    {
+     "amount_agorot": 1,
+     "bucket": "verified",
+     "count": 1
+    }
+   ],
+   "total_agorot": 1,
+   "transactions": 1,
+   "unresolved": 1,
+   "verified_agorot": 1,
+   "verified_count": 1
+  },
+  "stands": [
+   {
+    "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "employees": 1,
+    "name": "text",
+    "products": [
+     {
+      "left": 1,
+      "name_en": "text",
+      "name_he": "text",
+      "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+     }
+    ],
+    "revenue_agorot": 1,
+    "sales_count": 1,
+    "stock_left": 1,
+    "units_sold": 1
+   }
+  ],
+  "summary": {
+   "bit_agorot": 1,
+   "bonuses_agorot": 1,
+   "card_agorot": 1,
+   "cash_agorot": 1,
+   "discounts_agorot": 1,
+   "expenses_agorot": 1,
+   "goods_agorot": 1,
+   "net_agorot": 1,
+   "paybox_agorot": 1,
+   "revenue_agorot": 1,
+   "sales_count": 1,
+   "units": 1,
+   "wages_agorot": 1
+  },
+  "transfers": {
+   "done": 1,
+   "done_units": 1,
+   "pending": 1,
+   "pending_units": 1,
+   "suggested": 1,
+   "suggested_done": 1
+  },
+  "warnings": [
+   {
+    "amount_agorot": 1,
+    "count": 1,
+    "kind": "cash_short",
+    "names": [
+     "text"
+    ],
+    "severity": "error"
+   }
+  ],
+  "weekday": 1
+ }
+}

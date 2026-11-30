@@ -1,0 +1,16 @@
+{
+ "features": [
+  "text"
+ ],
+ "gift_expiry_years": 1,
+ "gift_max_agorot": 1,
+ "gift_min_agorot": 1,
+ "gift_presets": [
+  1
+ ],
+ "own_number": true,
+ "sub_lead_days": 1,
+ "wa_confirm_by_reply": true,
+ "wa_new_customers": true,
+ "wa_ordering": true
+}

@@ -1,0 +1,9 @@
+{
+ "city": "text",
+ "day": "2026-10-04",
+ "hot": true,
+ "precip_mm": null,
+ "rainy": true,
+ "temp_max": null,
+ "temp_min": null
+}

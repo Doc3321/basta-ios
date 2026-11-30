@@ -1,0 +1,25 @@
+{
+ "day": "2026-10-04",
+ "rule": {
+  "channels": [
+   "inapp"
+  ],
+  "dedup_minutes": 1,
+  "enabled": true,
+  "name": "text",
+  "params": {
+   "key": 1
+  },
+  "quiet_end": 1,
+  "quiet_start": 1,
+  "roles": [
+   "owner"
+  ],
+  "scope_ids": [
+   "text"
+  ],
+  "scope_kind": "business",
+  "severity": "info",
+  "type": "text"
+ }
+}

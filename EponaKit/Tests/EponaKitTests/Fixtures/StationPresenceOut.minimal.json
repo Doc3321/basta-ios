@@ -1,0 +1,10 @@
+{
+ "consent_needed": true,
+ "consent_version": "text",
+ "enabled": true,
+ "grace_min": 1,
+ "radius_m": 1,
+ "since": null,
+ "stand": null,
+ "state": "inside"
+}

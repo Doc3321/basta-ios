@@ -1,0 +1,22 @@
+{
+ "end": "2026-10-04",
+ "exempt": true,
+ "missing_cost": [],
+ "products": [],
+ "stands": [],
+ "start": "2026-10-04",
+ "totals": {
+  "expenses_agorot": 1,
+  "goods_agorot": 1,
+  "labor_agorot": 1,
+  "margin_pct": null,
+  "net_agorot": 1,
+  "net_revenue_agorot": 1,
+  "per_unit_agorot": null,
+  "revenue_agorot": 1,
+  "units": 1,
+  "vat_agorot": 1,
+  "waste_agorot": 1
+ },
+ "vat_bps": 1
+}

@@ -1,0 +1,45 @@
+{
+ "average_agorot": 1,
+ "by_branch": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_channel": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_day": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "by_method": [
+  {
+   "count": 1,
+   "key": "text",
+   "revenue_agorot": 1
+  }
+ ],
+ "end": "2026-10-04",
+ "no_show_rate": 1.5,
+ "no_shows": 1,
+ "orders_finished": 1,
+ "revenue_agorot": 1,
+ "sales": 1,
+ "start": "2026-10-04",
+ "top_products": [
+  {
+   "name": "text",
+   "quantity": 1,
+   "revenue_agorot": 1
+  }
+ ]
+}

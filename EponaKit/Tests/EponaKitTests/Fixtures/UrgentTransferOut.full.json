@@ -1,0 +1,44 @@
+{
+ "approve": {
+  "done": true,
+  "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "lines": [
+   {
+    "client_uuid": "text",
+    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+    "quantity": 1
+   }
+  ],
+  "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001"
+ },
+ "can_approve": true,
+ "extra_revenue_agorot": 1,
+ "extra_shekels": 1,
+ "extra_units": 1,
+ "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "from_name": "text",
+ "headline_en": "text",
+ "headline_he": "text",
+ "lines": [
+  {
+   "from_left_after": 1,
+   "from_left_now": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "photo_url": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1,
+   "to_left_after": 1,
+   "to_left_now": 1
+  }
+ ],
+ "reason": "red",
+ "reason_en": "text",
+ "reason_he": "text",
+ "runs_out_in_min": 1,
+ "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "to_name": "text",
+ "unit_en": "text",
+ "unit_he": "text"
+}

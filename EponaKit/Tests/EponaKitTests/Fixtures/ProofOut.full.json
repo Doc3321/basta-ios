@@ -1,0 +1,63 @@
+{
+ "ai_status": "text",
+ "amount_agorot": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "captured_at": "2026-10-04T06:30:00.123456Z",
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "distance_m": 1.5,
+ "duplicate_of": {
+  "amount_agorot": 1,
+  "branch_name": "text",
+  "captured_at": "2026-10-04T06:30:00.123456Z",
+  "in_scope": true,
+  "method": "text",
+  "photo_url": "text",
+  "proof_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "reason": "duplicate_image",
+  "received_at": "2026-10-04T06:30:00.123456Z",
+  "sale_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "sold_at": "2026-10-04T06:30:00.123456Z",
+  "worker_name": "text"
+ },
+ "exif_at": "2026-10-04T06:30:00.123456Z",
+ "extraction": {
+  "amount_agorot": 1,
+  "boxes": {
+   "key": 1
+  },
+  "confidence": "text",
+  "is_confirmation": true,
+  "paid_at": "2026-10-04T06:30:00.123456Z",
+  "payer_name": "text",
+  "provider": "text",
+  "recipient_name": "text",
+  "recipient_phone": "text",
+  "reference": "text"
+ },
+ "has_location": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "method": "text",
+ "photo_status": "processing",
+ "reasons": [
+  {
+   "code": "text",
+   "facts": {
+    "key": 1
+   },
+   "severity": "flag"
+  }
+ ],
+ "received_at": "2026-10-04T06:30:00.123456Z",
+ "required": true,
+ "review": "approved",
+ "review_note": "text",
+ "reviewed_at": "2026-10-04T06:30:00.123456Z",
+ "sale_client_uuid": "text",
+ "sale_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "source": "text",
+ "status": "awaiting_photo",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

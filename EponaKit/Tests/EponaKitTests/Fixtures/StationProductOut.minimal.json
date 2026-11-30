@@ -1,0 +1,18 @@
+{
+ "category": null,
+ "counted": null,
+ "expected": 1,
+ "issued": 1,
+ "kind": null,
+ "missing": null,
+ "name_en": "text",
+ "name_he": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "received": 1,
+ "returned": 1,
+ "sold": 1,
+ "supplied": 1,
+ "transfer_in": 1,
+ "transfer_out": 1,
+ "waste": 1
+}

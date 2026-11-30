@@ -1,0 +1,26 @@
+{
+ "allocated": 1,
+ "closed": true,
+ "handed": true,
+ "holdings": [
+  {
+   "allocated": 1,
+   "left": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "left": 1,
+ "on_shift": true,
+ "opened_at": "2026-10-04T06:30:00.123456Z",
+ "photo_url": "text",
+ "received_confirmed_at": "2026-10-04T06:30:00.123456Z",
+ "sold": 1,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "good",
+ "supplied": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text",
+ "worker_number": 1
+}

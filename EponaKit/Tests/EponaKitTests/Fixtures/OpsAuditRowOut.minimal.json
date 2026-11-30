@@ -1,0 +1,13 @@
+{
+ "action": "text",
+ "actor": "text",
+ "actor_id": null,
+ "actor_type": "text",
+ "branch": "text",
+ "branch_id": null,
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "meta": {},
+ "target_id": null,
+ "target_type": null
+}

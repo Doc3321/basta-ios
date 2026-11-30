@@ -1,0 +1,61 @@
+{
+ "active": true,
+ "allergens": "text",
+ "archived": true,
+ "availability": {
+  "kind": "always",
+  "ranges": [
+   {
+    "end": "2026-10-04",
+    "start": "2026-10-04"
+   }
+  ],
+  "weekdays": [
+   1
+  ]
+ },
+ "barcode": "text",
+ "category_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "daily_stock": 1,
+ "description_en": "text",
+ "description_he": "text",
+ "hidden": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "lead_minutes": 1,
+ "loyalty": true,
+ "max_per_order": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "options": [
+  {
+   "choices": [
+    {
+     "delta_agorot": 1,
+     "key": "text",
+     "name_en": "text",
+     "name_he": "text"
+    }
+   ],
+   "key": "text",
+   "max": 1,
+   "multi": true,
+   "name_en": "text",
+   "name_he": "text",
+   "required": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "status": "processing",
+   "url": "text"
+  }
+ ],
+ "pos_section_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "pos_sold_out": true,
+ "position": 1,
+ "price_agorot": 1,
+ "sku": "text",
+ "tags": "text"
+}

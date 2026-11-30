@@ -1,0 +1,116 @@
+import EponaKit
+import SwiftUI
+
+/// Signed out → sign-in; password done → second factor; signed in → the tabs for this person's
+/// role. The lock and the app-switcher privacy cover sit above everything.
+struct RootView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            switch app.session.phase {
+            case .restoring:
+                SplashView()
+            case .signedOut:
+                SignInView()
+                    .transition(.opacity)
+            case .secondFactor:
+                SecondFactorView()
+            case .setupSecondFactor:
+                SetupSecondFactorView()
+            case .signedIn:
+                if let scope = app.scope {
+                    MainTabView(scope: scope)
+                        .id(scope.businessID)
+                        .ratingHost()
+                        .transition(.opacity)
+                } else {
+                    SplashView()
+                }
+            }
+            if app.lock.locked && app.session.phase == .signedIn {
+                LockView()
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
+            if scenePhase != .active && app.session.phase == .signedIn {
+                PrivacyCover()
+                    .zIndex(3)
+            }
+        }
+        .animation(Motion.snappy(reduceMotion), value: app.session.phase)
+        .animation(Motion.snappy(reduceMotion), value: app.lock.locked)
+        .onChange(of: app.session.phase) { _, phase in
+            if phase == .signedIn { Task { await app.didChangeBusiness() } }
+            if phase == .signedOut { app.lock.reset() }
+        }
+    }
+}
+
+struct SplashView: View {
+    var body: some View {
+        ZStack {
+            Backdrop()
+            ProgressView()
+                .controlSize(.large)
+        }
+    }
+}
+
+/// Hides numbers from the app switcher's snapshot.
+struct PrivacyCover: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        ZStack {
+            if reduceTransparency {
+                BrandColor.surface
+            } else {
+                Rectangle().fill(.regularMaterial)
+            }
+            Image(systemName: "lock.fill")
+                .font(.largeTitle)
+                .foregroundStyle(BrandColor.inkMuted)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+struct LockView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Theme.self) private var theme
+
+    var body: some View {
+        ZStack {
+            Backdrop()
+            VStack(spacing: Space.s6) {
+                Spacer()
+                if let path = theme.logoPath {
+                    RemoteImage(path: path, size: 72)
+                } else {
+                    Image(systemName: "lock.shield")
+                        .font(.system(size: 56))
+                        .foregroundStyle(theme.accent)
+                }
+                Text("lock.title")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(BrandColor.ink)
+                Spacer()
+                Button {
+                    Task { await app.lock.unlock(reason: String(localized: "lock.reason")) }
+                } label: {
+                    Label("lock.unlock", systemImage: AppLock.biometry == .faceID ? "faceid" : "touchid")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.extraLarge)
+                .padding(.horizontal, Space.s6)
+                .padding(.bottom, Space.s8)
+            }
+        }
+        .task { await app.lock.unlock(reason: String(localized: "lock.reason")) }
+    }
+}

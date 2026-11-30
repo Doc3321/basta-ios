@@ -1,0 +1,33 @@
+{
+ "available": true,
+ "channels": [
+  "text"
+ ],
+ "dedup_minutes": 1,
+ "describe_en": "text",
+ "describe_he": "text",
+ "group": "text",
+ "key": "text",
+ "name_en": "text",
+ "name_he": "text",
+ "params": [
+  {
+   "default": 1.5,
+   "key": "text",
+   "kind": "text",
+   "label_en": "text",
+   "label_he": "text",
+   "max": 1.5,
+   "min": 1.5
+  }
+ ],
+ "rebalance": true,
+ "requires": [
+  "text"
+ ],
+ "scopes": [
+  "text"
+ ],
+ "severity": "text",
+ "wraps": "text"
+}

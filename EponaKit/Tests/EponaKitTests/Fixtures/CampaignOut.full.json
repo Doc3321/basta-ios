@@ -1,0 +1,18 @@
+{
+ "actions": [
+  {
+   "href": "text",
+   "kind": "preorders"
+  }
+ ],
+ "date": "2026-10-04",
+ "days_left": 1,
+ "dismissed": true,
+ "idea_en": "text",
+ "idea_he": "text",
+ "key": "text",
+ "name_en": "text",
+ "name_he": "text",
+ "notified": true,
+ "reminder_window": true
+}

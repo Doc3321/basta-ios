@@ -1,0 +1,14 @@
+{
+ "check": {
+  "allowed": true,
+  "block": null,
+  "next_allowed": null,
+  "overridable": true
+ },
+ "push_title": "text",
+ "reachable": {},
+ "recipients": 1,
+ "segments": 1,
+ "sms_text": "text",
+ "whatsapp_text": "text"
+}

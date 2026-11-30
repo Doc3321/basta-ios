@@ -1,0 +1,33 @@
+{
+ "messages": [],
+ "ticket": {
+  "assignee_name": null,
+  "assignee_user_id": null,
+  "body": "text",
+  "branch_id": null,
+  "branch_name": "text",
+  "can_close": true,
+  "can_decide": true,
+  "created_at": "2026-10-04T06:30:00.123456Z",
+  "decided_at": null,
+  "decided_by_name": null,
+  "decision_note": null,
+  "id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "kind": "sale_edit",
+  "last_activity_at": "2026-10-04T06:30:00.123456Z",
+  "link_status": null,
+  "link_type": null,
+  "message_count": 1,
+  "opener_name": "text",
+  "opener_worker_id": null,
+  "photo_url": null,
+  "priority": "low",
+  "product_en": null,
+  "product_he": null,
+  "product_id": null,
+  "sale_id": null,
+  "status": "open",
+  "title": "text",
+  "unread": true
+ }
+}

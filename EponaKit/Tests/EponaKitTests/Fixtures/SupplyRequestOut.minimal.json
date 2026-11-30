@@ -1,0 +1,20 @@
+{
+ "approved_quantity": null,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "day": "2026-10-04",
+ "decided_at": null,
+ "decision_note": null,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "note": null,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "product_name": "text",
+ "quantity": 1,
+ "received_at": null,
+ "received_quantity": null,
+ "source_branch_id": null,
+ "status": "text",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

@@ -1,0 +1,12 @@
+{
+ "absences_today": 1,
+ "away_min": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "longest_absence_min": 1,
+ "number": 1,
+ "since": "2026-10-04T06:30:00.123456Z",
+ "state": "inside",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

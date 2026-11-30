@@ -1,0 +1,13 @@
+{
+ "accepting": true,
+ "collected": 1,
+ "cutoff_at": "2026-10-04T06:30:00.123456Z",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "note": null,
+ "occasion_key": null,
+ "orders": 1,
+ "paid_agorot": 1,
+ "pickup_date": "2026-10-04",
+ "status": "open",
+ "title": "text"
+}

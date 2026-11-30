@@ -1,0 +1,19 @@
+{
+ "config": {
+  "key": 1
+ },
+ "description_en": "text",
+ "description_he": "text",
+ "enabled": true,
+ "group": "text",
+ "icon": "text",
+ "key": "text",
+ "kind": "builtin",
+ "label_en": "text",
+ "label_he": "text",
+ "placement": "office",
+ "position": 1,
+ "tab_icon": "text",
+ "tab_label_en": "text",
+ "tab_label_he": "text"
+}

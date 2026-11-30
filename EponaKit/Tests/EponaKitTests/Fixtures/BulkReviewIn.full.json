@@ -1,0 +1,10 @@
+{
+ "before": "2026-10-04T06:30:00.123456Z",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "decision": "approved",
+ "ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "note": "text",
+ "status": "needs_review"
+}

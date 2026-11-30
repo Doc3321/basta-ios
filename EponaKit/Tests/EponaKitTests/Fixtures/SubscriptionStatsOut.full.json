@@ -1,0 +1,30 @@
+{
+ "active": 1,
+ "cancelled_30d": 1,
+ "churn_30d": 1.5,
+ "failed": [
+  {
+   "company_name": "text",
+   "customer_name": "text",
+   "day": "2026-10-04",
+   "name": "text",
+   "price_agorot": 1,
+   "state": "text",
+   "subscription_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "mrr_agorot": 1,
+ "new_30d": 1,
+ "paused": 1,
+ "upcoming": [
+  {
+   "company_name": "text",
+   "customer_name": "text",
+   "day": "2026-10-04",
+   "name": "text",
+   "price_agorot": 1,
+   "state": "text",
+   "subscription_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ]
+}

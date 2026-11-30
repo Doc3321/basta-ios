@@ -1,0 +1,16 @@
+{
+ "check": {
+  "allowed": true,
+  "block": "quiet_hours",
+  "next_allowed": "2026-10-04T06:30:00.123456Z",
+  "overridable": true
+ },
+ "push_title": "text",
+ "reachable": {
+  "cash": 1
+ },
+ "recipients": 1,
+ "segments": 1,
+ "sms_text": "text",
+ "whatsapp_text": "text"
+}

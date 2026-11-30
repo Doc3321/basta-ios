@@ -1,0 +1,19 @@
+{
+ "active": true,
+ "archived": true,
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "bundle": "text",
+ "commission_bps": 1,
+ "existing": true,
+ "google_email": "text",
+ "has_login": true,
+ "has_pin": true,
+ "hourly_rate_agorot": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "name": "text",
+ "number": 1,
+ "on_shift": true,
+ "phone": "text"
+}

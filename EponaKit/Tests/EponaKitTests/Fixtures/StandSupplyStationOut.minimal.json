@@ -1,0 +1,15 @@
+{
+ "allocated": 1,
+ "closed": true,
+ "handed": true,
+ "holdings": [],
+ "left": 1,
+ "on_shift": true,
+ "opened_at": null,
+ "received_confirmed_at": null,
+ "sold": 1,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "good",
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

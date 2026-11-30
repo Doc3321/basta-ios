@@ -1,0 +1,16 @@
+{
+ "bit_agorot": 1,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "card_agorot": 1,
+ "cash_sales_agorot": 1,
+ "closed_at": null,
+ "counted_cash_agorot": null,
+ "difference_agorot": null,
+ "expected_cash_agorot": 1,
+ "name": "text",
+ "paybox_agorot": 1,
+ "status": "ok",
+ "total_sales_agorot": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

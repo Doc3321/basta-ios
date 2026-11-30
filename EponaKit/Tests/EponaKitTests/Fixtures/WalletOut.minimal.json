@@ -1,0 +1,14 @@
+{
+ "bonuses": [],
+ "commission_agorot": 1,
+ "commission_bps": null,
+ "end": "2026-10-04",
+ "history": [],
+ "hourly_agorot": 1,
+ "hourly_rate_agorot": null,
+ "minutes": 1,
+ "period": "day",
+ "sales_agorot": 1,
+ "start": "2026-10-04",
+ "total_agorot": 1
+}

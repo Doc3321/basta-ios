@@ -1,0 +1,19 @@
+{
+ "active": true,
+ "barcode": "text",
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "color": "text",
+ "label_en": "text",
+ "label_he": "text",
+ "name_en": "text",
+ "name_he": "text",
+ "photo_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "price_agorot": 1,
+ "section_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "sku": "text",
+ "sold_out": true
+}

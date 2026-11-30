@@ -1,0 +1,14 @@
+{
+ "config": {},
+ "description_en": null,
+ "description_he": null,
+ "enabled": true,
+ "group": "text",
+ "icon": "text",
+ "key": "text",
+ "kind": "builtin",
+ "label_en": "text",
+ "label_he": "text",
+ "placement": "office",
+ "position": 1
+}

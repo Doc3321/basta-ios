@@ -1,0 +1,18 @@
+{
+ "avg_pct": 1.5,
+ "branch_id": null,
+ "by_day": [],
+ "by_product": [],
+ "by_reason": [],
+ "by_stand": [],
+ "by_worker": [],
+ "count": 1,
+ "end": "2026-10-04",
+ "lines": 1,
+ "list_revenue_agorot": 1,
+ "max_pct": 1.5,
+ "revenue_agorot": 1,
+ "share_pct": null,
+ "start": "2026-10-04",
+ "total_agorot": 1
+}

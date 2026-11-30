@@ -1,0 +1,12 @@
+{
+ "active": true,
+ "address": "text",
+ "city": "text",
+ "hours": {
+  "key": 1
+ },
+ "is_default": true,
+ "name": "text",
+ "phone": "text",
+ "position": 1
+}

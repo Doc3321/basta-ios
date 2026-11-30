@@ -1,0 +1,10 @@
+{
+ "active": 1,
+ "cancelled_30d": 1,
+ "churn_30d": null,
+ "failed": [],
+ "mrr_agorot": 1,
+ "new_30d": 1,
+ "paused": 1,
+ "upcoming": []
+}

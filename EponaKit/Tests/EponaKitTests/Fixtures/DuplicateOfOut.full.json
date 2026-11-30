@@ -1,0 +1,14 @@
+{
+ "amount_agorot": 1,
+ "branch_name": "text",
+ "captured_at": "2026-10-04T06:30:00.123456Z",
+ "in_scope": true,
+ "method": "text",
+ "photo_url": "text",
+ "proof_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "reason": "duplicate_image",
+ "received_at": "2026-10-04T06:30:00.123456Z",
+ "sale_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "sold_at": "2026-10-04T06:30:00.123456Z",
+ "worker_name": "text"
+}

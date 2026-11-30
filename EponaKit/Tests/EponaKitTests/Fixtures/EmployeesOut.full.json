@@ -1,0 +1,83 @@
+{
+ "awaiting_count": 1,
+ "day": "2026-10-04",
+ "day_closed": {
+  "closed_at": "2026-10-04T06:30:00.123456Z",
+  "closed_by_name": "text",
+  "closing_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "day": "2026-10-04"
+ },
+ "idle": [
+  {
+   "branch_ids": [
+    "6f1d1c1e-0000-4000-8000-000000000001"
+   ],
+   "bundle": "text",
+   "invite": "pending",
+   "name": "text",
+   "number": 1,
+   "photo_url": "text",
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "rows": [
+  {
+   "actual_agorot": 1,
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "branch_name": "text",
+   "bundle": "text",
+   "by_method": {
+    "cash": 1
+   },
+   "closed": true,
+   "confirmed": true,
+   "expected_agorot": 1,
+   "invite": "pending",
+   "left": 1,
+   "left_lines": [
+    {
+     "name_en": "text",
+     "name_he": "text",
+     "price_agorot": 1,
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "total_agorot": 1,
+     "units": 1
+    }
+   ],
+   "name": "text",
+   "number": 1,
+   "on_shift": true,
+   "photo_url": "text",
+   "presence": {
+    "away_min": 1,
+    "since": "2026-10-04T06:30:00.123456Z",
+    "state": "inside"
+   },
+   "remaining_value_agorot": 1,
+   "sold_lines": [
+    {
+     "name_en": "text",
+     "name_he": "text",
+     "price_agorot": 1,
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "total_agorot": 1,
+     "units": 1
+    }
+   ],
+   "sold_units": 1,
+   "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "status": "good",
+   "supplied": 1,
+   "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "thresholds": {
+  "green_pct": 1,
+  "red_pct": 1,
+  "red_units": 1,
+  "unit_en": "text",
+  "unit_he": "text"
+ },
+ "total_left": 1,
+ "total_supplied": 1
+}

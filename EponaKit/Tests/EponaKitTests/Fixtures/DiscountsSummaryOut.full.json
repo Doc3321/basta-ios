@@ -1,0 +1,56 @@
+{
+ "avg_pct": 1.5,
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "by_day": [
+  {
+   "amount_agorot": 1,
+   "day": "2026-10-04",
+   "lines": 1
+  }
+ ],
+ "by_product": [
+  {
+   "amount_agorot": 1,
+   "key": "text",
+   "label": "text",
+   "label_en": "text",
+   "lines": 1
+  }
+ ],
+ "by_reason": [
+  {
+   "amount_agorot": 1,
+   "key": "text",
+   "label": "text",
+   "label_en": "text",
+   "lines": 1
+  }
+ ],
+ "by_stand": [
+  {
+   "amount_agorot": 1,
+   "key": "text",
+   "label": "text",
+   "label_en": "text",
+   "lines": 1
+  }
+ ],
+ "by_worker": [
+  {
+   "amount_agorot": 1,
+   "key": "text",
+   "label": "text",
+   "label_en": "text",
+   "lines": 1
+  }
+ ],
+ "count": 1,
+ "end": "2026-10-04",
+ "lines": 1,
+ "list_revenue_agorot": 1,
+ "max_pct": 1.5,
+ "revenue_agorot": 1,
+ "share_pct": 1.5,
+ "start": "2026-10-04",
+ "total_agorot": 1
+}

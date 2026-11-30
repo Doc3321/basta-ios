@@ -1,0 +1,8 @@
+{
+ "cash_threshold_agorot": null,
+ "gallery_allowed": true,
+ "gateway": "demo",
+ "gateway_demo": true,
+ "gps_enabled": true,
+ "photo_methods": []
+}

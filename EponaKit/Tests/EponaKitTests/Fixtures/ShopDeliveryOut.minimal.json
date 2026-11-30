@@ -1,0 +1,23 @@
+{
+ "address": null,
+ "card_message": null,
+ "city": null,
+ "courier_name": null,
+ "courier_worker_id": null,
+ "gift": true,
+ "items": "text",
+ "name": "text",
+ "notes": null,
+ "number": 1,
+ "order_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "payment_method": null,
+ "payment_status": "text",
+ "phone": null,
+ "recipient_name": null,
+ "recipient_phone": null,
+ "status": "awaiting_payment",
+ "total_agorot": 1,
+ "window_end": null,
+ "window_start": null,
+ "zone_name": null
+}

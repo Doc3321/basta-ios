@@ -1,0 +1,24 @@
+{
+ "branch": "text",
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "explain_en": "text",
+ "explain_he": "text",
+ "high": 1,
+ "low": 1,
+ "planned": 1,
+ "product": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "recommended": 1,
+ "steps": [
+  {
+   "key": "text",
+   "kind": "text",
+   "name": "text",
+   "offset": 1,
+   "share": 1.5,
+   "value": 1.5,
+   "weekday": 1,
+   "weeks": 1
+  }
+ ]
+}

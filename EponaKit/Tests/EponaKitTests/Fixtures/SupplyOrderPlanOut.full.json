@@ -1,0 +1,66 @@
+{
+ "day": "2026-10-04",
+ "has_map": true,
+ "orders": [
+  {
+   "lines": [
+    {
+     "pack_size": 1,
+     "packs": 1,
+     "product": "text",
+     "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "units": 1
+    }
+   ],
+   "supplier": {
+    "name": "text",
+    "pack_size": 1,
+    "phone": "text",
+    "supplier_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   }
+  }
+ ],
+ "products": [
+  {
+   "category": "text",
+   "from_stands": 1,
+   "lines": [
+    {
+     "branch": "text",
+     "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+     "explain_en": "text",
+     "explain_he": "text",
+     "forecast": 1,
+     "from_stands": 1,
+     "moves": [
+      {
+       "from_branch": "text",
+       "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+       "km": 1.5,
+       "quantity": 1
+      }
+     ],
+     "need": 1,
+     "sentence_en": "text",
+     "sentence_he": "text",
+     "stock": 1,
+     "supplier_packs": 1,
+     "supplier_units": 1
+    }
+   ],
+   "need": 1,
+   "product": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "supplier": {
+    "name": "text",
+    "pack_size": 1,
+    "phone": "text",
+    "supplier_id": "6f1d1c1e-0000-4000-8000-000000000001"
+   },
+   "supplier_packs": 1,
+   "supplier_units": 1
+  }
+ ],
+ "supplier_units": 1,
+ "transfers": 1
+}

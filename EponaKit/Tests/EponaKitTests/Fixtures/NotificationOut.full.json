@@ -1,0 +1,21 @@
+{
+ "action": {
+  "alert_id": "6f1d1c1e-0000-4000-8000-000000000001",
+  "kind": "transfer",
+  "label_en": "text",
+  "label_he": "text",
+  "quantity": 1
+ },
+ "alert_type": "text",
+ "body_en": "text",
+ "body_he": "text",
+ "branch": "text",
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "read": true,
+ "severity": "text",
+ "title_en": "text",
+ "title_he": "text",
+ "url": "text"
+}

@@ -1,0 +1,184 @@
+# Epona Business (iOS). XcodeGen spec: `xcodegen generate` in apps/ios writes
+# EponaBusiness.xcodeproj (git-ignored, never checked in). Runbook: docs/runbooks/ios-app.md.
+name: EponaBusiness
+
+options:
+  bundleIdPrefix: com.eponaapp
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: he
+  xcodeVersion: "26.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+configs:
+  Debug: debug
+  Staging: release
+  Release: release
+
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Staging: Config/Staging.xcconfig
+  Release: Config/Release.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+
+packages:
+  EponaKit:
+    path: EponaKit
+
+targets:
+  EponaBusiness:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - "**/.DS_Store"
+    dependencies:
+      - package: EponaKit
+        product: EponaKit
+    entitlements:
+      path: App/EponaBusiness.entitlements
+      # XcodeGen rewrites this file on every generate, so the entitlements live here.
+      properties:
+        aps-environment: $(APS_ENVIRONMENT)
+        com.apple.developer.applesignin: [Default]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Basta Ai
+        CFBundleDevelopmentRegion: he
+        CFBundleLocalizations: [he, en]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        EPONA_ENV: $(EPONA_ENV)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        # "Continue with Google": the server's last redirect is epona-business://auth/google?code=…
+        # (ASWebAuthenticationSession ends on it; the code is useless without this app's PKCE
+        # verifier). Sign in with Apple is the entitlement in EponaBusiness.entitlements.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.eponaapp.business.auth
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [epona-business]
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [
+            UIInterfaceOrientationPortrait,
+            UIInterfaceOrientationPortraitUpsideDown,
+            UIInterfaceOrientationLandscapeLeft,
+            UIInterfaceOrientationLandscapeRight,
+          ]
+        # Usage descriptions: the Hebrew base text; InfoPlist.xcstrings holds he + en.
+        NSCameraUsageDescription: המצלמה סורקת ברקודים וקודי QR של מוצרים לקופה, מזהה מוצר בתמונה למכירה, ומצלמת אישורי תשלום, פחת, קופה, דוח Z וקבלות, רק כשאתם מבקשים.
+        NSLocationWhenInUseUsageDescription: אם העסק משתמש בזה ואישרת, הטלפון בודק בזמן משמרת רק אם את/ה בדוכן, בלי לשמור מסלול. אפשר גם לצרף מיקום אחד לצילום תשלום, רק כשמפעילים את זה לצילום.
+        # Stand presence: region monitoring of the stand (enter / exit only) needs "Always"; no
+        # UIBackgroundModes location (iOS relaunches the app for a region event without it).
+        NSLocationAlwaysAndWhenInUseUsageDescription: עם ״תמיד״ הטלפון מודיע לעסק רק כשנכנסים לדוכן או יוצאים ממנו בזמן משמרת, גם כשהמסך כבוי. המיקום המדויק והמסלול לא נשמרים, ואפשר להשהות בכל רגע.
+        NSPhotoLibraryAddUsageDescription: כדי לשמור קבלה כתמונה בתמונות, רק כשאתם בוחרים בכך.
+        NSMicrophoneUsageDescription: המיקרופון מקליט שאלה לעסק או מכירה שאתם אומרים בקופה, רק כשאתם לוחצים עליו. הזיהוי נעשה בטלפון.
+        NSSpeechRecognitionUsageDescription: מה שאמרתם (שאלה או מכירה) מתומלל בטלפון עצמו, בלי לשלוח הקלטה.
+        NSFaceIDUsageDescription: Face ID פותח את האפליקציה אחרי שהייתה ברקע, כדי שנתוני העסק יישארו שלכם.
+        # Plain HTTP only to the local dev host (`app.epona.localhost:3000`); everything else is HTTPS.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            epona.localhost:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EPONA_BUNDLE_ID)
+        PRODUCT_NAME: EponaBusiness
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(EPONA_TEAM_ID)
+        INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
+
+  EponaBusinessTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: EponaBusiness
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EPONA_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # The launch smoke test (AppUITests/EponaBusinessUITests.swift): signs in with the review
+  # account from TEST_RUNNER_REVIEW_* environment variables only. Run it with the command in
+  # docs/runbooks/app-store-submission.md → 8.
+  EponaBusinessUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AppUITests
+    dependencies:
+      - target: EponaBusiness
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EPONA_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: EponaBusiness
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+
+schemes:
+  EponaBusiness:
+    build:
+      targets:
+        EponaBusiness: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      # No automatic screenshots: the smoke test attaches its own, never one with a secret on screen.
+      captureScreenshotsAutomatically: false
+      targets:
+        - EponaBusinessTests
+        - EponaBusinessUITests
+        - package: EponaKit/EponaKitTests
+    archive:
+      config: Release
+  # App Store screenshots (scripts/capture-store-screenshots.sh): the Release app (production,
+  # no Debug-only menus) built for the simulator, plus only the UI test bundle that signs in
+  # with the review account from the environment. Unsigned; never used for distribution.
+  EponaBusiness-Screenshots:
+    build:
+      targets:
+        EponaBusiness: all
+        EponaBusinessUITests: [test]
+    run:
+      config: Release
+    test:
+      config: Release
+      captureScreenshotsAutomatically: false
+      targets:
+        - EponaBusinessUITests
+  EponaBusiness-Staging:
+    build:
+      targets:
+        EponaBusiness: all
+    run:
+      config: Staging
+    archive:
+      config: Staging

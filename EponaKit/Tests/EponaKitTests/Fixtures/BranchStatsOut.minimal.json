@@ -1,0 +1,15 @@
+{
+ "active": true,
+ "avg_basket_agorot": 1,
+ "city": null,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "name": "text",
+ "online_agorot": 1,
+ "open_hours": 1.5,
+ "per_open_hour_agorot": null,
+ "previous_agorot": 1,
+ "sales_agorot": 1,
+ "stall_agorot": 1,
+ "top_products": [],
+ "transactions": 1
+}

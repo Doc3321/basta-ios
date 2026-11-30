@@ -1,0 +1,12 @@
+{
+ "discount_agorot": 1,
+ "discount_note": "text",
+ "discount_reason": "text",
+ "name": "text",
+ "options": [
+  "text"
+ ],
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "unit_price_agorot": 1
+}

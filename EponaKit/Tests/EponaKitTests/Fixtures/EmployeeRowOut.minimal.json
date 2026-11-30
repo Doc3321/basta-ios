@@ -1,0 +1,15 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "closed": true,
+ "confirmed": true,
+ "left": 1,
+ "name": "text",
+ "number": null,
+ "on_shift": true,
+ "photo_url": null,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "good",
+ "supplied": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

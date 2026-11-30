@@ -1,0 +1,6 @@
+// Settings every configuration shares. Signing: set EPONA_TEAM_ID in Config/Local.xcconfig
+// (git-ignored) on a Mac, or pass DEVELOPMENT_TEAM on the xcodebuild command line in CI.
+EPONA_TEAM_ID =
+EPONA_BUNDLE_BASE = com.eponaapp.business
+
+#include? "Local.xcconfig"

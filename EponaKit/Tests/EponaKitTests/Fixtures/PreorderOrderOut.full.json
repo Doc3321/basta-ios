@@ -1,0 +1,23 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "collected_at": "2026-10-04T06:30:00.123456Z",
+ "collected_by": "text",
+ "customer_name": "text",
+ "customer_phone": "text",
+ "lines": [
+  {
+   "name": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "number": 1,
+ "order_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "payment_status": "text",
+ "pickup_date": "2026-10-04",
+ "status": "text",
+ "total_agorot": 1,
+ "window_end": 1,
+ "window_start": 1
+}

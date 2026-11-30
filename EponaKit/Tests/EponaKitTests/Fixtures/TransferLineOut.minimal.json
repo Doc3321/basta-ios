@@ -1,0 +1,13 @@
+{
+ "max_quantity": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "receiver_eta_after_min": null,
+ "receiver_eta_min": null,
+ "receiver_left": 1,
+ "source_eta_after_min": null,
+ "source_eta_min": null,
+ "source_left": 1
+}

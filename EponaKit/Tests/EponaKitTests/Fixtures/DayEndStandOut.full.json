@@ -1,0 +1,17 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "employees": 1,
+ "name": "text",
+ "products": [
+  {
+   "left": 1,
+   "name_en": "text",
+   "name_he": "text",
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "revenue_agorot": 1,
+ "sales_count": 1,
+ "stock_left": 1,
+ "units_sold": 1
+}

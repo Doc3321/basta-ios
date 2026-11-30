@@ -1,0 +1,33 @@
+{
+ "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "branch_name": "text",
+ "by_method": {
+  "cash": 1
+ },
+ "cash_expected_agorot": 1,
+ "discounts_agorot": 1,
+ "discounts_count": 1,
+ "kinds": [
+  {
+   "name": "text",
+   "quantity": 1
+  }
+ ],
+ "last_sale_at": "2026-10-04T06:30:00.123456Z",
+ "left_expected": 1,
+ "missing": 1,
+ "on_shift_since": "2026-10-04T06:30:00.123456Z",
+ "products": [
+  {
+   "name": "text",
+   "quantity": 1
+  }
+ ],
+ "sales_agorot": 1,
+ "sales_count": 1,
+ "station_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "status": "text",
+ "supplied": 1,
+ "worker_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "worker_name": "text"
+}

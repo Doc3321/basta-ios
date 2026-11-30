@@ -1,0 +1,27 @@
+{
+ "active": true,
+ "branch_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ],
+ "color": "text",
+ "components": [
+  {
+   "name_en": "text",
+   "name_he": "text",
+   "price_agorot": 1,
+   "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "quantity": 1
+  }
+ ],
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "label_en": "text",
+ "label_he": "text",
+ "list_total_agorot": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "photo_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "photo_url": "text",
+ "price_agorot": 1,
+ "section_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "suggest": true
+}

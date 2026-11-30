@@ -1,0 +1,30 @@
+{
+ "bit_agorot": 1,
+ "cash_agorot": 1,
+ "changes": [
+  {
+   "after": 1,
+   "before": 1,
+   "field": "text"
+  }
+ ],
+ "closed_at": "2026-10-04T06:30:00.123456Z",
+ "closed_by_name": "text",
+ "day": "2026-10-04",
+ "discrepancies": 1,
+ "discrepancy_agorot": 1,
+ "expenses_agorot": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "net_agorot": 1,
+ "note": "text",
+ "override_reason": "text",
+ "paybox_agorot": 1,
+ "previous_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "reopen_reason": "text",
+ "reopened_at": "2026-10-04T06:30:00.123456Z",
+ "reopened_by_name": "text",
+ "revenue_agorot": 1,
+ "status": "closed",
+ "unverified": 1,
+ "warnings": 1
+}

@@ -1,0 +1,21 @@
+{
+ "allergens": null,
+ "archived": true,
+ "availability": {},
+ "category_id": null,
+ "daily_stock": null,
+ "description_en": null,
+ "description_he": null,
+ "hidden": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "lead_minutes": 1,
+ "loyalty": true,
+ "max_per_order": null,
+ "name_en": "text",
+ "name_he": "text",
+ "options": [],
+ "photos": [],
+ "position": 1,
+ "price_agorot": 1,
+ "tags": null
+}

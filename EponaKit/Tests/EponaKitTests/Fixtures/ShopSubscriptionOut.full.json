@@ -1,0 +1,35 @@
+{
+ "address": "text",
+ "anchor_date": "2026-10-04",
+ "cancel_reason": "text",
+ "cancelled_at": "2026-10-04T06:30:00.123456Z",
+ "card_message": "text",
+ "client_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "company_name": "text",
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "customer_name": "text",
+ "customer_phone": "text",
+ "frequency": "text",
+ "fulfilment": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "invoice_email": "text",
+ "invoice_name": "text",
+ "invoice_tax_id": "text",
+ "monthly_agorot": 1,
+ "name": "text",
+ "next": [
+  {
+   "day": "2026-10-04",
+   "order_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "reason": "text",
+   "state": "text"
+  }
+ ],
+ "paused_until": "2026-10-04",
+ "payment_mode": "text",
+ "place": "text",
+ "plan_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "price_agorot": 1,
+ "status": "text",
+ "weekday": 1
+}

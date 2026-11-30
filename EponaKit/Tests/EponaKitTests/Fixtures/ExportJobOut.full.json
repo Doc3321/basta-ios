@@ -1,0 +1,14 @@
+{
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "error": "text",
+ "filename": "text",
+ "finished_at": "2026-10-04T06:30:00.123456Z",
+ "format": "text",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "params": {
+  "key": 1
+ },
+ "size": 1,
+ "status": "text"
+}

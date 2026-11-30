@@ -1,0 +1,16 @@
+{
+ "free_quantity": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "line_total_agorot": 1,
+ "name": "text",
+ "options": [
+  {
+   "key": 1
+  }
+ ],
+ "options_label_en": "text",
+ "options_label_he": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "unit_price_agorot": 1
+}

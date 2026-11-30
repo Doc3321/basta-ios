@@ -1,0 +1,9 @@
+{
+ "digest_ai": true,
+ "digest_enabled": true,
+ "digest_hours": [
+  1
+ ],
+ "enabled": true,
+ "weather_enabled": true
+}

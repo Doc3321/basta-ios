@@ -1,0 +1,18 @@
+{
+ "activated_at": null,
+ "balance_agorot": 1,
+ "buyer_name": null,
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "expires_on": "2026-10-04",
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "initial_agorot": 1,
+ "last4": "text",
+ "message": null,
+ "recipient_name": null,
+ "reissued_from_id": null,
+ "source": "text",
+ "status": "text",
+ "token": "text",
+ "void_reason": null,
+ "voided_at": null
+}

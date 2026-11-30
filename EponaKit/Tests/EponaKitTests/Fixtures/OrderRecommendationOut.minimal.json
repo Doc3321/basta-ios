@@ -1,0 +1,16 @@
+{
+ "business": "text",
+ "closed_days": [],
+ "confidence": "text",
+ "days": 1,
+ "end": "2026-10-04",
+ "leftover_applies": true,
+ "occasions": [],
+ "previous_end": "2026-10-04",
+ "previous_partial": true,
+ "previous_start": "2026-10-04",
+ "products": [],
+ "start": "2026-10-04",
+ "suppliers": [],
+ "units": 1
+}

@@ -1,0 +1,11 @@
+{
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "end": "2026-10-04",
+ "filename": null,
+ "job_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "send_error": null,
+ "sent_at": null,
+ "sent_to_set": true,
+ "start": "2026-10-04",
+ "status": "text"
+}
