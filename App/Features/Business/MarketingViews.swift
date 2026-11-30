@@ -10,6 +10,7 @@ struct BroadcastsView: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: BroadcastsModel
     @State private var composing = false
+    @State private var optins = false
 
     var body: some View {
         let caps = app.session.capabilities
@@ -29,6 +30,7 @@ struct BroadcastsView: View {
                     if !setup.enabled {
                         Text("broadcasts.off").font(.footnote).foregroundStyle(BrandColor.warning)
                     }
+                    Button("broadcasts.optins.open \(setup.audience.optedIn) \(setup.audience.customers)", systemImage: "person.2") { optins = true }
                 }
             }
             Section("broadcasts.history") {
@@ -43,6 +45,9 @@ struct BroadcastsView: View {
                             }
                         }
                 }
+            }
+            if model.setup != nil {
+                BroadcastSettingsSection(broadcasts: model)
             }
         }
         .navigationTitle(Text("hub.broadcasts"))
@@ -60,6 +65,9 @@ struct BroadcastsView: View {
             NavigationStack {
                 BroadcastComposer(model: model, canDraft: caps.permissions.contains("ai:use")) { composing = false }
             }
+        }
+        .sheet(isPresented: $optins) {
+            BroadcastOptInsSheet { Task { await model.load() } }
         }
     }
 }
@@ -342,25 +350,7 @@ struct CampaignsView: View {
                         if c.reminderWindow { ToneBadge(text: Text("campaigns.timeToAct"), tone: .warning) }
                     }
                     Text(c.idea(fmt.locale)).font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    HStack(spacing: Space.s2) {
-                        if canSend && c.actions.contains(where: { $0.kind == .broadcast }) {
-                            Button("campaigns.message", systemImage: "megaphone") {
-                                broadcasts.reset()
-                                broadcasts.start(occasion: c.key, name: c.name(fmt.locale))
-                                composing = true
-                            }
-                            .buttonStyle(.glassProminent)
-                        }
-                        ForEach(c.actions.filter { $0.kind != .broadcast }, id: \.href) { a in
-                            Button {
-                                openWeb(a.href)
-                            } label: {
-                                Text(a.kind == .preorders ? LocalizedStringKey("campaigns.preorders") : LocalizedStringKey("campaigns.landing"))
-                            }
-                            .buttonStyle(.glass)
-                        }
-                    }
-                    .controlSize(.small)
+                    CampaignActionsRow(campaign: c, broadcasts: broadcasts) { composing = true }
                 }
                 .padding(.vertical, Space.s1)
                 .swipeActions {
@@ -382,22 +372,12 @@ struct CampaignsView: View {
             }
         }
     }
-
-    @Environment(\.openURL) private var openURL
-
-    /// The calendar's actions are web office paths ("/shop/settings?preorder=…").
-    private func openWeb(_ href: String) {
-        guard href.hasPrefix("/"), !href.hasPrefix("//"),
-              let url = URL(string: href, relativeTo: app.environment.officeWeb)
-        else { return }
-        openURL(url.absoluteURL)
-    }
 }
 
 // MARK: where are we today
 
-/// Today's places and hours, "we're here now", and a simple change to today's hours. The weekly
-/// editor stays on the web.
+/// Today's places and hours, "we're here now", and a simple change to today's hours; the fixed
+/// week, the saved places and holidays open natively (`StallWeekScreen`).
 struct StallTodayView: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: StallTodayModel
@@ -501,7 +481,18 @@ struct StallTodayView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
             Section {
-                WebEditLink(entry: .stallToday, title: "stallToday.weekly")
+                NavigationLink {
+                    StallWeekScreen()
+                } label: {
+                    Label("stallToday.weekly", systemImage: "calendar")
+                }
+                NavigationLink {
+                    StallPlacesScreen()
+                } label: {
+                    Label("stallToday.places.title", systemImage: "mappin.and.ellipse")
+                }
+            } footer: {
+                Text("stallToday.week.linkHint")
             }
         }
         .navigationTitle(Text("hub.stallToday"))

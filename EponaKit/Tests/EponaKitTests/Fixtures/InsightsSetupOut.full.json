@@ -1,0 +1,31 @@
+{
+ "ask_price": 1,
+ "branch_manager": true,
+ "branches": [
+  {
+   "id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "name": "text"
+  }
+ ],
+ "forecast": true,
+ "insights": true,
+ "online": true,
+ "settings": {
+  "ai_insight": true,
+  "briefing_enabled": true,
+  "briefing_time": "text",
+  "channels": [
+   "text"
+  ],
+  "markdown_lead_minutes": 1,
+  "markdown_threshold_pct": 1,
+  "whatsapp_phone": "text"
+ },
+ "suggestions": [
+  {
+   "en": "text",
+   "he": "text"
+  }
+ ],
+ "unlimited": true
+}

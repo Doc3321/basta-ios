@@ -259,6 +259,8 @@ struct BoardRowCard: View {
     @Environment(\.fmt) private var fmt
     let row: BoardRow
     @State private var expanded = false
+    /// The station drawer (WP3): supplied / sold / left and the ledger.
+    @State private var detailOpen = false
 
     var body: some View {
         Card(padding: Space.s3) {
@@ -309,9 +311,14 @@ struct BoardRowCard: View {
                 if let last = row.lastSaleAt {
                     Text("ops.lastSale \(fmt.clock(last))").font(.caption).foregroundStyle(BrandColor.inkMuted)
                 }
+                Button { detailOpen = true } label: {
+                    Label("ops.station.open", systemImage: "list.bullet.rectangle").frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.glass)
             }
         }
         .animation(.snappy, value: expanded)
+        .sheet(isPresented: $detailOpen) { StationDetailSheet(row: row) }
     }
 
     private func pill(_ text: Text, tint: Color) -> some View {

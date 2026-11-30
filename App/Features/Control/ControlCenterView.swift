@@ -57,6 +57,9 @@ struct ControlCenterContent: View {
                 if let c = model.control {
                     // Read top-down like the web's home: the day's two buttons, the weather,
                     // what needs a hand now, the money, the stands; the rest folds away.
+                    if app.session.capabilities.isOwner, c.demoLoaded == true {
+                        DemoChip { await model.load() }
+                    }
                     header(c)
                     if let closed = c.dayClosed { DayClosedBanner(closed: closed) }
                     dayButtons

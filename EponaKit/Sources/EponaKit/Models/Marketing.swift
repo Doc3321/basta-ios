@@ -100,12 +100,18 @@ public struct QuickMessage: Codable, Sendable, Hashable, Identifiable {
 
 /// spec: BroadcastSettingsOut
 public struct BroadcastSettingsOut: Codable, Sendable, Hashable {
+    public let fixedFriday: String?
+    public let fixedSaturday: String?
     public let holidays: Bool?
     public let shabbatMode: String
+    public let smsFallback: Bool?
 
     enum CodingKeys: String, CodingKey, CaseIterable {
+        case fixedFriday = "fixed_friday"
+        case fixedSaturday = "fixed_saturday"
         case holidays
         case shabbatMode = "shabbat_mode"
+        case smsFallback = "sms_fallback"
     }
 }
 
@@ -310,12 +316,20 @@ public struct DismissIn: Codable, Sendable, Hashable {
 /// spec: StallSetupOut
 public struct StallSetupOut: Codable, Sendable, Hashable {
     public let changes: [ChangeOut]
+    /// The weekly editor (WP3): closed on Israeli holidays, the next holidays, the week's slots.
+    public var closedOnHolidays: Bool? = nil
     public let enabled: Bool
+    public var holidays: [HolidayOut]? = nil
     public let live: LiveOut
     public let places: [PlaceOut]
+    public var slots: [StallSlotOut]? = nil
     public let status: StallTodayOut
 
-    enum CodingKeys: String, CodingKey, CaseIterable { case changes, enabled, live, places, status }
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case changes
+        case closedOnHolidays = "closed_on_holidays"
+        case enabled, holidays, live, places, slots, status
+    }
 }
 
 /// spec: PlaceOut
@@ -324,12 +338,14 @@ public struct PlaceOut: Codable, Sendable, Hashable {
     public let id: UUID?
     public let mapsUrl: String?
     public let name: String
+    /// "Next to the fountain": shown with the place (WP3 places editor).
+    public var note: String? = nil
     public let wazeUrl: String?
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case address, id
         case mapsUrl = "maps_url"
-        case name
+        case name, note
         case wazeUrl = "waze_url"
     }
 }

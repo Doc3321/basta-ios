@@ -123,6 +123,8 @@ struct MainTabView: View {
             if tabs.contains(.sale) { tab = .sale } else if tabs.contains(.pos) { tab = .pos } else { routeSheet = route }
         case .orders:
             if tabs.contains(.orders) { tab = .orders } else { routeSheet = route }
+        case .stockHub:
+            if tabs.contains(.stock) { tab = .stock } else { routeSheet = route }
         case .transferAlert(let from, let to):
             // The suggestion's card on the urgent alert above the current tab.
             Task { await scope.urgent.focus(from: from, to: to) }

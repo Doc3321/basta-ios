@@ -1,14 +1,16 @@
 import Foundation
 import Observation
 
-/// What the stand sheet edits: name, address, city, phone and open/closed. Hours and the map
-/// point stay as they are (edited on the web); an edit sends them back unchanged.
+/// What the stand sheet edits: name, address, city, phone, open/closed and the opening hours
+/// (one window per weekday). The map point and managers go through `StandConfigModel`.
 public struct StandDraft: Sendable, Hashable {
     public var name: String
     public var address: String
     public var city: String
     public var phone: String
     public var active: Bool
+    /// Sunday…Saturday; a new stand starts on the web's default week.
+    public var week: [StandDayHours]
 
     public init(_ stand: BranchOut? = nil) {
         name = stand?.name ?? ""
@@ -16,15 +18,17 @@ public struct StandDraft: Sendable, Hashable {
         city = stand?.city ?? ""
         phone = stand?.phone ?? ""
         active = stand?.active ?? true
+        week = stand.map { StandHours.week(from: $0.hours) } ?? StandHours.defaultWeek
     }
 
     /// A name is required (80 characters at most, like the API).
     public var isValid: Bool {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return !n.isEmpty && n.count <= 80 && address.count <= 200 && city.count <= 80 && phone.count <= 30
+            && week.count == 7 && week.allSatisfy(\.isValid)
     }
 
-    /// The body for `POST` (new) or `PUT` (edit: keeps the stand's hours, position and default).
+    /// The body for `POST` (new) or `PUT` (edit: the edited hours; keeps position and default).
     public func body(for stand: BranchOut?) -> BranchIn {
         func clean(_ s: String) -> String? {
             let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -37,7 +41,7 @@ public struct StandDraft: Sendable, Hashable {
             city: clean(city),
             phone: clean(phone),
             active: isDefault ? true : active,
-            hours: stand?.hours ?? [:],
+            hours: StandHours.hours(from: week),
             position: stand?.position ?? 0,
             isDefault: isDefault
         )

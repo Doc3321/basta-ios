@@ -28,6 +28,9 @@ struct ChainTodayView: View {
                                 ProblemBanner(error: problem) { Task { await model.load() } }
                             }
                             if let today = model.today {
+                                if app.session.capabilities.isOwner, today.demoLoaded == true {
+                                    DemoChip { await model.load() }
+                                }
                                 header(today)
                                 if !model.mapped.isEmpty {
                                     NavigationLink(value: Route.map) {

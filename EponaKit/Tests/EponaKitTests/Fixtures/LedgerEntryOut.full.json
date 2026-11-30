@@ -1,0 +1,11 @@
+{
+ "created_at": "2026-10-04T06:30:00.123456Z",
+ "has_photo": true,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "text",
+ "note": "text",
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "product_name": "text",
+ "quantity": 1,
+ "reason": "text"
+}

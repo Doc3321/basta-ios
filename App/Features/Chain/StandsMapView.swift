@@ -298,7 +298,16 @@ struct StandDetailView: View {
 
 /// Every alert: unread first, swipe to mark read or handled, mark all.
 struct AlertsView: View {
+    @Environment(AppModel.self) private var app
     @Bindable var model: AlertsModel
+    /// The rules' switches and thresholds (WP3), as a sheet.
+    @State private var settingsOpen = false
+
+    /// `chain:manage` edits the settings and runs the rules now (owners hold every permission).
+    private var canManage: Bool {
+        let caps = app.session.capabilities
+        return caps.isOwner || caps.permissions.contains("chain:manage")
+    }
 
     var body: some View {
         List {
@@ -336,6 +345,9 @@ struct AlertsView: View {
                 Menu {
                     Toggle("alerts.openOnly", isOn: $model.openOnly)
                     Button("alerts.readAll", systemImage: "envelope.open") { Task { await model.readAll() } }
+                    Divider()
+                    if canManage { ChainAlertsRunButton(alerts: model) }
+                    Button("alerts.settings.title", systemImage: "slider.horizontal.3") { settingsOpen = true }
                 } label: {
                     Image(systemName: "line.3.horizontal.decrease")
                 }
@@ -345,5 +357,15 @@ struct AlertsView: View {
         .onChange(of: model.openOnly) { Task { await model.load() } }
         .refreshable { await model.load() }
         .task { await model.load() }
+        .sheet(isPresented: $settingsOpen) {
+            NavigationStack {
+                ChainAlertSettingsScreen(canManage: canManage)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("action.close", systemImage: "xmark") { settingsOpen = false }
+                        }
+                    }
+            }
+        }
     }
 }

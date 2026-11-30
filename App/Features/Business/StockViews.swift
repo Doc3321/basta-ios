@@ -110,9 +110,11 @@ struct StockEditSheet: View {
 /// End-of-day deals: what's likely left at closing with a suggested price (never below cost),
 /// one tap to put it on today's till and share it, end a running deal.
 struct MarkdownsView: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     @Bindable var model: MarkdownsModel
     @State private var applying: MarkdownOut?
+    @State private var worth: WorthEstimates?
 
     var body: some View {
         List {
@@ -156,6 +158,7 @@ struct MarkdownsView: View {
                             if s.cappedByCost {
                                 Text("markdowns.capped").font(.caption).foregroundStyle(BrandColor.warning)
                             }
+                            WorthBadge(agorot: worth?.value(WorthLogic.item(s)))
                             Button("markdowns.apply", systemImage: "tag") { applying = s }
                                 .buttonStyle(.glassProminent)
                                 .controlSize(.small)
@@ -189,6 +192,11 @@ struct MarkdownsView: View {
         .navigationTitle(Text("hub.markdowns"))
         .refreshable { await model.load() }
         .task { await model.load() }
+        .task(id: model.markdowns?.suggestions.map { WorthLogic.item($0) } ?? []) {
+            let items = model.markdowns?.suggestions.map { WorthLogic.item($0) } ?? []
+            if worth == nil { worth = WorthEstimates(api: app.api) }
+            await worth?.load(items)
+        }
         .confirmationDialog("markdowns.confirm", isPresented: Binding(get: { applying != nil }, set: { if !$0 { applying = nil } }),
                             titleVisibility: .visible, presenting: applying) { s in
             Button("markdowns.applyAt \(fmt.money(s.newPriceAgorot))") {

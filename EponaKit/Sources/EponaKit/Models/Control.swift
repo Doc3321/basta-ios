@@ -456,6 +456,8 @@ public struct ControlOut: Codable, Sendable, Hashable {
     public let day: LocalDate
     /// Set once today is closed with End of Day: every figure is a fresh day's (zero, empty).
     public let dayClosed: DayClosedOut?
+    /// The demo chain is loaded (owners get the "נתוני דוגמה" chip).
+    public var demoLoaded: Bool? = nil
     public let discountsAgorot: Int
     public let discountsCount: Int
     /// "כמה עוד אפשר להרוויח היום": the transfer suggestions' extra revenue, summed.
@@ -496,6 +498,7 @@ public struct ControlOut: Codable, Sendable, Hashable {
         case bunchesSupplied = "bunches_supplied"
         case day
         case dayClosed = "day_closed"
+        case demoLoaded = "demo_loaded"
         case discountsAgorot = "discounts_agorot"
         case discountsCount = "discounts_count"
         case earnMoreAgorot = "earn_more_agorot"

@@ -1,0 +1,13 @@
+{
+ "cash_threshold_agorot": 1,
+ "disabled_rules": [
+  "text"
+ ],
+ "open_grace_minutes": 1,
+ "order_lead_minutes": 1,
+ "push": true,
+ "sales_check_minute": 1,
+ "sales_drop_pct": 1,
+ "sold_out_before_minute": 1,
+ "voids_threshold": 1
+}

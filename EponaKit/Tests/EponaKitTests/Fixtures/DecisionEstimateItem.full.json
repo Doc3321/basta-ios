@@ -1,0 +1,11 @@
+{
+ "expected_left": 1,
+ "from_branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "kind": "transfer",
+ "left": 1,
+ "price_agorot": 1,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "quantity": 1,
+ "regular_agorot": 1,
+ "to_branch_id": "6f1d1c1e-0000-4000-8000-000000000001"
+}

@@ -10,6 +10,8 @@ public struct TodayOut: Codable, Sendable, Hashable {
     /// Which sales channels the business has (online off: the online tiles stay hidden).
     public let channels: ChannelsOut?
     public let day: LocalDate
+    /// The demo chain is loaded (owners get the "נתוני דוגמה" chip).
+    public var demoLoaded: Bool? = nil
     public let hourly: [HourPointOut]
     public let scoped: Bool
     public let totals: TodayTotalsOut
@@ -17,7 +19,9 @@ public struct TodayOut: Codable, Sendable, Hashable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case alerts
         case asOf = "as_of"
-        case branches, channels, day, hourly, scoped, totals
+        case branches, channels, day
+        case demoLoaded = "demo_loaded"
+        case hourly, scoped, totals
     }
 
     /// Online selling is on (absent: on, as the API's default).
@@ -148,10 +152,13 @@ public struct TodayTotalsOut: Codable, Sendable, Hashable {
 public struct BranchesOut: Codable, Sendable, Hashable {
     public let branches: [ChainBranchOut]
     public let canManage: Bool
+    /// Who can be made a stand's manager (the stand sheet's managers list).
+    public var members: [MemberOptionOut]? = nil
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case branches
         case canManage = "can_manage"
+        case members
     }
 }
 
@@ -169,13 +176,25 @@ public struct ChainBranchOut: Codable, Sendable, Hashable, Identifiable {
     public let name: String
     public let openNow: Bool
     public let phone: String?
+    /// The stand sheet's place and hours (WP3): a built-in city, opening hours by weekday
+    /// ({"0": [[480, 1200]]}), its own presence radius, archived when deleted with history.
+    public var archivedAt: Date? = nil
+    public var cityKey: String? = nil
+    public var hours: [String: JSONValue]? = nil
+    public var position: Int? = nil
+    public var presenceRadiusM: Int? = nil
 
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case active, address, city, code, id
+        case active, address
+        case archivedAt = "archived_at"
+        case city
+        case cityKey = "city_key"
+        case code, hours, id
         case isDefault = "is_default"
         case lat, lng, managers, name
         case openNow = "open_now"
-        case phone
+        case phone, position
+        case presenceRadiusM = "presence_radius_m"
     }
 }
 

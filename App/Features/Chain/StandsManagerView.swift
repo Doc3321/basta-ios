@@ -20,8 +20,8 @@ private struct StandsManagerHost: View {
 
 /// The stands of the business (`/v1/shop/branches`): open and closed ones, added and edited
 /// (name, address, city, phone, open/closed), deleted with a confirmation (a stand with sales is
-/// archived instead, with "ביטול" in the toast) and restored from the archive. Opening hours and
-/// the map point are edited on the web.
+/// archived instead, with "ביטול" in the toast) and restored from the archive. The sheet also
+/// edits the opening hours, the map point (MapKit pin or city), code, radius and managers.
 struct StandsManagerView: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: StandsManagerModel
@@ -193,7 +193,7 @@ private struct StandManagerRow: View {
     }
 }
 
-/// Add or edit one stand. Hours and the map point stay as they are (edited on the web).
+/// Add or edit one stand: details, opening hours, map point and managers.
 /// "צור תחנה" from the employees list (owners and `shop:manage`): the same form as "דוכן חדש"
 /// here, with its own model.
 struct NewStandSheet: View {
@@ -214,12 +214,19 @@ struct NewStandSheet: View {
 
 struct StandSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
     @Bindable var model: StandsManagerModel
     let stand: BranchOut?
     /// The stand was archived (it had history): the list shows "ביטול".
     let onArchived: (BranchOut) -> Void
     @State private var draft: StandDraft
     @State private var confirmDelete = false
+    /// The map point, code, radius and managers (`/v1/chain/branches`), once loaded.
+    @State private var config: StandConfigModel?
+    @State private var place = StandPlaceDraft(nil)
+    @State private var managers: Set<UUID> = []
+    /// Saved once already (a new stand whose place or managers failed): later saves edit it.
+    @State private var savedStand: BranchOut?
 
     init(model: StandsManagerModel, stand: BranchOut?, onArchived: @escaping (BranchOut) -> Void) {
         self.model = model
@@ -229,6 +236,11 @@ struct StandSheet: View {
     }
 
     private var isMain: Bool { stand?.isDefault == true }
+
+    private var canSave: Bool {
+        let configBusy = config?.busy ?? false
+        return draft.isValid && place.isValid && !model.busy && !configBusy
+    }
 
     var body: some View {
         NavigationStack {
@@ -254,10 +266,15 @@ struct StandSheet: View {
                 } footer: {
                     Text(isMain ? LocalizedStringKey("stand.manage.mainHint") : LocalizedStringKey("stand.manage.activeHint"))
                 }
-                Section {
-                    WebEditLink(entry: .stands, title: "stand.manage.hoursOnWeb")
-                } footer: {
-                    Text("stand.manage.hoursHint")
+                StandHoursSection(week: $draft.week)
+                if let config, config.canManage {
+                    if let problem = config.problem {
+                        ProblemBanner(error: problem).listRowBackground(Color.clear)
+                    }
+                    StandPlaceSection(draft: $place, cities: config.cities)
+                    StandManagersSection(members: config.members, selected: $managers)
+                } else if config?.loaded != true {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
                 }
                 if stand != nil, !isMain {
                     Section {
@@ -278,11 +295,9 @@ struct StandSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("stand.manage.save") {
-                        Task {
-                            if await model.save(draft, editing: stand) != nil { dismiss() }
-                        }
+                        Task { await save() }
                     }
-                    .disabled(!draft.isValid || model.busy)
+                    .disabled(!canSave)
                 }
             }
             .confirmationDialog(Text("stand.manage.deleteTitle \(stand?.name ?? "")"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -299,6 +314,32 @@ struct StandSheet: View {
                 Text("stand.manage.deleteBody")
             }
             .onAppear { model.problem = nil }
+            .task { await loadConfig() }
+        }
+    }
+
+    private func loadConfig() async {
+        guard config == nil else { return }
+        let c = StandConfigModel(api: app.api)
+        config = c
+        await c.load()
+        let branch = c.branch(stand?.id)
+        place = StandPlaceDraft(branch)
+        managers = Set(branch?.managers.map(\.userId) ?? [])
+    }
+
+    /// The stand first, then its managers and place (the web's order); the sheet closes only
+    /// when everything is saved.
+    private func save() async {
+        let editing = savedStand ?? stand
+        guard let saved = await model.save(draft, editing: editing) else { return }
+        savedStand = saved
+        guard let config else {
+            dismiss()
+            return
+        }
+        if await config.saveExtras(stand: saved.id, place: place, managers: managers, isNew: stand == nil) {
+            dismiss()
         }
     }
 }

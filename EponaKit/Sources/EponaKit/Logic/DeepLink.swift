@@ -80,6 +80,16 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case hub(HubEntry)
     /// `/learn`: "מרכז למידה" (the guided tours' topics as step cards).
     case learn
+    /// `/chain/branches/<stand id>`: one stand's detail (the list is `.hub(.stands)`).
+    case stand(UUID)
+    /// `/ops/stock`: the stock tab (stand layout), else the stands' stock.
+    case stockHub
+    /// `/ops/stock/<stand id>`: ניהול מלאי לדוכן (one stand's supply screen).
+    case standSupply(UUID)
+    /// `/ops/preview[/<worker id>]`: the owner's read-only worker view (that worker's screens).
+    case workerPreview(UUID?)
+    /// `/reach/card/<stand id>`: the stand's "loved it?" QR card.
+    case reachCard(UUID)
     /// Anything else: the notification centre.
     case notifications
 
@@ -90,7 +100,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
 
     public var presentation: Presentation {
         switch self {
-        case .controlCenter, .station, .opsHub, .transferAlert, .sell, .orders: .tab
+        case .controlCenter, .station, .opsHub, .transferAlert, .sell, .orders, .stockHub: .tab
         case .notifications: .none
         default: .push
         }
@@ -140,7 +150,10 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["station", "restock"]: return .restock
         case ["station", "sell"], ["pos"], ["pos", "summary"], ["pos", "handover"]: return .sell
         case ["shop"]: return .orders
-        case ["payments", "proofs"]: return .proofs(open: query["open"].flatMap(UUID.init(uuidString:)))
+        case ["payments", "proofs"], ["payments", "proofs", "review"]:
+            return .proofs(open: query["open"].flatMap(UUID.init(uuidString:)))
+        case ["ops", "stock"]: return .stockHub
+        case ["ops", "preview"]: return .workerPreview(nil)
         case ["forecast"], ["insights"]: return .forecast
         case ["insights", "briefing"]: return .briefing
         case ["station"]: return .station
@@ -167,6 +180,18 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         }
         if parts.count == 3, parts[0] == "ops", parts[1] == "day-end" {
             return UUID(uuidString: parts[2]).map(DeepLink.dayEndClosing) ?? .dayEnd
+        }
+        if parts.count == 3, parts[0] == "chain", parts[1] == "branches" {
+            return UUID(uuidString: parts[2]).map(DeepLink.stand) ?? .hub(.stands)
+        }
+        if parts.count == 3, parts[0] == "ops", parts[1] == "stock" {
+            return UUID(uuidString: parts[2]).map(DeepLink.standSupply) ?? .stockHub
+        }
+        if parts.count == 3, parts[0] == "ops", parts[1] == "preview" {
+            return .workerPreview(UUID(uuidString: parts[2]))
+        }
+        if parts.count == 3, parts[0] == "reach", parts[1] == "card", let stand = UUID(uuidString: parts[2]) {
+            return .reachCard(stand)
         }
         if let entry = HubEntry.forWebPath(url) { return .hub(entry) }
         return .notifications

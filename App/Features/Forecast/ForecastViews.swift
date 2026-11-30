@@ -42,6 +42,7 @@ struct ForecastView: View {
                     }
                 }
             }
+            ForecastApplySection(forecast: model)
             if let f = model.forecast, !f.products.isEmpty {
                 Section("forecast.products") {
                     Chart(f.products) { p in
@@ -182,8 +183,10 @@ struct OrderLineRow: View {
 
 /// The evening briefing: what happened today and what to do tomorrow, as the API wrote it.
 struct BriefingView: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     let model: BriefingModel
+    @State private var settingsOpen = false
 
     var body: some View {
         ScrollView {
@@ -224,6 +227,11 @@ struct BriefingView: View {
         .background(Backdrop())
         .navigationTitle(Text("briefing.title"))
         .toolbar {
+            if app.session.capabilities.briefing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("briefing.settings.title", systemImage: "gearshape") { settingsOpen = true }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     Task { await model.sendNow() }
@@ -233,6 +241,7 @@ struct BriefingView: View {
                 .disabled(model.sending)
             }
         }
+        .sheet(isPresented: $settingsOpen) { BriefingSettingsSheet() }
         .refreshable { await model.load() }
         .task { await model.load() }
     }

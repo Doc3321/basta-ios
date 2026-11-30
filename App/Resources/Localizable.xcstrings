@@ -817,6 +817,329 @@
         }
       }
     },
+    "alerts.runNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לבדוק עכשיו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check now"
+          }
+        }
+      }
+    },
+    "alerts.settings.cash %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פער מינימלי בקופה: ₪%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smallest cash difference: ₪%lld"
+          }
+        }
+      }
+    },
+    "alerts.settings.checkAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדיקה בשעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check at"
+          }
+        }
+      }
+    },
+    "alerts.settings.dropPct %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ירידה של יותר מ־%lld%%"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down by more than %lld%%"
+          }
+        }
+      }
+    },
+    "alerts.settings.grace %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld דקות אחרי שעת הפתיחה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes after opening time"
+          }
+        }
+      }
+    },
+    "alerts.settings.lead %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld דקות לפני חלון האיסוף"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes before the pickup window"
+          }
+        }
+      }
+    },
+    "alerts.settings.push": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשלוח התראה לטלפון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a phone notification"
+          }
+        }
+      }
+    },
+    "alerts.settings.readOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רק מנהלי הרשת יכולים לשנות את ההגדרות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the chain's managers can change these."
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.cashDiscrepancy": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פער בקופה בסגירת משמרת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash difference at shift close"
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.highVoids": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ביטולים רבים של עובד/ת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Many voids by one worker"
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.noOpenShift": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דוכן לא נפתח בזמן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stand didn't open on time"
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.orderLate": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הזמנה לא מוכנה בזמן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An order isn't ready in time"
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.salesDrop": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ירידה במכירות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales are down"
+          }
+        }
+      }
+    },
+    "alerts.settings.rule.soldOutEarly": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצר אזל מוקדם"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A product sold out early"
+          }
+        }
+      }
+    },
+    "alerts.settings.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "alerts.settings.soldOutBefore": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אזל לפני השעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold out before"
+          }
+        }
+      }
+    },
+    "alerts.settings.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתראות נבדקות כל חמש דקות ונשלחות לבעלים ולמנהלי הדוכן."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked every five minutes and sent to the owners and the stand's managers."
+          }
+        }
+      }
+    },
+    "alerts.settings.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתי להתריע"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When to alert"
+          }
+        }
+      }
+    },
+    "alerts.settings.voids %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ביטולים ביום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld voids in a day"
+          }
+        }
+      }
+    },
     "alerts.urgent.count %lld %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -1833,6 +2156,193 @@
         }
       }
     },
+    "briefing.settings.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגדרות הסיכום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary settings"
+          }
+        }
+      }
+    },
+    "briefing.settings.enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשלוח סיכום ערב"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send an evening summary"
+          }
+        }
+      }
+    },
+    "briefing.settings.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "briefing.settings.channels": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איך לקבל"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to get it"
+          }
+        }
+      }
+    },
+    "briefing.settings.push": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התראה לטלפון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone notification"
+          }
+        }
+      }
+    },
+    "briefing.settings.whatsapp": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עותק בוואטסאפ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copy on WhatsApp"
+          }
+        }
+      }
+    },
+    "briefing.settings.whatsappHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למספר שלכם בלבד, אפשר לכבות בכל רגע"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To your own number only; turn it off any time"
+          }
+        }
+      }
+    },
+    "briefing.settings.phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המספר שלכם"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your number"
+          }
+        }
+      }
+    },
+    "briefing.settings.phoneNeeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי לקבל עותק בוואטסאפ צריך מספר טלפון."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A WhatsApp copy needs your phone number."
+          }
+        }
+      }
+    },
+    "briefing.settings.aiInsight": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תובנת היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insight of the day"
+          }
+        }
+      }
+    },
+    "briefing.settings.aiInsightHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משפט אחד מהנתונים, נבדק מול המספרים. עולה קרדיט אחד בערב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One sentence from your data, checked against the numbers. Costs one credit an evening."
+          }
+        }
+      }
+    },
     "broadcasts.aiDraft": {
       "extractionState": "manual",
       "localizations": {
@@ -2709,6 +3219,601 @@
         }
       }
     },
+    "broadcasts.optins.open %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מי אישר: %lld מתוך %lld לקוחות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who opted in: %lld of %lld customers"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מי אישר לקבל עדכונים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who opted in to updates"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שולחים רק למי שאישר. לקוחות מאשרים באפליקציה, בדף הנחיתה, או בעל-פה אצלכם בדוכן."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only people who said yes get updates. Customers opt in in the app, on your landing page, or in person at the stall."
+          }
+        }
+      }
+    },
+    "broadcasts.optins.filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.filter.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כולם"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.status.opted_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אישר/ה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opted in"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.status.opted_out": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוסר/ה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsubscribed"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.status.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא אישר/ה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חיפוש לפי שם"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by name"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.emptyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין כאן לקוחות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No customers here"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לקוחות יופיעו כאן אחרי קנייה, הזמנה או סריקת הקוד בדוכן."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customers show up here after a purchase, an order or scanning the stall's code."
+          }
+        }
+      }
+    },
+    "broadcasts.optins.since %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אישר/ה ב-%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since %@"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.noPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין טלפון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No phone"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דוגמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.record": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רישום אישור"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record a yes"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.noteLabel %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איך %@ אישר/ה?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did %@ agree?"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.notePlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למשל: ביקשה בדוכן, 3.10"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. asked at the stall, 3 Oct"
+          }
+        }
+      }
+    },
+    "broadcasts.optins.noteHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתי ואיפה. נשמר כתיעוד."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When and where. Kept as a record."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתי לא שולחים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When not to send"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההגדרות חלות על כל ההודעות ללקוחות, גם על מתוזמנות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These apply to every broadcast, scheduled ones too."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.shabbat": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שבת וחגים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shabbat and holidays"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.mode.sunset": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפי השקיעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By sunset"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.mode.fixed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעות קבועות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed hours"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.mode.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שולחים כל יום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.modeHint.sunset": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משעה לפני השקיעה ביום שישי ועד צאת השבת."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From an hour before sunset on Friday until Shabbat ends."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.modeHint.fixed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מהשעה שתבחרו בשישי ועד השעה שתבחרו במוצאי שבת."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the time you choose on Friday until the time you choose on Saturday night."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.modeHint.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין הפסקה בשבת."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Shabbat pause."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.friday": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שישי מ-"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friday from"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.saturday": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצאי שבת עד"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturday until"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.holidays": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גם בחגים (ראש השנה, כיפור, סוכות, פסח, שבועות)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holidays too (Rosh Hashanah, Yom Kippur, Sukkot, Passover, Shavuot)"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.sms": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS כגיבוי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS fallback"
+          }
+        }
+      }
+    },
+    "broadcasts.settings.smsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ללקוחות בלי האפליקציה ובלי וואטסאפ, במסגרת מכסת ההודעות היומית."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For customers without the app or WhatsApp, within your daily message allowance."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בין 22:00 ל-08:00 לא שולחים, אלא אם סימנתם שזה דחוף."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing goes out between 22:00 and 08:00 unless you mark it urgent."
+          }
+        }
+      }
+    },
+    "broadcasts.settings.saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שומר…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving…"
+          }
+        }
+      }
+    },
     "campaigns.daysLeft %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3173,6 +4278,278 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "chain.demo.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נתוני דוגמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample data"
+          }
+        }
+      }
+    },
+    "chain.demo.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרת נתוני הדוגמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the sample data"
+          }
+        }
+      }
+    },
+    "chain.demo.removeConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "chain.demo.removeConfirmBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל הדוכנים, העובדים, המכירות והמוצרים לדוגמה יימחקו. אפשר לטעון אותם שוב מהמסך הריק."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All the sample stands, workers, sales and products will be deleted. You can load them again from the empty screen."
+          }
+        }
+      }
+    },
+    "chain.demo.removeConfirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להסיר את נתוני הדוגמה?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the sample data?"
+          }
+        }
+      }
+    },
+    "chain.demo.removeHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדוכנים, העובדים, המכירות והמוצרים לדוגמה יימחקו. נתונים אמיתיים נשארים."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sample stands, workers, sales and products are deleted. Real data stays."
+          }
+        }
+      }
+    },
+    "chain.demo.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון נתוני הדוגמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh the sample data"
+          }
+        }
+      }
+    },
+    "chain.demo.resetConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רענון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "chain.demo.resetConfirmBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל נתוני הדוגמה יוחלפו בנתונים טריים להיום."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All the sample data will be replaced with fresh data for today."
+          }
+        }
+      }
+    },
+    "chain.demo.resetConfirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לרענן את נתוני הדוגמה?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh the sample data?"
+          }
+        }
+      }
+    },
+    "chain.demo.resetHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מכירות, משמרות ומלאי טריים להיום. כדאי לפני פגישה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh sales, shifts and stock for today. Worth doing before a meeting."
+          }
+        }
+      }
+    },
+    "chain.demo.resetting": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מרענן… כחצי דקה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshing… about half a minute"
+          }
+        }
+      }
+    },
+    "chain.demo.sheetBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "״פרחי השרון״ טעונה כרשת לדוגמה: דוכנים, עובדים, מכירות ומלאי. רק הבעלים רואים את זה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"Sharon Flowers\" is loaded as a sample chain: stands, workers, sales and stock. Only owners see this."
+          }
+        }
+      }
+    },
+    "chain.demo.sheetTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נתוני הדוגמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample data"
+          }
+        }
+      }
+    },
+    "chain.demo.workerView": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לראות את המסך של עובד"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See a worker's screen"
+          }
+        }
+      }
+    },
+    "chain.demo.workerViewHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה שעובד בדוכן רואה בטלפון, לקריאה בלבד."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a stand worker sees on their phone, read-only."
           }
         }
       }
@@ -18676,6 +20053,40 @@
         }
       }
     },
+    "decisions.worth %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שווה ~%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worth ~%@"
+          }
+        }
+      }
+    },
+    "decisions.worthHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הערכה לפי המכירות הרגילות באותו יום בשבוע"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated from the usual sales on the same weekday"
+          }
+        }
+      }
+    },
     "deleteAccount.blockMembers %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -20277,6 +21688,74 @@
         }
       }
     },
+    "exports.backup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל נתוני העסק"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All business data"
+          }
+        }
+      }
+    },
+    "exports.backup.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קובץ zip עם כל הטבלאות של העסק (CSV). רק לבעלים, אחרי אימות מחדש. כשהקובץ מוכן הוא מופיע ברשימה ונפתח לשיתוף."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A zip with every table of the business (CSV). Owners only, after confirming it's you. When it's ready it shows in the list and opens to share."
+          }
+        }
+      }
+    },
+    "exports.backup.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הורדת כל הנתונים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download all data"
+          }
+        }
+      }
+    },
+    "exports.backup.started": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקובץ בהכנה; נודיע בפעמון כשהוא מוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is being prepared; the bell will tell you when it's ready"
+          }
+        }
+      }
+    },
     "factors.accuracy": {
       "extractionState": "manual",
       "localizations": {
@@ -20596,6 +22075,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weather this week"
+          }
+        }
+      }
+    },
+    "factors.refit": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ללמוד מחדש"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn again"
+          }
+        }
+      }
+    },
+    "factors.refitHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחשב מחדש את ההשפעות מהימים האחרונים. אפשר עד 10 פעמים בשעה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recalculates the effects from the latest days. Up to 10 times an hour."
           }
         }
       }
@@ -21021,6 +22534,223 @@
           "stringUnit": {
             "state": "translated",
             "value": "Send on WhatsApp"
+          }
+        }
+      }
+    },
+    "forecast.apply.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מילוי המלאי מהתחזית"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill stock from the forecast"
+          }
+        }
+      }
+    },
+    "forecast.apply.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכמות המומלצת נכנסת כמלאי של היום הזה. אפשר לשנות כל שורה אחר כך."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recommended quantity becomes this day's stock. You can change any row afterwards."
+          }
+        }
+      }
+    },
+    "forecast.apply.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למלא את המלאי בכל הסניפים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill stock at every branch"
+          }
+        }
+      }
+    },
+    "forecast.apply.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סניף"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch"
+          }
+        }
+      }
+    },
+    "forecast.apply.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למלא לסניף הזה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill this branch"
+          }
+        }
+      }
+    },
+    "forecast.apply.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למלא את המלאי מהתחזית?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill stock from the forecast?"
+          }
+        }
+      }
+    },
+    "forecast.apply.confirmAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכמות המומלצת תיכנס כמלאי של היום הזה בכל הסניפים. אפשר לשנות כל שורה אחר כך."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recommended quantity becomes this day's stock at every branch. You can change any row afterwards."
+          }
+        }
+      }
+    },
+    "forecast.apply.confirmOne %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכמות המומלצת תיכנס כמלאי של היום הזה ב%@. אפשר לשנות כל שורה אחר כך."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recommended quantity becomes this day's stock at %@. You can change any row afterwards."
+          }
+        }
+      }
+    },
+    "forecast.apply.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למלא"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill"
+          }
+        }
+      }
+    },
+    "forecast.apply.working": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממלא את המלאי…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filling stock…"
+          }
+        }
+      }
+    },
+    "forecast.apply.done %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "המלאי עודכן בשורה אחת"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "המלאי עודכן ב-%lld שורות"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "המלאי עודכן ב-%lld שורות"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stock updated in %lld row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stock updated in %lld rows"
+                }
+              }
+            }
           }
         }
       }
@@ -31134,6 +32864,210 @@
         }
       }
     },
+    "ops.kind.counted": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נספר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counted"
+          }
+        }
+      }
+    },
+    "ops.kind.handoverGap": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פער במסירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handover gap"
+          }
+        }
+      }
+    },
+    "ops.kind.handoverIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קיבל/ה במסירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Took over"
+          }
+        }
+      }
+    },
+    "ops.kind.handoverOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מסר/ה במסירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handed over"
+          }
+        }
+      }
+    },
+    "ops.kind.issued": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמסר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issued"
+          }
+        }
+      }
+    },
+    "ops.kind.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תנועה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movement"
+          }
+        }
+      }
+    },
+    "ops.kind.received": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התקבל"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received"
+          }
+        }
+      }
+    },
+    "ops.kind.returned": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוחזר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returned"
+          }
+        }
+      }
+    },
+    "ops.kind.sold": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמכר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold"
+          }
+        }
+      }
+    },
+    "ops.kind.transferIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הועבר אליו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer in"
+          }
+        }
+      }
+    },
+    "ops.kind.transferOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הועבר ממנו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer out"
+          }
+        }
+      }
+    },
+    "ops.kind.waste": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פגום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waste"
+          }
+        }
+      }
+    },
     "ops.lastSale %@": {
       "extractionState": "manual",
       "localizations": {
@@ -31712,6 +33646,23 @@
         }
       }
     },
+    "ops.sales": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מכירות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales"
+          }
+        }
+      }
+    },
     "ops.salesCount %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -31908,6 +33859,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sold at"
+          }
+        }
+      }
+    },
+    "ops.station.discounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנחות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discounts"
+          }
+        }
+      }
+    },
+    "ops.station.hasPhoto": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עם תמונה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a photo"
+          }
+        }
+      }
+    },
+    "ops.station.ledger": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יומן הדוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station ledger"
+          }
+        }
+      }
+    },
+    "ops.station.line %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קיבל/ה %1$lld · נמכרו %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got %1$lld · sold %2$lld"
+          }
+        }
+      }
+    },
+    "ops.station.noLedger": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עדיין רישומים."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recorded yet."
+          }
+        }
+      }
+    },
+    "ops.station.noProducts": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עוד לא נמסר מלאי היום."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stock handed out today yet."
+          }
+        }
+      }
+    },
+    "ops.station.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרטי הדוכן של העובד/ת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station details"
+          }
+        }
+      }
+    },
+    "ops.station.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לראות את המסך של העובד/ת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See this worker's screen"
+          }
+        }
+      }
+    },
+    "ops.station.products": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מלאי לפי מוצר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock by product"
+          }
+        }
+      }
+    },
+    "ops.station.soldToday": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמכר היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold today"
           }
         }
       }
@@ -49665,6 +51786,74 @@
         }
       }
     },
+    "stallToday.holidays.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחגי ישראל הדוכן מסומן כסגור ללקוחות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Israeli holidays the stall shows as closed to customers."
+          }
+        }
+      }
+    },
+    "stallToday.holidays.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סגור"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
+          }
+        }
+      }
+    },
+    "stallToday.holidays.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סגורים בחגים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed on holidays"
+          }
+        }
+      }
+    },
+    "stallToday.holidays.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חגים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holidays"
+          }
+        }
+      }
+    },
     "stallToday.liveAt %@": {
       "extractionState": "manual",
       "localizations": {
@@ -49814,6 +52003,312 @@
           "stringUnit": {
             "state": "translated",
             "value": "Place name"
+          }
+        }
+      }
+    },
+    "stallToday.places.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מקום חדש"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New place"
+          }
+        }
+      }
+    },
+    "stallToday.places.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כתובת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        }
+      }
+    },
+    "stallToday.places.addressHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפי הכתובת נבנה קישור לוויז ולמפות. בלי מיקום GPS."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Waze and Maps links are built from the address. No GPS."
+          }
+        }
+      }
+    },
+    "stallToday.places.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המקומות הקבועים שבהם הדוכן עומד. הלקוחות מקבלים קישור לניווט מהכתובת."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The places the stall stands at. Customers get a navigation link from the address."
+          }
+        }
+      }
+    },
+    "stallToday.places.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדיקה בוויז"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check on Waze"
+          }
+        }
+      }
+    },
+    "stallToday.places.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עריכת מקום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit place"
+          }
+        }
+      }
+    },
+    "stallToday.places.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוסיפים מקום אחד לפחות, למשל ״שוק הכרמל, ליד הכניסה״."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one place, for example \"Carmel Market, by the entrance\"."
+          }
+        }
+      }
+    },
+    "stallToday.places.emptyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עדיין מקומות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No places yet"
+          }
+        }
+      }
+    },
+    "stallToday.places.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שם המקום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place name"
+          }
+        }
+      }
+    },
+    "stallToday.places.namePlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שוק הכרמל"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carmel Market"
+          }
+        }
+      }
+    },
+    "stallToday.places.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הערה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        }
+      }
+    },
+    "stallToday.places.notePlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ליד המזרקה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next to the fountain"
+          }
+        }
+      }
+    },
+    "stallToday.places.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "stallToday.places.removeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המקום יוסר מהרשימה. שעות שבוע שקשורות אליו יצטרכו מקום אחר."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The place leaves the list. Weekly hours there will need another place."
+          }
+        }
+      }
+    },
+    "stallToday.places.removeConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרת המקום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the place"
+          }
+        }
+      }
+    },
+    "stallToday.places.removeTitle %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להסיר את ״%@״?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove \"%@\"?"
+          }
+        }
+      }
+    },
+    "stallToday.places.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "stallToday.places.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המקומות שלנו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Our places"
           }
         }
       }
@@ -49988,19 +52483,308 @@
         }
       }
     },
+    "stallToday.week.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת שעות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add hours"
+          }
+        }
+      }
+    },
+    "stallToday.week.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בכל יום: איפה עומדים ומאיזו שעה עד איזו שעה. השבוע נשמר בבת אחת."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each day: where you stand and from when to when. The week is saved as a whole."
+          }
+        }
+      }
+    },
+    "stallToday.week.closedDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סגור ביום הזה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed this day"
+          }
+        }
+      }
+    },
+    "stallToday.week.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ביטול שינויים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "stallToday.week.discardConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ביטול השינויים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes"
+          }
+        }
+      }
+    },
+    "stallToday.week.discardTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לבטל את השינויים בשבוע?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard the changes to the week?"
+          }
+        }
+      }
+    },
+    "stallToday.week.linkHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השבוע הקבוע, המקומות השמורים וימי החג. שינוי להיום בלבד נעשה למעלה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The weekly schedule, saved places and holidays. A change for today only is made above."
+          }
+        }
+      }
+    },
+    "stallToday.week.needPlace": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צריך לבחור מקום."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a place."
+          }
+        }
+      }
+    },
+    "stallToday.week.noPlaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי לבנות שבוע צריך קודם להוסיף מקום אחד לפחות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one place before building the week."
+          }
+        }
+      }
+    },
+    "stallToday.week.overlap": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש שעות שחופפות: הדוכן נמצא במקום אחד בכל פעם."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some hours overlap: the stall is in one place at a time."
+          }
+        }
+      }
+    },
+    "stallToday.week.overnight": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמשך אחרי חצות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs past midnight"
+          }
+        }
+      }
+    },
+    "stallToday.week.pickPlace": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחירת מקום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a place"
+          }
+        }
+      }
+    },
+    "stallToday.week.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מקום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place"
+          }
+        }
+      }
+    },
+    "stallToday.week.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "stallToday.week.sameTimes": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעת הסיום זהה לשעת הפתיחה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end time is the same as the start."
+          }
+        }
+      }
+    },
+    "stallToday.week.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "stallToday.week.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השבוע הקבוע"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The weekly schedule"
+          }
+        }
+      }
+    },
     "stallToday.weekly": {
       "extractionState": "manual",
       "localizations": {
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לוח השבוע המלא באתר"
+            "value": "השבוע הקבוע"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full weekly schedule on the web"
+            "value": "The weekly schedule"
           }
         }
       }
@@ -50133,6 +52917,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "Closed"
+          }
+        }
+      }
+    },
+    "stand.hours.closedDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סגור"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
+          }
+        }
+      }
+    },
+    "stand.hours.closes": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סגירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closes"
+          }
+        }
+      }
+    },
+    "stand.hours.copySunday": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העתקת יום א׳ לימים א׳–ה׳"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Sunday to Sun–Thu"
+          }
+        }
+      }
+    },
+    "stand.hours.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השעות קובעות מתי הדוכן ״פתוח עכשיו״ ומתי בודקים התראות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hours decide when the stand is \"open now\" and when alerts are checked."
+          }
+        }
+      }
+    },
+    "stand.hours.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בכל יום פתוח שעת הסגירה צריכה להיות אחרי שעת הפתיחה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On every open day the closing time must be after the opening time."
+          }
+        }
+      }
+    },
+    "stand.hours.opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens"
+          }
+        }
+      }
+    },
+    "stand.hours.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעות פתיחה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening hours"
           }
         }
       }
@@ -50579,6 +53482,57 @@
         }
       }
     },
+    "stand.managers.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מנהל דוכן רואה רק את הדוכנים שלו בלוח ובהתראות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stand manager sees only their stands on the dashboard and in alerts."
+          }
+        }
+      }
+    },
+    "stand.managers.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עוד אין צוות להוסיף. מזמינים אנשים מהגדרות → צוות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No staff to add yet. Invite people in Settings → Staff."
+          }
+        }
+      }
+    },
+    "stand.managers.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מנהלי הדוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand managers"
+          }
+        }
+      }
+    },
     "stand.nobodyOnShift": {
       "extractionState": "manual",
       "localizations": {
@@ -50630,6 +53584,312 @@
         }
       }
     },
+    "stand.place.byCity": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפי מרכז העיר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City centre"
+          }
+        }
+      }
+    },
+    "stand.place.byPin": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סיכה על המפה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin on the map"
+          }
+        }
+      }
+    },
+    "stand.place.city": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עיר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        }
+      }
+    },
+    "stand.place.cityHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדוכן יוצג במרכז העיר. לנקודה מדויקת בוחרים ״סיכה על המפה״."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stand shows at the city centre. For an exact point choose \"Pin on the map\"."
+          }
+        }
+      }
+    },
+    "stand.place.clearPin": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרת הסיכה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the pin"
+          }
+        }
+      }
+    },
+    "stand.place.code": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קוד דוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand code"
+          }
+        }
+      }
+    },
+    "stand.place.lat": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קו רוחב"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latitude"
+          }
+        }
+      }
+    },
+    "stand.place.lng": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קו אורך"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longitude"
+          }
+        }
+      }
+    },
+    "stand.place.mapLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מפה. הקשה מציבה את הדוכן בנקודה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map. Tap to place the stand there."
+          }
+        }
+      }
+    },
+    "stand.place.marker": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stand"
+          }
+        }
+      }
+    },
+    "stand.place.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איך לסמן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to mark it"
+          }
+        }
+      }
+    },
+    "stand.place.noCity": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחירת עיר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city"
+          }
+        }
+      }
+    },
+    "stand.place.outside": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנקודה מחוץ לישראל."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That point is outside Israel."
+          }
+        }
+      }
+    },
+    "stand.place.ownRadius": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רדיוס נוכחות משלו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its own presence radius"
+          }
+        }
+      }
+    },
+    "stand.place.pinHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מקישים על המפה כדי להציב את הדוכן בדיוק. לנוכחות צריך את הנקודה המדויקת, לא את מרכז העיר."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the map to place the stand exactly. Presence needs the exact point, not the city centre."
+          }
+        }
+      }
+    },
+    "stand.place.radius %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רדיוס: %lld מ׳"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radius: %lld m"
+          }
+        }
+      }
+    },
+    "stand.place.radiusLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רדיוס נוכחות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence radius"
+          }
+        }
+      }
+    },
+    "stand.place.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מיקום על המפה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place on the map"
+          }
+        }
+      }
+    },
     "stand.rank %lld %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -50643,6 +53903,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rank %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "stand.role.finance": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כספים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finance"
+          }
+        }
+      }
+    },
+    "stand.role.manager": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מנהל/ת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manager"
+          }
+        }
+      }
+    },
+    "stand.role.owner": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בעלים"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        }
+      }
+    },
+    "stand.role.shiftManager": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחראי/ת משמרת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift manager"
+          }
+        }
+      }
+    },
+    "stand.role.staff": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צוות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staff"
+          }
+        }
+      }
+    },
+    "stand.role.supply": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מלאי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supply"
           }
         }
       }
@@ -54036,6 +57398,40 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "transfer.dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא עכשיו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "transfer.dismissHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מסמן את ההתראה כטופלה, וההמלצה יורדת מהרשימה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks the alert handled and takes the suggestion off the list"
           }
         }
       }
@@ -68500,6 +71896,121 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tell us what works and what doesn't. We read every word."
+          }
+        }
+      }
+    },
+    "settings.pushTest": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שלח התראת בדיקה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a test notification"
+          }
+        }
+      }
+    },
+    "settings.pushTest.sent %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשלחה התראת בדיקה למכשיר אחד. אם לא הופיעה תוך דקה, בדקו שמצב ריכוז כבוי ושההתראות של האפליקציה מופעלות בהגדרות הטלפון."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשלחה התראת בדיקה ל-%lld מכשירים. אם לא הופיעה תוך דקה, בדקו שמצב ריכוז כבוי ושההתראות של האפליקציה מופעלות בהגדרות הטלפון."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשלחה התראת בדיקה ל-%lld מכשירים. אם לא הופיעה תוך דקה, בדקו שמצב ריכוז כבוי ושההתראות של האפליקציה מופעלות בהגדרות הטלפון."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A test notification was sent to %lld device. If it doesn't show within a minute, check that Focus is off and the app's notifications are allowed in the phone's settings."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A test notification was sent to %lld devices. If it doesn't show within a minute, check that Focus is off and the app's notifications are allowed in the phone's settings."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.pushTest.undelivered": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השרת ניסה לשלוח אבל שירות ההתראות של Apple לא קיבל את ההתראה. כבו והפעילו מחדש את ההתראות של האפליקציה ונסו שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server tried, but Apple's push service didn't take it. Turn the app's notifications off and on again and retry."
+          }
+        }
+      }
+    },
+    "settings.pushTest.notRegistered": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הטלפון הזה עדיין לא רשום להתראות בשרת. נסו שוב בעוד רגע; אם זה חוזר, צאו והיכנסו מחדש לאפליקציה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone isn't registered for notifications on the server yet. Try again in a moment; if it keeps happening, sign out and back in."
+          }
+        }
+      }
+    },
+    "settings.pushTest.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שליחת הבדיקה נכשלה. בדקו את החיבור ונסו שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test couldn't be sent. Check the connection and try again."
           }
         }
       }

@@ -49,6 +49,11 @@ struct DeepLinkDestination: View {
         case .orders: OrdersBoardView(model: scope.orders)
         case .restock: RestockLinkScreen()
         case .shopWorker(let id): WorkerReportScreen(workerID: id)
+        case .stand(let id): ControlDestination(route: .stand(id), scope: scope)
+        case .standSupply(let id): ControlDestination(route: .standSupply(id), scope: scope)
+        case .stockHub: StockLinkScreen(scope: scope)
+        case .workerPreview(let id): WorkerPreviewLinkScreen(workerID: id)
+        case .reachCard(let id): ReachCardLinkScreen(branchID: id)
         case .controlCenter, .station, .opsHub, .notifications:
             NotificationCenterView(scope: scope)
         }

@@ -1,0 +1,10 @@
+{
+ "ask_price": 1,
+ "branch_manager": true,
+ "branches": [],
+ "forecast": true,
+ "insights": true,
+ "settings": {},
+ "suggestions": [],
+ "unlimited": true
+}

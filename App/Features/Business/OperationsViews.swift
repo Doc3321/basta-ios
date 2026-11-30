@@ -16,6 +16,8 @@ struct TransfersView: View {
     @State private var confirming: SuggestionOut?
     @State private var confirmingAlert: OpsAlertOut?
     @State private var moved: Int?
+    @State private var worth: WorthEstimates?
+    @State private var dismissed = 0
 
     var body: some View {
         let canMove = app.session.capabilities.manageShop
@@ -37,13 +39,16 @@ struct TransfersView: View {
                     EmptyState(title: "transfer.emptyTitle", message: "transfer.emptyBody", symbol: "checkmark.seal")
                 }
                 ForEach(model.suggestions) { s in
-                    SuggestionCard(suggestion: s, canMove: canMove, busy: model.busy) { confirming = s }
+                    SuggestionCard(suggestion: s, canMove: canMove, busy: model.busy,
+                                   worth: worth?.value(WorthLogic.item(s))) { confirming = s }
                 }
                 if !model.alertSuggestions.isEmpty {
                     Text("transfer.fromAlerts").sectionTitle().padding(.top, Space.s3)
                     ForEach(model.alertSuggestions) { a in
                         if let s = a.suggestion {
-                            SuggestionCard(suggestion: s, canMove: canMove, busy: model.busy, raisedAt: a.createdAt) { confirmingAlert = a }
+                            SuggestionCard(suggestion: s, canMove: canMove, busy: model.busy, raisedAt: a.createdAt,
+                                           worth: worth?.value(WorthLogic.item(s)),
+                                           dismiss: { Task { if await model.dismiss(alert: a) { dismissed += 1 } } }) { confirmingAlert = a }
                         }
                     }
                 }
@@ -55,6 +60,11 @@ struct TransfersView: View {
         .navigationTitle(Text("hub.transfers"))
         .refreshable { await model.load() }
         .task { await model.load() }
+        .task(id: estimateItems) {
+            if worth == nil { worth = WorthEstimates(api: app.api) }
+            await worth?.load(estimateItems)
+        }
+        .sensoryFeedback(.success, trigger: dismissed)
         .confirmationDialog(Text("transfer.confirmTitle"), isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }), titleVisibility: .visible, presenting: confirming) { s in
             Button("transfer.confirm \(s.quantity)") {
                 Task { if await model.transfer(s) { moved = s.quantity } }
@@ -72,6 +82,13 @@ struct TransfersView: View {
             Text(a.body(fmt.locale))
         }
     }
+
+    /// What each suggestion on screen would be worth ("שווה ~₪X"), asked in one batch.
+    private var estimateItems: [DecisionEstimateItem] {
+        let live = model.suggestions.compactMap { WorthLogic.item($0) }
+        let raised = model.alertSuggestions.compactMap { a in a.suggestion.flatMap { WorthLogic.item($0) } }
+        return live + raised
+    }
 }
 
 struct SuggestionCard: View {
@@ -80,6 +97,10 @@ struct SuggestionCard: View {
     let canMove: Bool
     let busy: Bool
     var raisedAt: Date? = nil
+    /// "שווה ~₪X" before acting, when the API has an estimate.
+    var worth: Int? = nil
+    /// "לא עכשיו" for a raised alert's suggestion (marks the alert handled).
+    var dismiss: (() -> Void)? = nil
     let move: () -> Void
 
     var body: some View {
@@ -107,11 +128,18 @@ struct SuggestionCard: View {
                     .foregroundStyle(BrandColor.inkMuted)
             }
             Text(suggestion.message(fmt.locale)).font(.footnote).foregroundStyle(BrandColor.inkMuted)
+            WorthBadge(agorot: worth)
             HStack {
                 if let raisedAt {
                     Text("transfer.raised \(fmt.clock(raisedAt))").font(.caption).foregroundStyle(BrandColor.inkMuted)
                 }
                 Spacer()
+                if let dismiss {
+                    Button("transfer.dismiss", action: dismiss)
+                        .buttonStyle(.glass)
+                        .disabled(busy)
+                        .accessibilityHint(Text("transfer.dismissHint"))
+                }
                 if canMove {
                     Button(action: move) {
                         Label("transfer.move", systemImage: "arrow.left.arrow.right")
@@ -248,6 +276,7 @@ struct SupplySplitView: View {
 /// What the forecast learned: best day, hour and stand, the weather and discount effects, and
 /// how it did on past days (Swift Charts).
 struct FactorsView: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     let model: FactorsModel
 
@@ -270,7 +299,9 @@ struct FactorsView: View {
                 } else if !model.loaded {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                 }
-                WebEditLink(entry: .factors)
+                if app.session.capabilities.permissions.contains("chain:manage") {
+                    FactorsRefitButton(model: model)
+                }
             }
             .padding(Space.s4)
         }
@@ -915,6 +946,9 @@ struct ExportsView: View {
             }
             if let problem = model.problem {
                 ProblemBanner(error: problem).listRowBackground(Color.clear)
+            }
+            if app.session.capabilities.isOwner {
+                BackupSection(exports: model)
             }
             Section("exports.recent") {
                 if model.jobs.isEmpty { Text("exports.none").foregroundStyle(BrandColor.inkMuted) }

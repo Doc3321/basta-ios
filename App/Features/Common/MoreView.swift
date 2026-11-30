@@ -253,6 +253,9 @@ struct SettingsView: View {
             } footer: {
                 Text(app.flags.businessAppPush ? LocalizedStringKey("settings.pushHint") : LocalizedStringKey("settings.pushSoon"))
             }
+            if app.flags.businessAppPush && app.push.authorized {
+                PushTestSection()
+            }
             // "ההעדפות שלי": what reaches me and how (channels, my alert number, quiet hours).
             Section {
                 NavigationLink {

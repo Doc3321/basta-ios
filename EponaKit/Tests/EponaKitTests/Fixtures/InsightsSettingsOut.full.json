@@ -1,0 +1,11 @@
+{
+ "ai_insight": true,
+ "briefing_enabled": true,
+ "briefing_time": "text",
+ "channels": [
+  "text"
+ ],
+ "markdown_lead_minutes": 1,
+ "markdown_threshold_pct": 1,
+ "whatsapp_phone": "text"
+}

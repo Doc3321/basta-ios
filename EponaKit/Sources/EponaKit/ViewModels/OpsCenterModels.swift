@@ -317,6 +317,25 @@ public final class TransfersModel {
             return false
         }
     }
+
+    /// "לא עכשיו": marks the raised alert handled (`POST /v1/ops/alerts/{id}/resolve`), so its
+    /// suggestion leaves the list here and on the web. An alert already gone (404) leaves too.
+    @discardableResult
+    public func dismiss(alert: OpsAlertOut) async -> Bool {
+        busy = true
+        defer { busy = false }
+        do {
+            _ = try await api.send(API.resolveOpsAlert(alert.id))
+            alerts.removeAll { $0.id == alert.id }
+            problem = nil
+            return true
+        } catch {
+            let failure = APIError.from(error)
+            if failure.problem?.status == 404 { alerts.removeAll { $0.id == alert.id } }
+            problem = failure
+            return false
+        }
+    }
 }
 
 /// The supply split: an incoming quantity of one product spread across the stands by forecast
@@ -381,12 +400,13 @@ public final class SupplySplitModel {
 }
 
 /// Learned factors (`/v1/ops/factors`): best day/hour/stand, weather and discount effects, the
-/// backtest. Read only; refitting is the web's.
+/// backtest; "ללמוד מחדש" refits now (`chain:manage`).
 @MainActor
 @Observable
 public final class FactorsModel {
     public private(set) var factors: FactorsOut?
     public private(set) var loaded = false
+    public private(set) var fitting = false
     public var problem: APIError?
     private let api: APIClient
 
@@ -400,6 +420,23 @@ public final class FactorsModel {
             problem = APIError.from(error)
         }
         loaded = true
+    }
+
+    /// Learns the factors again from the latest days and shows the new result.
+    @discardableResult
+    public func refit() async -> Bool {
+        guard !fitting else { return false }
+        fitting = true
+        defer { fitting = false }
+        do {
+            factors = try await api.send(API.fitOpsFactors())
+            problem = nil
+            loaded = true
+            return true
+        } catch {
+            problem = APIError.from(error)
+            return false
+        }
     }
 }
 
