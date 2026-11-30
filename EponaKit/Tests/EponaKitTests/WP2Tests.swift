@@ -6,6 +6,7 @@ import Testing
 // credit notes, subscription plans and run, gift card reissue, the WhatsApp simulator, coupons
 // and the Pay by QR gateway.
 
+@MainActor
 @Suite("WP2: quotes, invoicing, subscriptions, payments")
 struct WP2Tests {
     @Test func quoteTotalsMirrorTheServer() {
