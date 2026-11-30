@@ -198,7 +198,8 @@ struct SettingsLogicTests {
         #expect(LearnCatalog.screen(for: LearnStep("open", path: "/chain/branches")) == .hub(.stands))
         #expect(LearnCatalog.screen(for: LearnStep("hero", path: "/chain")) == nil)  // a tab
         #expect(LearnCatalog.screen(for: LearnStep("team", path: "/team")) == .team)  // the team feed is native now
-        #expect(LearnCatalog.screen(for: LearnStep("x", path: "/settings/branding")) == nil)  // not in the app
+        #expect(LearnCatalog.screen(for: LearnStep("x", path: "/settings/branding")) == .presence(.branding))  // native now (WP6)
+        #expect(LearnCatalog.screen(for: LearnStep("x", path: "/developers")) == nil)  // not in the app
         #expect(LearnCatalog.screen(for: LearnStep("kinds")) == nil)
     }
 

@@ -199,7 +199,7 @@ struct WP5TeamTests {
         let out = await model.save()
         #expect(out?.branchIds?.first?.uuidString.lowercased() == standB)
         let body = json(try #require(t.requests(to: "/v1/staff/\(memberID)/branches").first))
-        #expect(body["branch_ids"] as? [String] == [standB])
+        #expect((body["branch_ids"] as? [String])?.map { $0.lowercased() } == [standB])
     }
 
     // MARK: the account
