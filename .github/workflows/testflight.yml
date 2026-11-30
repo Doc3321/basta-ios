@@ -78,7 +78,8 @@ jobs:
           echo "Version $version ($build)"
 
       - name: EponaKit tests
-        run: swift test --package-path EponaKit
+        # The API spec (openapi.json) lives only in the private repo, so its conformance test can't run here.
+        run: swift test --package-path EponaKit --skip SpecConformanceTests
 
       - name: Archive and upload (cloud-managed signing)
         env:
