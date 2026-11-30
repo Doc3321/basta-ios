@@ -175,6 +175,15 @@ struct MainTabView: View {
 
     // MARK: the role's tabs
 
+    /// The station tab's badge, summed in steps (one long expression is too slow for the type checker).
+    private var stationBadge: Int {
+        let awaiting: Int = scope.station.requests.filter(\.awaitingReceipt).count
+        let tickets: Int = scope.stationTickets.unread
+        let confirm: Int = scope.receipt.receipt?.awaitingConfirmation == true ? 1 : 0
+        let incoming: Int = scope.receipt.receipt?.incoming.count ?? 0
+        return awaiting + tickets + confirm + incoming
+    }
+
     private func roleTabs(_ caps: Capabilities) -> some View {
         let tabs = caps.tabs
         return TabView(selection: $tab) {
@@ -182,10 +191,7 @@ struct MainTabView: View {
                 Tab("tab.station", systemImage: "tray.full", value: AppTab.station) {
                     StationHomeView(model: scope.station, scope: scope)
                 }
-                .badge(scope.station.requests.filter(\.awaitingReceipt).count
-                    + scope.stationTickets.unread
-                    + (scope.receipt.receipt?.awaitingConfirmation == true ? 1 : 0)
-                    + (scope.receipt.receipt?.incoming.count ?? 0))
+                .badge(stationBadge)
             }
             if tabs.contains(.today) {
                 Tab("tab.today", systemImage: "square.grid.2x2", value: AppTab.today) {
