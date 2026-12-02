@@ -91,10 +91,10 @@ struct CartSheet: View {
                     if !model.cart.combos.isEmpty { Text("menu.qrNoCombos") }
                 }
                 Section {
-                    TextField("pos.punchPhone", text: $model.cart.phone)
+                    TextField("pos.punchPhone", text: $model.cart.phone.numberInput())
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
+                        .ltrField()
                 } footer: {
                     Text("pos.punchPhoneHint")
                 }
@@ -493,17 +493,17 @@ struct ShiftSheet: View {
                         Section { Label("shift.waitingSync", systemImage: "icloud.and.arrow.up") }
                     }
                     Section {
-                        TextField("shift.countedCash", text: $amount)
+                        TextField("shift.countedCash", text: $amount.numberInput())
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                     } footer: {
                         Text("shift.countHint")
                     }
                 } else {
                     Section {
-                        TextField("shift.openingFloat", text: $amount)
+                        TextField("shift.openingFloat", text: $amount.numberInput())
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                     } footer: {
                         Text("shift.floatHint")
                     }

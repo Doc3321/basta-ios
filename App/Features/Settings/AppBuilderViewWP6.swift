@@ -315,7 +315,7 @@ private struct TabNameSheet: View {
                     TextField("settings.appBuilder.renameHe", text: $he)
                         .onChange(of: he) { _, v in if v.count > 30 { he = String(v.prefix(30)) } }
                     TextField("settings.appBuilder.renameEn", text: $en)
-                        .environment(\.layoutDirection, .leftToRight)
+                        .ltrField()
                         .onChange(of: en) { _, v in if v.count > 30 { en = String(v.prefix(30)) } }
                 } footer: {
                     Text("settings.appBuilder.renameBody")

@@ -94,11 +94,9 @@ private struct WorkerFormView: View {
         Section {
             TextField("team.worker.name", text: $model.name)
                 .textContentType(.name)
-            TextField("team.worker.phone", text: $model.phone)
+            TextField("team.worker.phone", text: $model.phone.numberInput())
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         }
         Section {
             SecureField(model.isNew ? LocalizedStringKey("team.worker.pin") : LocalizedStringKey("team.worker.newPin"),

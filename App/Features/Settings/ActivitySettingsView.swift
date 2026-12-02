@@ -42,7 +42,7 @@ struct ActivitySettingsView: View {
                 }
                 .listRowBackground(Color.clear)
                 Section {
-                    TextField("settings.activity.defaultGoal", text: $model.goal)
+                    TextField("settings.activity.defaultGoal", text: $model.goal.numberInput())
                         .keyboardType(.numberPad)
                         .monospacedDigit()
                     if model.goalInvalid {

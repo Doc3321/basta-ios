@@ -195,7 +195,7 @@ private struct ProfitEntrySheet: View {
                     Text("control.profit.entryLabel")
                 }
                 Section {
-                    TextField("control.profit.entryAmount", text: $amount)
+                    TextField("control.profit.entryAmount", text: $amount.numberInput())
                         .keyboardType(.decimalPad)
                         .monospacedDigit()
                     DatePicker("control.profit.entryDay", selection: Binding(
@@ -449,7 +449,7 @@ private struct ProfitAssistantQuestion: View {
                 }
             }
             HStack(spacing: Space.s2) {
-                TextField("control.profit.assistant.other", text: $text)
+                TextField("control.profit.assistant.other", text: $text.numberInput())
                     .keyboardType(.decimalPad)
                     .monospacedDigit()
                     .textFieldStyle(.roundedBorder)

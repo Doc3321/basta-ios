@@ -261,11 +261,9 @@ struct AddPartnerSheet: View {
         Section {
             TextField("partners.name", text: $model.name)
                 .textContentType(.name)
-            TextField("partners.phonePlaceholder", text: $model.phone)
+            TextField("partners.phonePlaceholder", text: $model.phone.numberInput())
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } footer: {
             Text("partners.phoneHint")
         }
@@ -366,10 +364,10 @@ struct ReverifySheet: View {
                         SecureField("field.password", text: $step.password)
                             .textContentType(.password)
                     }
-                    TextField("deleteAccount.code", text: $step.code)
+                    TextField("deleteAccount.code", text: $step.code.numberInput())
                         .keyboardType(.numberPad)
                         .textContentType(.oneTimeCode)
-                        .environment(\.layoutDirection, .leftToRight)
+                        .ltrField()
                     if step.hasSms {
                         Button("deleteAccount.sendCode", systemImage: "message") { Task { await step.sendCode() } }
                         if let hint = step.smsHint {

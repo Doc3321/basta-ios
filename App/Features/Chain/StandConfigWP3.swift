@@ -143,10 +143,10 @@ struct StandPlaceSection: View {
                 .listRowInsets(EdgeInsets(top: Space.s2, leading: Space.s2, bottom: Space.s2, trailing: Space.s2))
             if draft.mode == .pin {
                 HStack(spacing: Space.s3) {
-                    TextField("stand.place.lat", text: $latText)
+                    TextField("stand.place.lat", text: $latText.numberInput())
                         .keyboardType(.decimalPad)
                         .onSubmit { readTyped() }
-                    TextField("stand.place.lng", text: $lngText)
+                    TextField("stand.place.lng", text: $lngText.numberInput())
                         .keyboardType(.decimalPad)
                         .onSubmit { readTyped() }
                 }

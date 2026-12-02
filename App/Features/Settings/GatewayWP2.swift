@@ -135,12 +135,12 @@ private struct PaymentGatewayRows: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.oneTimeCode)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
         } else {
             TextField(GatewayCopy.field(key), text: binding)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
         }
     }
 

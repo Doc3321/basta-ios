@@ -174,11 +174,9 @@ struct AccountSettingsView: View {
 
     @ViewBuilder
     private var phoneForm: some View {
-        TextField("settings.signinPhone.phone", text: $model.phone)
+        TextField("settings.signinPhone.phone", text: $model.phone.numberInput())
             .keyboardType(.phonePad)
             .textContentType(.telephoneNumber)
-            .environment(\.layoutDirection, .leftToRight)
-            .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             .disabled(model.sentHint != nil)
         if let sent = model.sentHint {
             Text("settings.signinPhone.sent \(sent)").font(.subheadline)

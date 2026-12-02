@@ -1272,8 +1272,6 @@ struct WorkerGmailSheet: View {
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .environment(\.layoutDirection, .leftToRight)
-                        .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 } header: {
                     Text("control.employee.gmailLabel \(name)")
                 } footer: {

@@ -168,10 +168,10 @@ struct BriefingSettingsSheet: View {
                     }
                 }
                 if model.draft.whatsapp {
-                    TextField("briefing.settings.phone", text: $model.draft.phone)
+                    TextField("briefing.settings.phone", text: $model.draft.phone.numberInput())
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
+                        .ltrField()
                     if !model.draft.valid {
                         Text("briefing.settings.phoneNeeded").font(.caption).foregroundStyle(BrandColor.warning)
                     }

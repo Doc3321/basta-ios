@@ -300,7 +300,7 @@ struct SaleDraftSections: View {
         }
         Section {
             HStack {
-                TextField("sale.edit.amount", text: $editor.draft.amount)
+                TextField("sale.edit.amount", text: $editor.draft.amount.numberInput())
                     .keyboardType(.decimalPad)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

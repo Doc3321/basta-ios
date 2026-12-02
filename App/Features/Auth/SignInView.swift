@@ -77,7 +77,7 @@ struct OfficeSignInView: View {
                             .focused($field, equals: .email)
                             .submitLabel(.next)
                             .onSubmit { field = .password }
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                             .fieldStyle()
                         HStack {
                             Group {

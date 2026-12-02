@@ -294,11 +294,9 @@ struct TeamDraftRow: View {
                     .accessibilityLabel(Text("control.team.removeRow"))
                 }
             }
-            TextField("control.team.phone", text: $row.phone)
+            TextField("control.team.phone", text: $row.phone.numberInput())
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 .monospacedDigit()
             HStack(spacing: Space.s2) {
                 if !stands.isEmpty {

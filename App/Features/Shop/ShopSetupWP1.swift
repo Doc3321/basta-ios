@@ -205,7 +205,7 @@ struct ShopSettingsView: View {
                 .lineLimit(3...8)
             TextField("shopSetup.introEn", text: text(\.introEn), axis: .vertical)
                 .lineLimit(3...8)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
         } header: {
             Text("shopSetup.intro")
         }
@@ -443,7 +443,7 @@ private struct SlotsSection: View {
                     DatePicker("shopSetup.from", selection: minutesPickerBinding($slot.startMinute), displayedComponents: .hourAndMinute)
                     DatePicker("shopSetup.to", selection: minutesPickerBinding($slot.endMinute), displayedComponents: .hourAndMinute)
                     LabeledContent("shopSetup.capacity") {
-                        TextField("shopSetup.noLimit", text: $slot.capacityText)
+                        TextField("shopSetup.noLimit", text: $slot.capacityText.numberInput())
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 120)
@@ -490,7 +490,7 @@ private struct PlaceEditor: View {
             Section {
                 TextField("shopSetup.placeName", text: $place.nameHe)
                 TextField("shopSetup.placeNameEn", text: $place.nameEn)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrField()
                 TextField("shopSetup.address", text: $place.address)
                 BranchPicker(branch: $place.branchId, branches: branches)
                 Toggle("shopSetup.active", isOn: $place.active)
@@ -526,7 +526,7 @@ private struct ZoneEditor: View {
             Section {
                 TextField("shopSetup.zoneName", text: $zone.nameHe)
                 TextField("shopSetup.zoneNameEn", text: $zone.nameEn)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrField()
                 TextField("shopSetup.areas", text: $zone.areasText, axis: .vertical)
                     .lineLimit(1...4)
                 BranchPicker(branch: $zone.branchId, branches: branches)

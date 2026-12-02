@@ -180,10 +180,10 @@ struct AuthPhoneField: View {
     var disabled = false
 
     var body: some View {
-        TextField(title, text: $text)
+        TextField(title, text: $text.numberInput())
             .keyboardType(.phonePad)
             .textContentType(.telephoneNumber)
-            .environment(\.layoutDirection, .leftToRight)
+            .ltrField()
             .disabled(disabled)
             .foregroundStyle(disabled ? BrandColor.inkMuted : BrandColor.ink)
             .fieldStyle()
@@ -195,11 +195,11 @@ struct AuthCodeField: View {
     @Binding var text: String
 
     var body: some View {
-        TextField(title, text: $text)
+        TextField(title, text: $text.numberInput())
             .keyboardType(.numberPad)
             .textContentType(.oneTimeCode)
             .font(.system(.title2, design: .rounded).monospacedDigit())
-            .environment(\.layoutDirection, .leftToRight)
+            .ltrField()
             .fieldStyle()
             .onChange(of: text) { _, value in
                 let clean = AuthInput.code(value)

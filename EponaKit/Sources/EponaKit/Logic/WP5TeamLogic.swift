@@ -188,7 +188,7 @@ public enum AccountRules {
 
     /// Digits only, at most six: what the code field keeps from a paste like "123 456".
     public static func cleanCode(_ raw: String) -> String {
-        String(raw.filter { $0.isASCII && $0.isNumber }.prefix(6))
+        String(NumberInput.typed(raw).filter { $0.isASCII && $0.isNumber }.prefix(6))
     }
 
     /// An Israeli mobile as typed: 05X + 7 digits, with or without +972 / 972 and separators.

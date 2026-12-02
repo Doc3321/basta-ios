@@ -137,10 +137,8 @@ struct NewProductSheet: View {
                     TextField("control.product.name", text: $draft.nameHe)
                         .textInputAutocapitalization(.words)
                     HStack {
-                        TextField("control.product.price", text: $draft.priceText)
+                        TextField("control.product.price", text: $draft.priceText.numberInput())
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
-                            .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                         Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
                     }
                     if !categories.isEmpty {
@@ -332,11 +330,9 @@ struct NewWorkerSheet: View {
             Section {
                 TextField("control.worker.name", text: $name)
                     .textContentType(.name)
-                TextField("control.worker.phone", text: $phone)
+                TextField("control.worker.phone", text: $phone.numberInput())
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             }
             Section {
                 // Stands are optional: the owner can assign them later from the worker's screen.
@@ -385,8 +381,6 @@ struct NewWorkerSheet: View {
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             } footer: {
                 Text("control.worker.gmailHint")
             }
@@ -396,10 +390,8 @@ struct NewWorkerSheet: View {
                         Text(InviteCopy.bundle(b)).tag(b)
                     }
                 }
-                TextField("control.worker.pin", text: $pin)
+                TextField("control.worker.pin", text: $pin.numberInput())
                     .keyboardType(.numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                     .monospacedDigit()
             } footer: {
                 Text("control.worker.pinHint")

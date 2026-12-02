@@ -118,11 +118,9 @@ struct ProofSettingsView: View {
             }
             if model.phones.count < ProofSettingsLogic.maxPhones {
                 HStack(spacing: Space.s3) {
-                    TextField("proof.settings.addNumber", text: $model.newPhone, prompt: Text(verbatim: "050-000-0000"))
+                    TextField("proof.settings.addNumber", text: $model.newPhone.numberInput(), prompt: Text(verbatim: "050-000-0000"))
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                         .submitLabel(.done)
                         .onSubmit { Task { await model.addPhone() } }
                     Button {
@@ -231,8 +229,6 @@ struct ProofSettingsView: View {
             TextField("proof.settings.alertPhone", text: draft.alertPhone, prompt: Text(verbatim: "050-000-0000"))
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } header: {
             Text("proof.settings.alertsTitle")
         } footer: {
@@ -247,8 +243,7 @@ struct ProofSettingsView: View {
             HStack(spacing: Space.s1) {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.trailing)
+                    .ltrField(.right)
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

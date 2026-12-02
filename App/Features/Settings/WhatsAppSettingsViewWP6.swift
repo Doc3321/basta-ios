@@ -275,22 +275,22 @@ private struct OwnNumberSheet: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        TextField("settings.whatsapp.phoneNumberId", text: $model.phoneNumberId)
+                        TextField("settings.whatsapp.phoneNumberId", text: $model.phoneNumberId.numberInput())
                             .keyboardType(.numberPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                         Text("settings.whatsapp.phoneNumberIdHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        TextField("settings.whatsapp.displayPhone", text: $model.displayPhone)
+                        TextField("settings.whatsapp.displayPhone", text: $model.displayPhone.numberInput())
                             .keyboardType(.phonePad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                         Text("settings.whatsapp.displayPhoneHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
                         SecureField("settings.whatsapp.token", text: $model.accessToken)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrField()
                         Text("settings.whatsapp.tokenHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                 } footer: {

@@ -532,10 +532,10 @@ struct PreorderFormSheet: View {
                 ForEach($stands) { $draft in
                     Section {
                         HStack {
-                            TextField("preorders.form.from", text: $draft.start)
+                            TextField("preorders.form.from", text: $draft.start.numberInput())
                                 .keyboardType(.numbersAndPunctuation)
                             Text(verbatim: "–")
-                            TextField("preorders.form.to", text: $draft.end)
+                            TextField("preorders.form.to", text: $draft.end.numberInput())
                                 .keyboardType(.numbersAndPunctuation)
                         }
                         .environment(\.layoutDirection, .leftToRight)

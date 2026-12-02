@@ -410,7 +410,7 @@ private struct CouponSheet: View {
                 TextField("sales.coupons.code", text: Binding(get: { code }, set: { code = String($0.uppercased().prefix(40)) }))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrField()
             } footer: {
                 Text(codeError ? LocalizedStringKey("sales.coupons.errorCode") : LocalizedStringKey("sales.coupons.codeHint"))
                     .foregroundStyle(codeError ? BrandColor.danger : BrandColor.inkMuted)

@@ -198,7 +198,7 @@ struct OpsSettingsView: View {
             intStepper("control.settings.redUnits", \.statusRedUnits, 3, 0...1000)
             TextField("control.settings.unitHe", text: string(\.unitHe))
             TextField("control.settings.unitEn", text: string(\.unitEn))
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
             Stepper(value: int(\.transferExpiryMinutes, 120), in: 10...1440, step: 10) {
                 HStack {
                     Text("control.settings.transferExpiry")
@@ -360,8 +360,7 @@ struct OpsSettingsView: View {
             HStack(spacing: Space.s1) {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.trailing)
+                    .ltrField(.right)
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

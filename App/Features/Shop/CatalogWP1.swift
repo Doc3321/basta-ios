@@ -438,22 +438,20 @@ struct ProductEditorForm: View {
         Section("catalog.names") {
             TextField("catalog.nameHe", text: $model.form.nameHe)
             TextField("catalog.nameEn", text: $model.form.nameEn)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
             TextField("catalog.descHe", text: $model.form.descriptionHe, axis: .vertical)
                 .lineLimit(2...6)
             TextField("catalog.descEn", text: $model.form.descriptionEn, axis: .vertical)
                 .lineLimit(2...6)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrField()
         }
     }
 
     private var priceSection: some View {
         Section {
             HStack {
-                TextField("catalog.price", text: $model.form.priceText)
+                TextField("catalog.price", text: $model.form.priceText.numberInput())
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }
             Picker("catalog.category", selection: $model.form.categoryId) {
@@ -623,7 +621,7 @@ struct ProductOptionsEditor: View {
             Section {
                 TextField("catalog.groupName", text: $group.nameHe)
                 TextField("catalog.groupNameEn", text: $group.nameEn)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrField()
                 Toggle("catalog.required", isOn: $group.required)
                 Toggle("catalog.multi", isOn: $group.multi)
                 ForEach($group.choices) { $choice in
@@ -661,12 +659,11 @@ private struct ChoiceRowView: View {
     var body: some View {
         HStack(spacing: Space.s2) {
             TextField("catalog.choice", text: $choice.nameHe)
-            TextField("catalog.delta", text: $choice.deltaText)
+            TextField("catalog.delta", text: $choice.deltaText.numberInput())
                 .keyboardType(.numbersAndPunctuation)
-                .multilineTextAlignment(.trailing)
+                .ltrField(.right)
                 .monospacedDigit()
                 .frame(maxWidth: 90)
-                .environment(\.layoutDirection, .leftToRight)
             Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             if canRemove {
                 Button(role: .destructive, action: remove) {

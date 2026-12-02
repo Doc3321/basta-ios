@@ -161,6 +161,6 @@ public enum ReplaceWorkerLogic {
 
 /// The till PIN as typed: digits only, at most 6 (the API checks 4–6 and not all the same).
 public enum WorkerPin {
-    public static func clean(_ raw: String) -> String { String(raw.filter(\.isASCII).filter(\.isNumber).prefix(6)) }
+    public static func clean(_ raw: String) -> String { String(NumberInput.typed(raw).filter(\.isASCII).filter(\.isNumber).prefix(6)) }
     public static func ready(_ pin: String) -> Bool { (4...6).contains(pin.count) && pin.allSatisfy(\.isNumber) }
 }
