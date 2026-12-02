@@ -124,8 +124,18 @@ final class EponaBusinessUITests: XCTestCase {
         app.buttons["signIn.submit"].tap()
 
         // The second factor: the review account's code comes by "SMS" (fixed, none is sent).
+        // An account without a second factor opens the tabs straight away.
         let code = app.textFields["mfa.code"]
-        XCTAssertTrue(code.waitForExistence(timeout: 30), "The second-factor screen did not appear (wrong email or password?)")
+        let tabs = app.tabBars.firstMatch
+        let deadline = Date().addingTimeInterval(40)
+        while !code.exists, !tabs.exists, Date() < deadline { usleep(500_000) }
+        if tabs.exists { return }
+        guard code.exists else {
+            // What the screen says (the app's own words, never what was typed).
+            let shown = app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).filter { !$0.isEmpty }
+            XCTFail("Neither the second-factor screen nor the tabs appeared (wrong email or password?). On screen: \(shown.joined(separator: " | "))")
+            return
+        }
         let send = app.buttons["mfa.sendCode"]
         if send.waitForExistence(timeout: 3) { send.tap() }
         paste(account.code, into: code, what: "the code")
