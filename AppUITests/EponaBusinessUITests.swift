@@ -211,7 +211,11 @@ final class EponaBusinessUITests: XCTestCase {
         // A field that is gone was consumed (six digits verify by themselves and the screen moves on).
         guard field.exists else { return false }
         let value = field.value as? String ?? ""
-        return value.isEmpty || value == field.placeholderValue
+        if value.isEmpty || value == field.placeholderValue { return true }
+        // The code field: on iPad an empty field reports a variant of its placeholder (which itself
+        // has a "6" in it), so it counts as filled only once it holds most of a code's digits.
+        if field.identifier == "mfa.code" { return value.filter(\.isNumber).count < 4 }
+        return false
     }
 
     /// Taps the allow button of the notification prompt, from the monitor or SpringBoard.
