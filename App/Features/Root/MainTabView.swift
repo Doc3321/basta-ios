@@ -42,7 +42,9 @@ struct MainTabView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             // The big red alert (unread critical alerts, and the bell's transfer suggestions as
             // the smart transfer card), above the content of every tab.
-            UrgentAlertsBanner(model: scope.urgent, inbox: scope.inbox)
+            if !StoreShots.active {
+                UrgentAlertsBanner(model: scope.urgent, inbox: scope.inbox)
+            }
         }
         .onAppear {
             let tabs = stand ? caps.standTabs : caps.tabs
