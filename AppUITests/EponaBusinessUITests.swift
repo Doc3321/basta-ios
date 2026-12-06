@@ -137,10 +137,19 @@ final class EponaBusinessUITests: XCTestCase {
             return
         }
         let send = app.buttons["mfa.sendCode"]
-        if send.waitForExistence(timeout: 3) { send.tap() }
-        paste(account.code, into: code, what: "the code")
-        // Six digits verify by themselves.
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "The tabs did not open after the code (wrong code?)")
+        if send.waitForExistence(timeout: 3) {
+            send.tap()
+            // The send round trip resets the field when it answers: paste after it, not during it.
+            sleep(4)
+        }
+        // Six digits verify by themselves. A slow simulator can still clear the field under the
+        // paste, so an empty field after a wait gets the code again (at most three tries).
+        for _ in 0..<3 {
+            if tabs.exists { break }
+            if code.exists, isEmpty(code) { paste(account.code, into: code, what: "the code") }
+            if tabs.waitForExistence(timeout: 15) { break }
+        }
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20), "The tabs did not open after the code (wrong code?)")
     }
 
     private func openTill() {
@@ -199,6 +208,8 @@ final class EponaBusinessUITests: XCTestCase {
     }
 
     private func isEmpty(_ field: XCUIElement) -> Bool {
+        // A field that is gone was consumed (six digits verify by themselves and the screen moves on).
+        guard field.exists else { return false }
         let value = field.value as? String ?? ""
         return value.isEmpty || value == field.placeholderValue
     }
