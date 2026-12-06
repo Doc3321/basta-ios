@@ -183,14 +183,14 @@ public enum SaleEditLogic {
 
     /// A price typed in shekels ("12.5", "12,5", "₪12") → agorot (nil when empty or invalid).
     public static func priceAgorot(_ text: String) -> Int? {
-        let clean = NumberInput.typed(text).filter { $0 != "₪" && !$0.isWhitespace }.replacingOccurrences(of: ",", with: ".")
+        let clean = text.filter { $0 != "₪" && !$0.isWhitespace }.replacingOccurrences(of: ",", with: ".")
         return shekels(clean)
     }
 
     /// Shekels typed for the amount actually paid ("₪ 1,200" = 1200) → agorot (nil when empty or
     /// not a number).
     public static func amountAgorot(_ text: String) -> Int? {
-        shekels(NumberInput.typed(text).filter { $0 != "₪" && $0 != "," && !$0.isWhitespace })
+        shekels(text.filter { $0 != "₪" && $0 != "," && !$0.isWhitespace })
     }
 
     /// Agorot as the shekels a price field starts with ("12.5", "10").

@@ -233,7 +233,7 @@ struct RatingHost: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settled = false
 
-    private var primerShown: Bool { settled && app.flags.businessAppPush && app.push.primerDue }
+    private var primerShown: Bool { !StoreShots.active && settled && app.flags.businessAppPush && app.push.primerDue }
 
     func body(content: Content) -> some View {
         @Bindable var rating = app.rating
@@ -241,7 +241,7 @@ struct RatingHost: ViewModifier {
             .overlay {
                 if primerShown {
                     PushPrimerCard()
-                } else if rating.cardShown {
+                } else if rating.cardShown && !StoreShots.active {
                     RatingCard()
                 }
             }

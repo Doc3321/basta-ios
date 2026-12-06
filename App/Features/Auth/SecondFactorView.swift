@@ -80,12 +80,13 @@ struct CodeField: View {
     @Binding var code: String
 
     var body: some View {
-        TextField("mfa.code", text: $code.numberInput())
+        TextField("mfa.code", text: $code)
             .accessibilityIdentifier("mfa.code")
             .keyboardType(.numberPad)
             .textContentType(.oneTimeCode)
             .font(.system(size: 32, weight: .semibold, design: .monospaced))
             .multilineTextAlignment(.center)
+            .environment(\.layoutDirection, .leftToRight)
             .fieldStyle()
             .onChange(of: code) { _, new in
                 let digits = String(new.filter(\.isNumber).prefix(6))
@@ -150,10 +151,10 @@ struct SetupSecondFactorView: View {
                                 .task { await session.startAppSetup() }
                         }
                     } else {
-                        TextField("mfa.phone", text: $phone.numberInput())
+                        TextField("mfa.phone", text: $phone)
                             .keyboardType(.phonePad)
                             .textContentType(.telephoneNumber)
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                         Button {
                             Task { await session.startSmsSetup(phone: phone) }

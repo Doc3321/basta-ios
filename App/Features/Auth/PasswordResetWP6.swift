@@ -57,7 +57,7 @@ private struct PasswordResetHost: View {
             .keyboardType(.emailAddress)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .ltrField()
+            .environment(\.layoutDirection, .leftToRight)
             .submitLabel(.send)
             .onSubmit { Task { await model.requestCode() } }
             .fieldStyle()

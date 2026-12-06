@@ -385,7 +385,7 @@ struct BroadcastSettingsSection: View {
 // MARK: the occasion calendar's actions
 
 /// A campaign's own actions, native: a message opens the composer, pre-orders open the
-/// pre-orders screen. The landing page action belongs to the coach's growth area (not in this
+/// pre-orders screen. The landing page action belongs to the web's growth area (not in this
 /// app), so it isn't offered.
 struct CampaignActionsRow: View {
     @Environment(AppModel.self) private var app

@@ -212,7 +212,7 @@ struct QuoteBuilderView: View {
             }
             TextField("quotes.builder.contactName", text: $model.contactName)
                 .textContentType(.name)
-            TextField("quotes.builder.phone", text: $model.contactPhone.numberInput())
+            TextField("quotes.builder.phone", text: $model.contactPhone)
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
             TextField("quotes.builder.email", text: $model.contactEmail)
@@ -300,7 +300,7 @@ private struct QuoteLineEditor: View {
                     .keyboardType(.numberPad)
                     .frame(maxWidth: 70)
                     .monospacedDigit()
-                TextField("quotes.builder.unitPrice", text: $line.price.numberInput())
+                TextField("quotes.builder.unitPrice", text: $line.price)
                     .keyboardType(.decimalPad)
                     .monospacedDigit()
                 Spacer(minLength: Space.s2)
@@ -543,7 +543,7 @@ private struct QuoteDescribeSheet: View {
         Form {
             Section {
                 TextField("quotes.builder.describePlaceholder", text: $text, axis: .vertical).lineLimit(3...8)
-                TextField("quotes.builder.budget", text: $budget.numberInput()).keyboardType(.decimalPad)
+                TextField("quotes.builder.budget", text: $budget).keyboardType(.decimalPad)
             } header: {
                 Text("quotes.builder.describeField")
             } footer: {

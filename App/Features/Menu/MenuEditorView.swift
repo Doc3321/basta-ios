@@ -283,7 +283,7 @@ struct MenuSectionSheet: View {
             Section {
                 TextField("menu.sectionName", text: $nameHe, prompt: Text("menu.sectionPlaceholder"))
                 TextField("menu.nameEn", text: $nameEn)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 MenuColorPicker(color: $color)
             }
             if let section {
@@ -344,18 +344,18 @@ struct MenuTileSheet: View {
         Form {
             Section {
                 TextField("menu.nameHe", text: $draft.nameHe)
-                TextField("menu.nameEn", text: text(\.nameEn)).ltrField()
+                TextField("menu.nameEn", text: text(\.nameEn)).environment(\.layoutDirection, .leftToRight)
             }
             Section {
                 TextField("menu.labelHe", text: text(\.labelHe))
-                TextField("menu.labelEn", text: text(\.labelEn)).ltrField()
+                TextField("menu.labelEn", text: text(\.labelEn)).environment(\.layoutDirection, .leftToRight)
             } footer: {
                 Text("menu.labelHint")
             }
             Section {
-                TextField("menu.price", text: $price.numberInput())
+                TextField("menu.price", text: $price)
                     .keyboardType(.decimalPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 Picker("menu.section", selection: $draft.sectionId) {
                     Text("menu.unplaced").tag(UUID?.none)
                     ForEach(model.sections) { s in Text(s.name(locale: AppLocale.current.rawValue)).tag(UUID?.some(s.id)) }
@@ -369,10 +369,10 @@ struct MenuTileSheet: View {
                 Text("menu.soldOutHint")
             }
             Section {
-                TextField("menu.sku", text: text(\.sku)).ltrField()
+                TextField("menu.sku", text: text(\.sku)).environment(\.layoutDirection, .leftToRight)
                 TextField("menu.barcode", text: text(\.barcode))
                     .keyboardType(.numberPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
@@ -426,7 +426,7 @@ struct ComboSheet: View {
                 Text("menu.combo.explain").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 TextField("menu.combo.name", text: $draft.nameHe, prompt: Text("menu.combo.namePlaceholder"))
                 TextField("menu.nameEn", text: Binding(get: { draft.nameEn ?? "" }, set: { draft.nameEn = $0 }))
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 TextField("menu.labelHe", text: Binding(get: { draft.labelHe ?? "" }, set: { draft.labelHe = $0.isEmpty ? nil : $0 }))
             }
             Section("menu.combo.components") {
@@ -457,9 +457,9 @@ struct ComboSheet: View {
                 }
             }
             Section {
-                TextField("menu.combo.price", text: $price.numberInput())
+                TextField("menu.combo.price", text: $price)
                     .keyboardType(.decimalPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 if list > 0 {
                     Text("menu.combo.listTotal \(fmt.money(list))").font(.footnote)
                     if priceAgorot > 0 && priceAgorot < list {

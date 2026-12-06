@@ -261,7 +261,8 @@ private struct BrandColorRow: View {
                 TextField(text: $hex, prompt: Text(verbatim: "#RRGGBB")) { Text("settings.branding.hex") }
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .ltrField(.right)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 110)
                     .onChange(of: hex) { _, v in if v.count > 7 { hex = String(v.prefix(7)) } }
                     .accessibilityLabel(Text("settings.branding.hex"))

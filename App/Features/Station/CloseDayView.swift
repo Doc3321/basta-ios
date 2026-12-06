@@ -330,9 +330,9 @@ struct ExpenseSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("close.amount", text: $amount.numberInput())
+                TextField("close.amount", text: $amount)
                     .keyboardType(.decimalPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 Picker("expense.category", selection: $category) {
                     Text("expense.choose").tag("")
                     ForEach(Self.categories, id: \.key) { c in Text(c).tag(String(localized: c)) }

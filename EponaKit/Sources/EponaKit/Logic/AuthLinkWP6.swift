@@ -109,11 +109,11 @@ public enum ResetIdentity: Hashable, Sendable {
 /// Phone and code fields of the SMS flows.
 public enum AuthInput {
     /// Digits only, at most six (a paste like "123 456").
-    public static func code(_ raw: String) -> String { String(NumberInput.typed(raw).filter(\.isNumber).prefix(6)) }
+    public static func code(_ raw: String) -> String { String(raw.filter(\.isNumber).prefix(6)) }
 
     /// What a phone field sends: digits and a leading "+" only.
     public static func phone(_ raw: String) -> String {
-        let trimmed = NumberInput.typed(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let digits = trimmed.filter(\.isNumber)
         return trimmed.hasPrefix("+") ? "+" + digits : digits
     }

@@ -64,9 +64,11 @@ struct MakeOwnerSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         Section {
-            TextField("control.workerAdmin.phonePlaceholder", text: $model.phone.numberInput())
+            TextField("control.workerAdmin.phonePlaceholder", text: $model.phone)
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
+                .environment(\.layoutDirection, .leftToRight)
+                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } header: {
             Text("control.workerAdmin.phoneLabel")
         } footer: {
@@ -104,10 +106,10 @@ struct MakeOwnerSheet: View {
                 SecureField("field.password", text: $model.password)
                     .textContentType(.password)
             }
-            TextField("deleteAccount.code", text: $model.code.numberInput())
+            TextField("deleteAccount.code", text: $model.code)
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
-                .ltrField()
+                .environment(\.layoutDirection, .leftToRight)
             if model.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await model.sendCode() } }
                 if let hint = model.smsHint {

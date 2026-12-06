@@ -117,10 +117,10 @@ struct AccountDeletionView: View {
                 SecureField("field.password", text: $password)
                     .textContentType(.password)
             }
-            TextField("deleteAccount.code", text: $code.numberInput())
+            TextField("deleteAccount.code", text: $code)
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
-                .ltrField()
+                .environment(\.layoutDirection, .leftToRight)
             if m.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await m.sendCode() } }
                 if let hint = m.smsHint { Text("mfa.smsSent \(hint)").font(.footnote).foregroundStyle(BrandColor.inkMuted) }

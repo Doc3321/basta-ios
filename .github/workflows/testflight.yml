@@ -15,6 +15,10 @@ on:
         description: "Override the version (CFBundleShortVersionString), e.g. 1.0.1. Empty = project.yml"
         type: string
         default: ""
+      archive_only:
+        description: "Unsigned Release archive + SDK check only: no signing, no upload"
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-testflight
@@ -23,10 +27,16 @@ concurrency:
 permissions:
   contents: read
 
+# App Store Connect requires the iOS 27 SDK for uploads from April 2027 (ITMS-90725). The macos-26 image has
+# only Xcode 26 (iOS 26.x SDK); Xcode 27 ships on the separate `xcode-27` runner label.
+env:
+  XCODE_VERSION: "27.1"
+  MIN_IOS_SDK: "27"
+
 jobs:
   testflight:
     name: Archive, upload, wait for processing
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 100
     env:
       BUNDLE_ID: com.eponaapp.business
@@ -46,11 +56,8 @@ jobs:
           done
           exit $missing
 
-      - name: Select Xcode 26
-        run: |
-          # shellcheck disable=SC2012
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
-          xcodebuild -version
+      - name: Xcode (pinned) + SDK preflight
+        run: bash scripts/xcode-preflight.sh
 
       - name: Tools and the API key file
         env:
@@ -81,7 +88,8 @@ jobs:
         # The API spec (openapi.json) lives only in the private repo, so its conformance test can't run here.
         run: swift test --package-path EponaKit --skip SpecConformanceTests
 
-      - name: Archive and upload (cloud-managed signing)
+      - name: Archive (cloud-managed signing)
+        if: ${{ !inputs.archive_only }}
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -98,6 +106,32 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSION" \
             "${auth[@]}" archive
+
+      - name: Archive (unsigned, archive_only)
+        if: ${{ inputs.archive_only }}
+        env:
+          BUILD: ${{ steps.number.outputs.build }}
+          VERSION: ${{ steps.number.outputs.version }}
+        run: |
+          xcodegen generate
+          xcodebuild -project EponaBusiness.xcodeproj -scheme EponaBusiness -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/EponaBusiness.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM= \
+            CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSION" archive
+
+      - name: Check the archived app's SDK
+        run: bash scripts/check-archive-sdk.sh "$RUNNER_TEMP/EponaBusiness.xcarchive"
+
+      - name: Upload (cloud-managed signing)
+        if: ${{ !inputs.archive_only }}
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           cat >"$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -117,6 +151,7 @@ jobs:
           rm -f "$key"
 
       - name: Wait until App Store Connect has processed the build
+        if: ${{ !inputs.archive_only }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -142,3 +177,7 @@ jobs:
           } >>"$GITHUB_STEP_SUMMARY"
           if [ $rc = 2 ]; then echo "::warning::Still processing after 45 minutes"; exit 0; fi
           exit $rc
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

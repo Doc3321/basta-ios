@@ -1,8 +1,0 @@
-{
- "availability": "available",
- "key": "garmin",
- "kind": "oauth",
- "metrics": [],
- "name": "text",
- "status": "not_connected"
-}

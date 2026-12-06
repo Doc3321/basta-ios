@@ -3,9 +3,8 @@ import EponaKit
 import SwiftUI
 
 // The payments screen's tabs (web `business/payments/PaymentsScreen.tsx`): Sales
-// (`sales/SalesPanel.tsx` + `LeaderboardDialog.tsx`), the payments ledger, Coupons
-// (`sales/CouponsPanel.tsx`) and Settings (`PaymentSettingsPanel.tsx`). The coach packages tabs
-// (products, client packages) are not part of this app.
+// (`sales/SalesPanel.tsx`), the payments ledger, Coupons
+// (`sales/CouponsPanel.tsx`) and Settings (`PaymentSettingsPanel.tsx`).
 
 enum PaymentsTab: String, CaseIterable, Identifiable {
     case sales, ledger, coupons, settings
@@ -88,7 +87,6 @@ struct PaymentsTabsScreen: View {
 struct SalesTabView: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: SalesSummaryModel
-    @State private var board: ChallengeStat?
 
     var body: some View {
         List {
@@ -104,14 +102,13 @@ struct SalesTabView: View {
             }
             if let s = model.summary {
                 kpis(s)
-                if s.payments == 0 && s.challenges.isEmpty {
+                if s.payments == 0 {
                     EmptyState(title: "sales.dashboard.emptyTitle", message: "sales.dashboard.emptyBody", symbol: "chart.line.uptrend.xyaxis")
                         .listRowBackground(Color.clear)
                 } else {
                     byDay(s)
                     byProduct(s)
                 }
-                if !s.challenges.isEmpty { challenges(s) }
                 if !s.coupons.isEmpty { usedCoupons(s) }
             } else if model.problem == nil {
                 ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
@@ -121,9 +118,6 @@ struct SalesTabView: View {
         .background(Backdrop())
         .refreshable { await model.load() }
         .onChange(of: model.days) { _, _ in Task { await model.load() } }
-        .sheet(item: $board) { c in
-            NavigationStack { LeaderboardSheet(model: model, challenge: c) }
-        }
     }
 
     private func kpis(_ s: SalesOut) -> some View {
@@ -178,37 +172,6 @@ struct SalesTabView: View {
         }
     }
 
-    private func challenges(_ s: SalesOut) -> some View {
-        Section("sales.dashboard.challenges") {
-            ForEach(s.challenges) { c in
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(c.name).font(.body.weight(.semibold))
-                            if let start = c.startsOn, let end = c.endsOn {
-                                Text("sales.dashboard.dates \(fmt.day(start)) \(fmt.day(end))").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                            }
-                        }
-                        Spacer()
-                        ToneBadge(text: Text(fmt.money(c.revenueAgorot)), tone: .success)
-                    }
-                    ProgressView(value: Double(c.participants), total: Double(max(c.capacity ?? c.participants, 1))) {
-                        if let cap = c.capacity {
-                            Text("sales.dashboard.of \(c.participants) \(cap)").font(.caption)
-                        } else {
-                            Text("sales.dashboard.participantsCount \(c.participants)").font(.caption)
-                        }
-                    }
-                    .tint(BrandColor.meadow)
-                    Button { board = c } label: { IconLabel(title: "sales.dashboard.leaderboard", symbol: "trophy") }
-                        .buttonStyle(.glass)
-                        .controlSize(.small)
-                }
-                .padding(.vertical, Space.s1)
-            }
-        }
-    }
-
     private func usedCoupons(_ s: SalesOut) -> some View {
         Section("sales.dashboard.coupons") {
             ForEach(s.coupons, id: \.code) { c in
@@ -225,72 +188,7 @@ struct SalesTabView: View {
         switch k {
         case "package": "sales.kind.package"
         case "membership": "sales.kind.membership"
-        case "challenge": "sales.kind.challenge"
         default: "sales.kind.oneOff"
-        }
-    }
-}
-
-/// A challenge's leaderboard (staff see full names) and how points are scored.
-private struct LeaderboardSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let model: SalesSummaryModel
-    let challenge: ChallengeStat
-
-    var body: some View {
-        List {
-            if let b = model.board {
-                Section {
-                    if b.standings.isEmpty {
-                        Text("sales.leaderboard.empty").foregroundStyle(BrandColor.inkMuted)
-                    }
-                    ForEach(Array(b.standings.enumerated()), id: \.offset) { _, s in
-                        HStack(spacing: Space.s3) {
-                            Text(verbatim: "\(s.rank)").font(.headline).monospacedDigit().frame(minWidth: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(s.name)
-                                Text("sales.leaderboard.days \(s.daysActive)").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                            }
-                            Spacer()
-                            Text("sales.leaderboard.points \(s.points)").monospacedDigit()
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                } header: {
-                    Text("sales.leaderboard.participants \(b.participants)")
-                }
-                if !b.points.isEmpty {
-                    Section("sales.leaderboard.rules") {
-                        ForEach(b.points.keys.sorted(), id: \.self) { key in
-                            HStack {
-                                Text(Self.rule(key))
-                                Spacer()
-                                Text(verbatim: "\(b.points[key] ?? 0)").monospacedDigit()
-                            }
-                        }
-                    }
-                }
-            } else if model.loadingBoard {
-                ProgressView().frame(maxWidth: .infinity)
-            } else if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.leaderboard(challenge) } }
-            }
-        }
-        .navigationTitle(Text(challenge.name))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("action.close") { dismiss() } }
-        }
-        .task { await model.leaderboard(challenge) }
-    }
-
-    static func rule(_ key: String) -> LocalizedStringResource {
-        switch key {
-        case "meal": "sales.leaderboard.rule.meal"
-        case "workout": "sales.leaderboard.rule.workout"
-        case "weigh_in": "sales.leaderboard.rule.weighIn"
-        case "check_in": "sales.leaderboard.rule.checkIn"
-        default: "sales.leaderboard.rule.other"
         }
     }
 }
@@ -410,7 +308,7 @@ private struct CouponSheet: View {
                 TextField("sales.coupons.code", text: Binding(get: { code }, set: { code = String($0.uppercased().prefix(40)) }))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
             } footer: {
                 Text(codeError ? LocalizedStringKey("sales.coupons.errorCode") : LocalizedStringKey("sales.coupons.codeHint"))
                     .foregroundStyle(codeError ? BrandColor.danger : BrandColor.inkMuted)

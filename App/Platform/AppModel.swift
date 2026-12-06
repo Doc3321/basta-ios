@@ -34,7 +34,7 @@ final class AppModel {
     let theme = Theme()
     let lock = AppLock()
     let push: PushRegistrar
-    /// "How is Basta Ai working for you?" at good moments (`RatingPrompt`).
+    /// "How is Basta AI working for you?" at good moments (`RatingPrompt`).
     let rating: RatingPrompt
     /// Stand presence on employees' phones (consent first, open shifts only).
     let presenceTracker: PresenceTracker

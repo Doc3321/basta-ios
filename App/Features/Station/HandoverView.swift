@@ -44,7 +44,7 @@ struct HandoverFlowView: View {
         .task { await model.load() }
         .task { await model.watch() }
         .alert("handover.cancelPinTitle", isPresented: Binding(get: { askCancelPin != nil }, set: { if !$0 { askCancelPin = nil } }), presenting: askCancelPin) { h in
-            SecureField("handover.pin", text: $cancelPin.numberInput()).keyboardType(.numberPad)
+            SecureField("handover.pin", text: $cancelPin).keyboardType(.numberPad)
             Button("handover.cancel", role: .destructive) {
                 Task {
                     await model.cancel(h, pin: cancelPin)
@@ -157,7 +157,7 @@ struct HandoverFlowView: View {
                         Text(w.name).tag(UUID?.some(w.id))
                     }
                 }
-                SecureField("handover.pin", text: $model.incomingPin.numberInput())
+                SecureField("handover.pin", text: $model.incomingPin)
                     .keyboardType(.numberPad)
                     .textContentType(.oneTimeCode)
             } else {
@@ -239,9 +239,9 @@ struct HandoverFlowView: View {
     @ViewBuilder
     private func stepCash(_ p: HandoverPrefillOut) -> some View {
         Section {
-            TextField("handover.cash", text: $model.cashText.numberInput())
+            TextField("handover.cash", text: $model.cashText)
                 .keyboardType(.decimalPad)
-                .ltrField()
+                .environment(\.layoutDirection, .leftToRight)
             if let cash = model.cashAgorot, cash != p.cashExpectedAgorot {
                 Text("handover.cashGap \(fmt.signedMoney(cash - p.cashExpectedAgorot))").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
@@ -273,7 +273,7 @@ struct HandoverFlowView: View {
             }
             TextField("handover.note", text: $model.note, axis: .vertical).lineLimit(1...3)
             if model.mode == .till {
-                SecureField("handover.pinOf \(p.workerName)", text: $model.pin.numberInput())
+                SecureField("handover.pinOf \(p.workerName)", text: $model.pin)
                     .keyboardType(.numberPad)
                     .textContentType(.oneTimeCode)
             } else {

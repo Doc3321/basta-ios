@@ -90,9 +90,6 @@ extension API {
     public static func getSalesSummary(days: Int) -> Endpoint<SalesOut> {
         .init(.get, "/v1/sales/summary", query: [URLQueryItem(name: "days", value: String(days))])
     }
-    public static func getChallengeLeaderboard(_ product: UUID) -> Endpoint<LeaderboardOut> {
-        .init(.get, "/v1/challenges/\(id(product))/leaderboard")
-    }
     public static func listCoupons() -> Endpoint<[CouponOut]> { .init(.get, "/v1/coupons") }
     public static func createCoupon(_ body: CouponIn) -> Endpoint<CouponOut> { .json(.post, "/v1/coupons", body) }
     public static func updateCoupon(_ coupon: UUID, _ body: CouponIn) -> Endpoint<CouponOut> {

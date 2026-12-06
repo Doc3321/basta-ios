@@ -98,8 +98,6 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case notifications
     /// `/settings/account`: profile, password, sign-in phone, 2FA, the businesses (WP5).
     case account
-    /// `/settings/activity`: the activity apps clients may connect (WP5).
-    case activitySettings
 
     public var id: Self { self }
 
@@ -182,7 +180,6 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
             return .saleCorrections(open: query["open"].flatMap(UUID.init(uuidString:)))
         case ["station", "wallet"]: return .mySales
         case ["settings", "account"]: return .account
-        case ["settings", "activity"]: return .activitySettings
         default: break
         }
         if parts.count == 2, parts[0] == "quotes" {

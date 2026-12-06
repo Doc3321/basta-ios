@@ -55,7 +55,7 @@ public enum Money {
     /// Parses what a cashier types ("120", "120.5", "1,250.90", "₪80") into agorot. nil when it
     /// isn't an amount.
     public static func parse(_ text: String) -> Int? {
-        let cleaned = Bidi.strip(NumberInput.typed(text))
+        let cleaned = Bidi.strip(text)
             .replacingOccurrences(of: symbol, with: "")
             .replacingOccurrences(of: ",", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)

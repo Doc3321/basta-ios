@@ -162,7 +162,7 @@ struct SubscriptionPlanSheet: View {
             Section {
                 TextField("subscriptions.plan.name", text: $nameHe, prompt: Text("subscriptions.plan.namePlaceholder"))
                 TextField("subscriptions.plan.nameEn", text: $nameEn)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 TextField("subscriptions.plan.description", text: $descriptionHe, axis: .vertical).lineLimit(1...4)
             } footer: {
                 if showErrors && nameHe.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -183,7 +183,7 @@ struct SubscriptionPlanSheet: View {
                 .pickerStyle(.segmented)
             }
             Section {
-                TextField("subscriptions.plan.price", text: $price.numberInput())
+                TextField("subscriptions.plan.price", text: $price)
                     .keyboardType(.decimalPad)
                     .monospacedDigit()
             } footer: {

@@ -3,8 +3,7 @@ import Foundation
 // Pure rules behind the team, roles and account screens (WP5), mirroring the web:
 // `components/shop/Workers.tsx` (the details form), `lib/permissions.ts` (the role editor),
 // `components/control/role-meta.ts` (stand roles), `components/office/sms-login-logic.ts`
-// (the sign-in phone) and `components/activity/steps.ts::parseGoal`. Unit-tested in
-// `WP5TeamTests`.
+// (the sign-in phone). Unit-tested in `WP5TeamTests`.
 
 // MARK: the worker's details
 
@@ -73,13 +72,14 @@ public enum WorkerFormRules {
 // MARK: permissions and roles
 
 /// The permission strings the API understands (`app/core/permissions.py`), in its order. The
-/// API validates every write; this list only drives the role editor.
+/// API validates every write; this list only drives the role editor. The API's coaching areas
+/// (nutrition, workouts, measurements) are left out: they have no screen in this app. A role
+/// that already holds them keeps them (the editor starts from the role's own permissions).
 public enum PermissionCatalog {
     public static let all: [String] = [
         "clients:read", "clients:write", "clients:delete", "clients:export",
         "engine:read", "engine:write", "engine:admin",
-        "nutrition:read", "nutrition:write", "workouts:read", "workouts:write",
-        "measurements:read", "measurements:write", "chat:read", "chat:write",
+        "chat:read", "chat:write",
         "community:read", "community:manage", "booking:read", "booking:write",
         "ai:use", "ai:admin", "dashboards:read", "automations:manage", "forms:manage",
         "payments:read", "payments:manage", "shop:read", "shop:manage", "pos:sell",
@@ -92,8 +92,7 @@ public enum PermissionCatalog {
     /// What staff without a custom role hold (the new role form starts from it, like the web).
     public static let defaultStaff: [String] = [
         "clients:read", "clients:write", "engine:read", "engine:write",
-        "nutrition:read", "nutrition:write", "workouts:read", "workouts:write",
-        "measurements:read", "measurements:write", "chat:read", "chat:write",
+        "chat:read", "chat:write",
         "community:read", "community:manage", "booking:read", "booking:write",
         "ai:use", "dashboards:read", "payments:read", "shop:read", "pos:sell",
     ]
@@ -188,7 +187,7 @@ public enum AccountRules {
 
     /// Digits only, at most six: what the code field keeps from a paste like "123 456".
     public static func cleanCode(_ raw: String) -> String {
-        String(NumberInput.typed(raw).filter { $0.isASCII && $0.isNumber }.prefix(6))
+        String(raw.filter { $0.isASCII && $0.isNumber }.prefix(6))
     }
 
     /// An Israeli mobile as typed: 05X + 7 digits, with or without +972 / 972 and separators.
@@ -236,33 +235,5 @@ public enum LinkBusinessRules {
     public static func canFinish(_ code: String) -> Bool {
         let t = code.trimmingCharacters(in: .whitespacesAndNewlines)
         return t.count >= 4 && t.count <= 20
-    }
-}
-
-// MARK: activity apps
-
-public enum ActivityRules {
-    /// The default daily steps goal as typed ("8,000"): 500–100,000, else nil.
-    public static func parseGoal(_ text: String) -> Int? {
-        let digits = text.filter { $0.isASCII && $0.isNumber }
-        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: " ", with: "")
-        guard !digits.isEmpty, digits == cleaned, let n = Int(digits) else { return nil }
-        return (500...100_000).contains(n) ? n : nil
-    }
-
-    /// The availability badge's tone (`ActivitySettings.tsx::availabilityTone`).
-    public static func tone(_ availability: String) -> Tone {
-        switch availability {
-        case "available", "disabled": .success
-        case "coming_soon": .neutral
-        default: .info
-        }
-    }
-
-    /// The providers the business turned off, in the API's order, for the body.
-    public static func disabled(_ off: Set<String>, providers: [ActivityProviderOut]) -> [String] {
-        providers.map(\.key).filter { off.contains($0) }
     }
 }

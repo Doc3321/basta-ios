@@ -2060,13 +2060,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basta Ai"
+            "value": "Basta AI"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basta Ai"
+            "value": "Basta AI"
           }
         }
       }
@@ -21840,13 +21840,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חשבון מנהל פלטפורמה נמחק רק על ידי צוות Epona."
+            "value": "חשבון מנהל פלטפורמה נמחק רק על ידי צוות Basta AI."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Platform admin accounts are removed by the Epona team."
+            "value": "Platform admin accounts are removed by the Basta AI team."
           }
         }
       }
@@ -32742,13 +32742,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "פתחו את אפליקציית האימות והזינו את הקוד בן 6 הספרות של Epona."
+            "value": "פתחו את אפליקציית האימות והזינו את הקוד בן 6 הספרות."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open your authenticator app and enter Epona's 6-digit code."
+            "value": "Open your authenticator app and enter the 6-digit code."
           }
         }
       }
@@ -40091,13 +40091,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עמלות Epona"
+            "value": "עמלות Basta AI"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Epona fees"
+            "value": "Basta AI fees"
           }
         }
       }
@@ -40516,13 +40516,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "העמלה של Epona"
+            "value": "העמלה של Basta AI"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Epona's fee"
+            "value": "Basta AI's fee"
           }
         }
       }
@@ -44054,13 +44054,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אין חשבון עסקי ב-Epona עם האימייל של חשבון Google הזה. אפשר לפתוח עסק באתר, ואז להתחבר כאן."
+            "value": "אין חשבון עסקי ב-Basta AI עם האימייל של חשבון Google הזה. אפשר לפתוח עסק באתר, ואז להתחבר כאן."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There's no Epona business account with this Google email. Open a business on the web, then sign in here."
+            "value": "There's no Basta AI business account with this Google email. Open a business on the web, then sign in here."
           }
         }
       }
@@ -54784,91 +54784,6 @@
         }
       }
     },
-    "sales.dashboard.challenges": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אתגרים"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Challenges"
-          }
-        }
-      }
-    },
-    "sales.dashboard.dates %@ %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ עד %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ to %2$@"
-          }
-        }
-      }
-    },
-    "sales.dashboard.of %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld מתוך %2$lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld"
-          }
-        }
-      }
-    },
-    "sales.dashboard.participantsCount %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld משתתפים"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld participants"
-          }
-        }
-      }
-    },
-    "sales.dashboard.leaderboard": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "טבלת מובילים"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leaderboard"
-          }
-        }
-      }
-    },
     "sales.dashboard.coupons": {
       "extractionState": "manual",
       "localizations": {
@@ -54909,13 +54824,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "תוכנית"
+            "value": "חבילה"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Program"
+            "value": "Bundle"
           }
         }
       }
@@ -54937,23 +54852,6 @@
         }
       }
     },
-    "sales.kind.challenge": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אתגר"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Challenge"
-          }
-        }
-      }
-    },
     "sales.kind.oneOff": {
       "extractionState": "manual",
       "localizations": {
@@ -54967,248 +54865,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "One-time item"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "עוד אין משתתפים."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No participants yet."
-          }
-        }
-      }
-    },
-    "sales.leaderboard.participants %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "משתתף אחד"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld משתתפים"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld participant"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld participants"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "sales.leaderboard.points %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "נקודה אחת"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld נקודות"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld point"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld points"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "sales.leaderboard.days %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "יום פעיל אחד"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ימים פעילים"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld active day"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld active days"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rules": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "איך צוברים נקודות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to score"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rule.meal": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יום עם רישום ארוחות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A day with food logged"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rule.workout": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "כל אימון שהושלם"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Each finished workout"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rule.weighIn": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יום עם שקילה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A day with a weigh-in"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rule.checkIn": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "כל טופס צ׳ק־אין"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Each check-in form"
-          }
-        }
-      }
-    },
-    "sales.leaderboard.rule.other": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "פעולה נוספת"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Other activity"
           }
         }
       }
@@ -57865,40 +57521,6 @@
         }
       }
     },
-    "settings.whatsapp.howPhotoBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מאכלים וכמויות ממאגר המזון, עם \"לרשום\" או \"עריכה באפליקציה\"."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foods and portions from the food database, with Log it / Edit in app."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.howPhotoTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תמונה של ארוחה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A meal photo"
-          }
-        }
-      }
-    },
     "settings.whatsapp.howStop": {
       "extractionState": "manual",
       "localizations": {
@@ -57929,74 +57551,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "What customers can send"
-          }
-        }
-      }
-    },
-    "settings.whatsapp.howWaterBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "נרשם, ובתשובה סך המים להיום."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logged, with the day's total in the reply."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.howWaterTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"מים 500\""
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"water 500\""
-          }
-        }
-      }
-    },
-    "settings.whatsapp.howWeightBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "נרשם אחרי שהלקוח מאשר."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recorded after the client confirms."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.howWeightTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"82.4\" או \"משקל 82.4\""
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"82.4\" or \"weight 82.4\""
           }
         }
       }
@@ -58171,74 +57725,6 @@
         }
       }
     },
-    "settings.whatsapp.photoLogging": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תמונות ארוחות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meal photos"
-          }
-        }
-      }
-    },
-    "settings.whatsapp.photoLoggingBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תמונה שנשלחת בוואטסאפ מזוהה ומסוכמת; הלקוח מאשר לפני שהיא נרשמת."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A photo sent on WhatsApp is read and summarised; the client confirms before it's logged."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.quickLogging": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "משקל ומים בהודעה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weight and water by message"
-          }
-        }
-      }
-    },
-    "settings.whatsapp.quickLoggingBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"82.4\" מבקש אישור לשקילה, \"מים 500\" רושם מים."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"82.4\" asks to confirm a weigh-in, \"water 500\" logs water."
-          }
-        }
-      }
-    },
     "settings.whatsapp.replace": {
       "extractionState": "manual",
       "localizations": {
@@ -58375,23 +57861,6 @@
         }
       }
     },
-    "settings.whatsapp.use.bookingReminder": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תזכורת לשיעור."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A class reminder."
-          }
-        }
-      }
-    },
     "settings.whatsapp.use.businessUpdate": {
       "extractionState": "manual",
       "localizations": {
@@ -58405,40 +57874,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automations and any other message."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.use.checkinNudge": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תזכורת לעדכון."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A nudge to check in."
-          }
-        }
-      }
-    },
-    "settings.whatsapp.use.classCancelled": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "שיעור שבוטל."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A cancelled class."
           }
         }
       }
@@ -58477,7 +57912,7 @@
         }
       }
     },
-    "settings.whatsapp.use.coachMessage": {
+    "settings.whatsapp.use.chatMessage": {
       "extractionState": "manual",
       "localizations": {
         "he": {
@@ -86817,13 +86252,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "איך Basta Ai עובדת בשבילך?"
+            "value": "איך Basta AI עובדת בשבילך?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How is Basta Ai working for you?"
+            "value": "How is Basta AI working for you?"
           }
         }
       }
@@ -87827,40 +87262,6 @@
         }
       }
     },
-    "team.roles.area.measurements": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מדידות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Measurements"
-          }
-        }
-      }
-    },
-    "team.roles.area.nutrition": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "תזונה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutrition"
-          }
-        }
-      }
-    },
     "team.roles.area.ops": {
       "extractionState": "manual",
       "localizations": {
@@ -87993,23 +87394,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supply and stock"
-          }
-        }
-      }
-    },
-    "team.roles.area.workouts": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אימונים"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts"
           }
         }
       }
@@ -89047,278 +88431,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your account"
-          }
-        }
-      }
-    },
-    "settings.activity.apps": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אפליקציות שהלקוחות יכולים לחבר"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps clients can connect"
-          }
-        }
-      }
-    },
-    "settings.activity.availability.available": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מוכן"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ready"
-          }
-        }
-      }
-    },
-    "settings.activity.availability.comingSoon": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "עדיין לא הוגדר בפלטפורמה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not set up on the platform yet"
-          }
-        }
-      }
-    },
-    "settings.activity.availability.demo": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מצב הדגמה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo mode"
-          }
-        }
-      }
-    },
-    "settings.activity.availability.nativeOnly": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "באפליקציה מהחנות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In the store app"
-          }
-        }
-      }
-    },
-    "settings.activity.connected %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "לקוחות מחוברים: %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clients connected: %lld"
-          }
-        }
-      }
-    },
-    "settings.activity.defaultGoal": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "יעד צעדים יומי כברירת מחדל"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default daily steps goal"
-          }
-        }
-      }
-    },
-    "settings.activity.defaultGoalHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "הלקוחות והצוות יכולים לשנות אותו לכל לקוח."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clients and your team can change it per client."
-          }
-        }
-      }
-    },
-    "settings.activity.goalInvalid": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "צריך להזין מספר בין 500 ל-100,000"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a number from 500 to 100,000"
-          }
-        }
-      }
-    },
-    "settings.activity.intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "בוחרים אילו אפליקציות הלקוחות יכולים לחבר באפליקציה שלהם, ומה יעד הצעדים היומי שאיתו הם מתחילים."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose which apps your clients can connect in their app, and the daily steps goal they start with."
-          }
-        }
-      }
-    },
-    "settings.activity.noAccess": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "התפקיד שלך לא מאפשר לשנות את ההגדרות האלה. אפשר לבקש מבעל העסק."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your role can't change these settings. Ask the business owner."
-          }
-        }
-      }
-    },
-    "settings.activity.noApps": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אין כרגע אפליקציות לחיבור."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No apps to connect right now."
-          }
-        }
-      }
-    },
-    "settings.activity.save": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "שמירה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save"
-          }
-        }
-      }
-    },
-    "settings.activity.saved": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "נשמר"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved"
-          }
-        }
-      }
-    },
-    "settings.activity.settingsHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אילו אפליקציות פעילות הלקוחות יכולים לחבר, ויעד הצעדים שאיתו הם מתחילים."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Which activity apps clients can connect, and the steps goal they start with."
-          }
-        }
-      }
-    },
-    "settings.activity.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אפליקציות פעילות"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activity apps"
           }
         }
       }

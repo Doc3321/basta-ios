@@ -124,23 +124,23 @@ final class EponaBusinessUITests: XCTestCase {
         app.buttons["signIn.submit"].tap()
 
         // The second factor: the review account's code comes by "SMS" (fixed, none is sent).
-        // An account without a second factor opens the tabs straight away.
         let code = app.textFields["mfa.code"]
         let tabs = app.tabBars.firstMatch
-        let deadline = Date().addingTimeInterval(40)
-        while !code.exists, !tabs.exists, Date() < deadline { usleep(500_000) }
-        if tabs.exists { return }
-        guard code.exists else {
-            // What the screen says (the app's own words, never what was typed).
-            let shown = app.staticTexts.allElementsBoundByIndex.prefix(12).map(\.label).filter { !$0.isEmpty }
-            XCTFail("Neither the second-factor screen nor the tabs appeared (wrong email or password?). On screen: \(shown.joined(separator: " | "))")
-            return
-        }
+        XCTAssertTrue(code.waitForExistence(timeout: 30), "The second-factor screen did not appear (wrong email or password?)")
         let send = app.buttons["mfa.sendCode"]
-        if send.waitForExistence(timeout: 3) { send.tap() }
-        paste(account.code, into: code, what: "the code")
-        // Six digits verify by themselves.
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40), "The tabs did not open after the code (wrong code?)")
+        if send.waitForExistence(timeout: 3) {
+            send.tap()
+            // The send round trip resets the field when it answers: paste after it, not during it.
+            sleep(4)
+        }
+        // Six digits verify by themselves. A slow simulator can still clear the field under the
+        // paste, so an empty field after a wait gets the code again (at most three tries).
+        for _ in 0..<3 {
+            if tabs.exists { break }
+            if code.exists, isEmpty(code) { paste(account.code, into: code, what: "the code") }
+            if tabs.waitForExistence(timeout: 15) { break }
+        }
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20), "The tabs did not open after the code (wrong code?)")
     }
 
     private func openTill() {
@@ -199,8 +199,14 @@ final class EponaBusinessUITests: XCTestCase {
     }
 
     private func isEmpty(_ field: XCUIElement) -> Bool {
+        // A field that is gone was consumed (six digits verify by themselves and the screen moves on).
+        guard field.exists else { return false }
         let value = field.value as? String ?? ""
-        return value.isEmpty || value == field.placeholderValue
+        if value.isEmpty || value == field.placeholderValue { return true }
+        // The code field: on iPad an empty field reports a variant of its placeholder (which itself
+        // has a "6" in it), so it counts as filled only once it holds most of a code's digits.
+        if field.identifier == "mfa.code" { return value.filter(\.isNumber).count < 4 }
+        return false
     }
 
     /// Taps the allow button of the notification prompt, from the monitor or SpringBoard.

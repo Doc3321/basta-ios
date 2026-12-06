@@ -341,9 +341,6 @@ enum PermissionCopy {
         switch area {
         case "clients": "team.roles.area.clients"
         case "engine": "team.roles.area.engine"
-        case "nutrition": "team.roles.area.nutrition"
-        case "workouts": "team.roles.area.workouts"
-        case "measurements": "team.roles.area.measurements"
         case "chat": "team.roles.area.chat"
         case "community": "team.roles.area.community"
         case "booking": "team.roles.area.booking"

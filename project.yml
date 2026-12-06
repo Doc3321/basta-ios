@@ -61,7 +61,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Basta Ai
+        CFBundleDisplayName: Basta AI
         CFBundleDevelopmentRegion: he
         CFBundleLocalizations: [he, en]
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -110,7 +110,7 @@ targets:
         PRODUCT_NAME: EponaBusiness
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"  # iPhone only for 1.0 (runs on iPad in iPhone mode); iPad layout comes back later
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(EPONA_TEAM_ID)
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic

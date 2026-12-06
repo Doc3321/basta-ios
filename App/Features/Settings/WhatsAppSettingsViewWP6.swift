@@ -114,10 +114,6 @@ private struct WhatsAppSettingsView: View {
     private func switches(_ s: WhatsAppSettingsOut) -> some View {
         Section {
             toggle("settings.whatsapp.enabled", "settings.whatsapp.enabledBody", value: s.enabled, field: .enabled)
-            toggle("settings.whatsapp.photoLogging", "settings.whatsapp.photoLoggingBody", value: s.photoLogging, field: .photoLogging)
-                .disabled(!s.enabled)
-            toggle("settings.whatsapp.quickLogging", "settings.whatsapp.quickLoggingBody", value: s.quickLogging, field: .quickLogging)
-                .disabled(!s.enabled)
         }
     }
 
@@ -134,9 +130,6 @@ private struct WhatsAppSettingsView: View {
 
     private var how: some View {
         Section {
-            howRow("camera", "settings.whatsapp.howPhotoTitle", "settings.whatsapp.howPhotoBody")
-            howRow("scalemass", "settings.whatsapp.howWeightTitle", "settings.whatsapp.howWeightBody")
-            howRow("drop", "settings.whatsapp.howWaterTitle", "settings.whatsapp.howWaterBody")
             howRow("bubble.left", "settings.whatsapp.howChatTitle", "settings.whatsapp.howChatBody")
         } header: {
             Text("settings.whatsapp.howTitle")
@@ -196,7 +189,7 @@ private struct WhatsAppSettingsView: View {
     @ViewBuilder private var templates: some View {
         if !model.templates.isEmpty {
             Section {
-                ForEach(model.templates) { tpl in
+                ForEach(model.templates.filter { !WhatsAppTemplateCopy.hidden.contains($0.key) }) { tpl in
                     TemplateRow(template: tpl, english: fmt.locale == .en)
                 }
             } header: {
@@ -251,10 +244,7 @@ enum WhatsAppTemplateCopy {
     static let use: [String: LocalizedStringResource] = [
         "client_invite": "settings.whatsapp.use.clientInvite",
         "client_invite_reminder": "settings.whatsapp.use.clientInviteReminder",
-        "coach_message": "settings.whatsapp.use.coachMessage",
-        "booking_reminder": "settings.whatsapp.use.bookingReminder",
-        "class_cancelled": "settings.whatsapp.use.classCancelled",
-        "checkin_nudge": "settings.whatsapp.use.checkinNudge",
+        "coach_message": "settings.whatsapp.use.chatMessage",
         "weekly_report": "settings.whatsapp.use.weeklyReport",
         "order_confirmed": "settings.whatsapp.use.orderConfirmed",
         "order_ready": "settings.whatsapp.use.orderReady",
@@ -262,6 +252,10 @@ enum WhatsAppTemplateCopy {
         "preorder_pickup_reminder": "settings.whatsapp.use.preorderPickup",
         "business_update": "settings.whatsapp.use.businessUpdate",
     ]
+
+    /// Templates the shared platform registers for class-based businesses (class reminders,
+    /// cancelled classes, check-in nudges). A stand or shop never sends them, so they're not listed.
+    static let hidden: Set<String> = ["booking_reminder", "class_cancelled", "checkin_nudge"]
 }
 
 /// The business's own Cloud API number (`PUT /v1/whatsapp/number`); a fresh second factor is
@@ -275,22 +269,22 @@ private struct OwnNumberSheet: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        TextField("settings.whatsapp.phoneNumberId", text: $model.phoneNumberId.numberInput())
+                        TextField("settings.whatsapp.phoneNumberId", text: $model.phoneNumberId)
                             .keyboardType(.numberPad)
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                         Text("settings.whatsapp.phoneNumberIdHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        TextField("settings.whatsapp.displayPhone", text: $model.displayPhone.numberInput())
+                        TextField("settings.whatsapp.displayPhone", text: $model.displayPhone)
                             .keyboardType(.phonePad)
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                         Text("settings.whatsapp.displayPhoneHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
                         SecureField("settings.whatsapp.token", text: $model.accessToken)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                         Text("settings.whatsapp.tokenHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                 } footer: {

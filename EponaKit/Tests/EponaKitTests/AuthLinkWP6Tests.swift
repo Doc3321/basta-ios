@@ -79,7 +79,7 @@ struct AuthLinkWP6Tests {
     }
 
     @Test func appBuilderRules() {
-        #expect(AppBuilderRules.canShowInClient("workouts"))
+        #expect(AppBuilderRules.canShowInClient("orders"))
         #expect(AppBuilderRules.canShowInClient("custom:dogs"))
         #expect(!AppBuilderRules.canShowInClient("chain"))
         #expect(AppBuilderRules.pathSafe("custom:dogs/../x") == "custom:dogsx")

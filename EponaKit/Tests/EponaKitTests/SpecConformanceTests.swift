@@ -706,7 +706,7 @@ struct SpecConformanceTests {
         Entry("OptInRow", BroadcastOptInRow.CodingKeys.self, BroadcastOptInRow.self),
         Entry("OptInIn", BroadcastOptInIn.CodingKeys.self, BroadcastOptInIn.self),
         Entry("BroadcastSettingsIn", BroadcastSettingsIn.CodingKeys.self, BroadcastSettingsIn.self),
-        // WP5: worker details, roles, staff stands, the account, linking a business, activity apps.
+        // WP5: worker details, roles, staff stands, the account, linking a business.
         Entry("WorkerIn", WorkerUpdateIn.CodingKeys.self, WorkerUpdateIn.self),
         Entry("WorkerCreateIn", WorkerCreateRatesIn.CodingKeys.self, WorkerCreateRatesIn.self),
         Entry("RoleIn", CustomRoleIn.CodingKeys.self, CustomRoleIn.self),
@@ -719,9 +719,6 @@ struct SpecConformanceTests {
         Entry("LinkBusinessStartOut", LinkBusinessStartOut.CodingKeys.self, LinkBusinessStartOut.self),
         Entry("LinkBusinessFinishIn", LinkBusinessFinishIn.CodingKeys.self, LinkBusinessFinishIn.self),
         Entry("LinkBusinessFinishOut", LinkBusinessFinishOut.CodingKeys.self, LinkBusinessFinishOut.self),
-        Entry("ProviderOut", ActivityProviderOut.CodingKeys.self, ActivityProviderOut.self),
-        Entry("ActivitySettingsOut", ActivitySettingsOut.CodingKeys.self, ActivitySettingsOut.self),
-        Entry("ActivitySettingsIn", ActivitySettingsIn.CodingKeys.self, ActivitySettingsIn.self),
         // WP2: the quote builder, invoicing settings and documents, subscription plans, the WhatsApp
         // ordering simulator, the payments tabs (sales, coupons) and the Pay by QR gateway.
         Entry("QuotePhotoOut", QuotePhotoOut.CodingKeys.self, QuotePhotoOut.self),
@@ -756,8 +753,6 @@ struct SpecConformanceTests {
         Entry("ChallengeStat", ChallengeStat.CodingKeys.self, ChallengeStat.self),
         Entry("CouponStat", CouponStat.CodingKeys.self, CouponStat.self),
         Entry("SalesOut", SalesOut.CodingKeys.self, SalesOut.self),
-        Entry("StandingOut", StandingOut.CodingKeys.self, StandingOut.self),
-        Entry("LeaderboardOut", LeaderboardOut.CodingKeys.self, LeaderboardOut.self),
         Entry("CouponOut", CouponOut.CodingKeys.self, CouponOut.self),
         Entry("CouponIn", CouponIn.CodingKeys.self, CouponIn.self),
         Entry("ProductOut", ProductOut.CodingKeys.self, ProductOut.self),

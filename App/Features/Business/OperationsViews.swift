@@ -182,7 +182,7 @@ struct SupplySplitView: View {
                         Text(fmt.locale == .en ? p.nameEn : p.nameHe).tag(UUID?.some(p.productId))
                     }
                 }
-                TextField("supplySplit.total", text: $total.numberInput())
+                TextField("supplySplit.total", text: $total)
                     .keyboardType(.numberPad)
                 Stepper(value: $bunch, in: 1...100) {
                     Text("supplySplit.bunch \(bunch)")

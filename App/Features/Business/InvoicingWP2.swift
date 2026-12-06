@@ -108,7 +108,7 @@ struct ManualDocumentSheet: View {
                                 get: { line.quantity }, set: { line.quantity = QuoteBuilderRules.digits($0, max: 6) }))
                                 .keyboardType(.numberPad)
                                 .frame(maxWidth: 70)
-                            TextField("invoices.manual.price", text: $line.price.numberInput()).keyboardType(.decimalPad)
+                            TextField("invoices.manual.price", text: $line.price).keyboardType(.decimalPad)
                             Spacer(minLength: Space.s2)
                             Text(fmt.money(line.totalAgorot)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
                         }
@@ -357,7 +357,7 @@ private struct InvoicingBusinessSection: View {
                 get: { model.vatId }, set: { model.vatId = QuoteBuilderRules.vatId($0) }))
                 .keyboardType(.numberPad)
             TextField("invoices.settings.address", text: $model.address)
-            TextField("invoices.settings.phone", text: $model.phone.numberInput()).keyboardType(.phonePad)
+            TextField("invoices.settings.phone", text: $model.phone).keyboardType(.phonePad)
             TextField("invoices.settings.email", text: $model.email)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)

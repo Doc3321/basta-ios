@@ -62,7 +62,6 @@ struct DeepLinkDestination: View {
         case .workerPreview(let id): WorkerPreviewLinkScreen(workerID: id)
         case .reachCard(let id): ReachCardLinkScreen(branchID: id)
         case .account: AccountSettingsScreen()
-        case .activitySettings: ActivitySettingsScreen()
         case .controlCenter, .station, .opsHub, .notifications:
             NotificationCenterView(scope: scope)
         }

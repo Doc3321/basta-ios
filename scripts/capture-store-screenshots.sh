@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# App Store screenshots of Epona Business (Basta Ai) on a Mac with Xcode 26.
+# App Store screenshots of Epona Business (Basta AI) on a Mac with Xcode 26.
 # Handoff: docs/runbooks/ios-release-handoff.md. Normal path, from the repository root:
 #
 #   apps/ios/scripts/capture-store-screenshots.sh
@@ -253,9 +253,9 @@ mkdir -p "$RUN"
 
 launch_args() {   # locale -> launch arguments
   case "$1" in
-    he) echo "-AppleLanguages (he) -AppleLocale he_IL" ;;
-    en) echo "-AppleLanguages (en) -AppleLocale en_IL" ;;
-    *) echo "-AppleLanguages ($1)" ;;
+    he) echo "-AppleLanguages (he) -AppleLocale he_IL -EponaStoreShots YES" ;;
+    en) echo "-AppleLanguages (en) -AppleLocale en_IL -EponaStoreShots YES" ;;
+    *) echo "-AppleLanguages ($1) -EponaStoreShots YES" ;;
   esac
 }
 

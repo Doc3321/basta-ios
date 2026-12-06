@@ -444,15 +444,13 @@ public final class InvoicingSettingsModel {
 // MARK: the payments tabs
 
 /// "מכירות" (`SalesPanel.tsx`): revenue, net after fees, MRR, coupon discounts, by day, by
-/// product, challenges with their leaderboard, coupons used.
+/// product, coupons used.
 @MainActor
 @Observable
 public final class SalesSummaryModel {
     public static let ranges = [7, 30, 90]
     public private(set) var summary: SalesOut?
     public var days = 30
-    public private(set) var board: LeaderboardOut?
-    public private(set) var loadingBoard = false
     public var problem: APIError?
     private let api: APIClient
 
@@ -461,18 +459,6 @@ public final class SalesSummaryModel {
     public func load() async {
         do {
             summary = try await api.send(API.getSalesSummary(days: days))
-            problem = nil
-        } catch {
-            problem = APIError.from(error)
-        }
-    }
-
-    public func leaderboard(_ challenge: ChallengeStat) async {
-        board = nil
-        loadingBoard = true
-        defer { loadingBoard = false }
-        do {
-            board = try await api.send(API.getChallengeLeaderboard(challenge.productId))
             problem = nil
         } catch {
             problem = APIError.from(error)

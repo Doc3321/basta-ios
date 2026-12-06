@@ -214,7 +214,7 @@ struct ProfitCalculatorView: View {
                     }
                 }
             }
-            TextField("control.profit.extra", text: $model.extraText.numberInput())
+            TextField("control.profit.extra", text: $model.extraText)
                 .keyboardType(.decimalPad)
                 .monospacedDigit()
         } footer: {
@@ -644,7 +644,7 @@ private struct DailyWagesSheet: View {
             if let s = model.setup {
                 Section {
                     if editable {
-                        TextField("control.profit.dailyWage", text: $model.dailyWage.numberInput())
+                        TextField("control.profit.dailyWage", text: $model.dailyWage)
                             .keyboardType(.decimalPad)
                             .monospacedDigit()
                     } else {

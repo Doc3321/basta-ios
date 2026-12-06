@@ -1,7 +1,7 @@
 import EponaKit
 import SwiftUI
 
-/// "How is Basta Ai working for you?" (`docs/runbooks/app-rating.md`). Good moments (a sale, a
+/// "How is Basta AI working for you?" (`docs/runbooks/app-rating.md`). Good moments (a sale, a
 /// closed day, an approved transfer) add up in `AppRatingPacer`; when it says so, the server
 /// decides whether this person is due (`GET /v1/app-rating/next`). Our stars come first: 4-5
 /// open the App Store's own review prompt (`requestReview`, Apple decides whether it shows), 1-3

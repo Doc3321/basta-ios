@@ -27,22 +27,22 @@ struct EmployeeSignInView: View {
                             .foregroundStyle(BrandColor.inkMuted)
                     }
                     if session.phoneCodeSent {
-                        TextField("employee.code", text: $code.numberInput())
+                        TextField("employee.code", text: $code)
                             .keyboardType(.numberPad)
                             .textContentType(.oneTimeCode)
                             .font(.system(.title2, design: .rounded).monospacedDigit())
                             .focused($focused)
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                             .onChange(of: code) { _, value in
                                 if value.filter(\.isNumber).count == 6 { verify() }
                             }
                     } else {
-                        TextField("employee.phone", text: $phone.numberInput())
+                        TextField("employee.phone", text: $phone)
                             .keyboardType(.phonePad)
                             .textContentType(.telephoneNumber)
                             .focused($focused)
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                     }
                     if let problem = session.problem { ProblemBanner(error: problem) }

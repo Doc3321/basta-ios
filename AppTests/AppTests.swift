@@ -69,7 +69,9 @@ struct AppTests {
 
     @Test func businessHubCopyCoversEveryEntryAndStatus() {
         for entry in HubEntry.allCases {
-            #expect(HubCopy.title(entry).key.hasPrefix("hub."))
+            // The catalog entry reuses the catalog screen's own title rather than a hub copy of it.
+            let key = HubCopy.title(entry).key
+            #expect(key.hasPrefix("hub.") || (entry == .catalog && key == "catalog.title"))
             #expect(!HubCopy.symbol(entry).isEmpty)
         }
         for section in HubSection.allCases {

@@ -3,8 +3,8 @@ import Testing
 @testable import EponaKit
 
 // Team, roles and account (WP5): the worker's details form, the export, custom roles and the
-// stand templates, an office member's stands, the account, linking a business and the activity
-// apps, against a canned API; plus the pure rules and the deep links.
+// stand templates, an office member's stands, the account and linking a business, against a
+// canned API; plus the pure rules and the deep links.
 
 private let workerID = "9a000000-0000-4000-8000-0000000000a1"
 private let standA = "7c000000-0000-4000-8000-000000000001"
@@ -56,15 +56,12 @@ struct WP5TeamTests {
         #expect(WorkerFormRules.validPin("1234", isNew: true))
     }
 
-    @Test func accountAndActivityRules() {
+    @Test func accountRules() {
         #expect(AccountRules.looksLikeMobile("054-123-4567"))
         #expect(AccountRules.looksLikeMobile("+972 54 123 4567"))
         #expect(AccountRules.looksLikeMobile("541234567"))
         #expect(!AccountRules.looksLikeMobile("03-1234567"))
         #expect(AccountRules.cleanCode("12 34 567") == "123456")
-        #expect(ActivityRules.parseGoal("8,000") == 8000)
-        #expect(ActivityRules.parseGoal("400") == nil)
-        #expect(ActivityRules.parseGoal("8k") == nil)
         #expect(LinkBusinessRules.login("a@b.co", password: "x").email == "a@b.co")
         #expect(LinkBusinessRules.login("0541234567", password: "x").phone == "0541234567")
     }
@@ -259,37 +256,10 @@ struct WP5TeamTests {
         #expect(body["email"] as? String == "other@example.com")
     }
 
-    // MARK: activity apps
-
-    @Test func activitySettingsSaveTheGoalAndTheAppsOff() async throws {
-        let t = MockTransport()
-        let settings = """
-        {"connected":{"garmin":3},"default_steps_goal":8000,"disabled_providers":[],
-         "providers":[{"availability":"available","key":"garmin","kind":"oauth","metrics":["steps"],"name":"Garmin","status":"not_connected"},
-                      {"availability":"coming_soon","key":"oura","kind":"oauth","metrics":["sleep"],"name":"Oura","status":"not_connected"}]}
-        """
-        t.on("GET", "/v1/activity/settings", .json(200, settings))
-        t.on("PUT", "/v1/activity/settings", .json(200, settings.replacingOccurrences(of: #""disabled_providers":[]"#, with: #""disabled_providers":["oura"]"#)))
-        let model = ActivitySettingsModel(api: makeClient(t))
-        await model.load()
-        #expect(model.connected("garmin") == 3)
-        #expect(!model.canSave)
-        model.goal = "100"
-        #expect(model.goalInvalid && !model.canSave)
-        model.goal = "10,000"
-        model.setOffered("oura", false)
-        #expect(await model.save())
-        let body = json(try #require(t.requests(to: "/v1/activity/settings").last { $0.httpMethod == "PUT" }))
-        #expect(body["default_steps_goal"] as? Int == 10000)
-        #expect(body["disabled_providers"] as? [String] == ["oura"])
-        #expect(model.saved)
-    }
-
     // MARK: deep links
 
     @Test func settingsPathsOpenNatively() {
         #expect(DeepLink.route(forWebPath: "/settings/account") == .account)
-        #expect(DeepLink.route(forWebPath: "/en/settings/activity") == .activitySettings)
         #expect(DeepLink.route(forWebPath: "/settings/staff") == .hub(.staff))
     }
 }

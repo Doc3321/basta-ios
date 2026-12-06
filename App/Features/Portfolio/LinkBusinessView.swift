@@ -61,6 +61,8 @@ struct LinkBusinessView: View {
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .environment(\.layoutDirection, .leftToRight)
+                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 .focused($focus, equals: .login)
                 .submitLabel(.next)
                 .onSubmit { focus = .password }
@@ -90,9 +92,11 @@ struct LinkBusinessView: View {
             } else {
                 Text("portfolio.link.codeApp").font(.subheadline)
             }
-            TextField("portfolio.link.code", text: $model.code.numberInput())
+            TextField("portfolio.link.code", text: $model.code)
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
+                .environment(\.layoutDirection, .leftToRight)
+                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 .monospacedDigit()
                 .focused($focus, equals: .code)
                 .onAppear { focus = .code }

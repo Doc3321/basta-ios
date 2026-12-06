@@ -94,16 +94,6 @@ extension API {
     public static func finishLinkBusiness(_ body: LinkBusinessFinishIn) -> Endpoint<LinkBusinessFinishOut> {
         .json(.post, "/v1/auth/link-business/finish", body)
     }
-
-    // MARK: activity apps (`activity/router.py`, `settings:manage`)
-
-    public static func getActivitySettings() -> Endpoint<ActivitySettingsOut> {
-        .init(.get, "/v1/activity/settings")
-    }
-
-    public static func updateActivitySettings(_ body: ActivitySettingsIn) -> Endpoint<ActivitySettingsOut> {
-        .json(.put, "/v1/activity/settings", body)
-    }
 }
 
 extension APIClient {

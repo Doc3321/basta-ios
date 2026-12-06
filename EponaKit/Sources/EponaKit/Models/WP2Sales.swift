@@ -893,42 +893,6 @@ public struct SalesOut: Codable, Sendable, Hashable {
     }
 }
 
-/// spec: StandingOut
-public struct StandingOut: Codable, Sendable, Hashable {
-    public let clientId: UUID?
-    public let daysActive: Int
-    public let me: Bool?
-    public let name: String
-    public let points: Int
-    public let rank: Int
-
-    enum CodingKeys: String, CodingKey, CaseIterable {
-        case clientId = "client_id"
-        case daysActive = "days_active"
-        case me, name, points, rank
-    }
-}
-
-/// A challenge's leaderboard as staff see it (full names).
-/// spec: LeaderboardOut
-public struct LeaderboardOut: Codable, Sendable, Hashable {
-    public let endsOn: LocalDate?
-    public let name: String
-    public let participants: Int
-    public let points: [String: Int]
-    public let productId: UUID
-    public let standings: [StandingOut]
-    public let startsOn: LocalDate?
-
-    enum CodingKeys: String, CodingKey, CaseIterable {
-        case endsOn = "ends_on"
-        case name, participants, points
-        case productId = "product_id"
-        case standings
-        case startsOn = "starts_on"
-    }
-}
-
 /// spec: CouponOut
 public struct CouponOut: Codable, Sendable, Hashable, Identifiable {
     public let active: Bool?

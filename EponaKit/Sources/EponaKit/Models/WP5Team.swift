@@ -4,8 +4,7 @@ import Foundation
 // web's `components/shop/Workers.tsx::WorkerSheet`), custom roles (`/v1/roles*`,
 // `RolesManager.tsx`), the stand role templates (`/v1/stall-ops/roles*`), an office member's
 // stands (`PUT /v1/staff/{id}/branches`), the account (`AccountSettings.tsx`, `SigninPhone.tsx`),
-// the activity apps settings (`/v1/activity/settings`) and linking another business
-// (`LinkBusinessForm.tsx`, `/v1/auth/link-business/*`).
+// and linking another business (`LinkBusinessForm.tsx`, `/v1/auth/link-business/*`).
 
 // MARK: the worker's details
 
@@ -268,65 +267,4 @@ public struct LinkBusinessFinishOut: Codable, Sendable, Hashable {
     public let me: MeOut
 
     enum CodingKeys: String, CodingKey, CaseIterable { case linked, me }
-}
-
-// MARK: activity apps
-
-/// One activity app the platform knows (Garmin, Strava, Apple Health, …).
-/// spec: ProviderOut
-public struct ActivityProviderOut: Codable, Sendable, Hashable, Identifiable {
-    /// `available`, `demo`, `coming_soon`, `native_only`, `disabled`.
-    public let availability: String
-    public let connectedAt: Date?
-    public let error: String?
-    public let key: String
-    /// `oauth` or `native`.
-    public let kind: String
-    public let lastSyncAt: Date?
-    public let metrics: [String]
-    public let name: String
-    public let status: String
-
-    public var id: String { key }
-
-    enum CodingKeys: String, CodingKey, CaseIterable {
-        case availability
-        case connectedAt = "connected_at"
-        case error, key, kind
-        case lastSyncAt = "last_sync_at"
-        case metrics, name, status
-    }
-}
-
-/// The business's activity settings: which apps clients may connect, and the default goal.
-/// spec: ActivitySettingsOut
-public struct ActivitySettingsOut: Codable, Sendable, Hashable {
-    /// Connected clients per provider key.
-    public let connected: [String: Int]
-    public let defaultStepsGoal: Int
-    public let disabledProviders: [String]
-    public let providers: [ActivityProviderOut]
-
-    enum CodingKeys: String, CodingKey, CaseIterable {
-        case connected
-        case defaultStepsGoal = "default_steps_goal"
-        case disabledProviders = "disabled_providers"
-        case providers
-    }
-}
-
-/// spec: ActivitySettingsIn
-public struct ActivitySettingsIn: Codable, Sendable, Hashable {
-    public let defaultStepsGoal: Int
-    public let disabledProviders: [String]?
-
-    public init(defaultStepsGoal: Int, disabledProviders: [String]) {
-        self.defaultStepsGoal = defaultStepsGoal
-        self.disabledProviders = disabledProviders
-    }
-
-    enum CodingKeys: String, CodingKey, CaseIterable {
-        case defaultStepsGoal = "default_steps_goal"
-        case disabledProviders = "disabled_providers"
-    }
 }

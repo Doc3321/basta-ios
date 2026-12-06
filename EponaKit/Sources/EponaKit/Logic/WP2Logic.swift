@@ -90,10 +90,10 @@ public enum QuoteBuilderRules {
     }
 
     /// An Israeli company / VAT id as typed: digits only, at most 9.
-    public static func vatId(_ text: String) -> String { String(NumberInput.typed(text).filter(\.isNumber).prefix(9)) }
+    public static func vatId(_ text: String) -> String { String(text.filter(\.isNumber).prefix(9)) }
 
     /// A whole number typed into a field (digits only), or nil.
-    public static func digits(_ text: String, max: Int) -> String { String(NumberInput.typed(text).filter(\.isNumber).prefix(max)) }
+    public static func digits(_ text: String, max: Int) -> String { String(text.filter(\.isNumber).prefix(max)) }
 
     /// "HH:mm" for a picked time on the Jerusalem clock.
     public static func timeText(hour: Int, minute: Int) -> String { String(format: "%02d:%02d", hour, minute) }

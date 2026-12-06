@@ -453,10 +453,10 @@ struct CompetitionForm: View {
             Section {
                 TextField("competitions.form.target", text: $targetText)
                     .keyboardType(CompetitionLogic.isMoney(metric) ? .decimalPad : .numberPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 TextField("competitions.form.dailyGoal", text: $dailyText)
                     .keyboardType(CompetitionLogic.isMoney(metric) ? .decimalPad : .numberPad)
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
             } footer: {
                 if targetMissing {
                     Text("competitions.form.targetRequired").foregroundStyle(BrandColor.danger)

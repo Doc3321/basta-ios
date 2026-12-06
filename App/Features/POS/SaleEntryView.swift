@@ -477,7 +477,7 @@ struct SaleEntryView: View {
             Text("sale.discount").font(.subheadline.weight(.medium)).foregroundStyle(BrandColor.ink)
             HStack(spacing: Space.s2) {
                 HStack(spacing: Space.s1) {
-                    TextField(text: $percent.numberInput(), prompt: Text(verbatim: "0")) { Text("sale.discountPercent") }
+                    TextField(text: $percent, prompt: Text(verbatim: "0")) { Text("sale.discountPercent") }
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.center)
                         .monospacedDigit()

@@ -77,7 +77,7 @@ struct OfficeSignInView: View {
                             .focused($field, equals: .email)
                             .submitLabel(.next)
                             .onSubmit { field = .password }
-                            .ltrField()
+                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                         HStack {
                             Group {
@@ -172,7 +172,7 @@ struct OfficeSignInView: View {
     }
 }
 
-/// The app's mark: the Basta Ai icon artwork in a rounded tile.
+/// The app's mark: the Basta AI icon artwork in a rounded tile.
 struct BrandMark: View {
     var body: some View {
         HStack(spacing: Space.s3) {

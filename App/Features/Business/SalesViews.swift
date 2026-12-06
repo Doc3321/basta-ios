@@ -760,7 +760,7 @@ struct GiftCardsView: View {
                     TextField("giftCards.code", text: $code)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                        .ltrField()
+                        .environment(\.layoutDirection, .leftToRight)
                     Button("giftCards.check") { Task { await model.lookup(code) } }
                         .buttonStyle(.glass)
                         .disabled(code.isEmpty || model.busy)
@@ -906,7 +906,7 @@ struct GiftIssueSheet: View {
                 }
             } else {
                 Section {
-                    TextField("giftCards.amount", text: $amount.numberInput()).keyboardType(.decimalPad)
+                    TextField("giftCards.amount", text: $amount).keyboardType(.decimalPad)
                     TextField("giftCards.buyer", text: $buyer)
                     TextField("giftCards.recipient", text: $recipient)
                     TextField("giftCards.message", text: $message, axis: .vertical).lineLimit(2...4)

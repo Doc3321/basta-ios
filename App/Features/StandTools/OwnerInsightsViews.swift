@@ -136,10 +136,10 @@ struct SupplierOrderView: View {
                 Section {
                     TextField("supplierOrder.supplierName", text: $model.supplierName)
                         .textContentType(.organizationName)
-                    TextField("supplierOrder.supplierPhone", text: $model.supplierPhone.numberInput())
+                    TextField("supplierOrder.supplierPhone", text: $model.supplierPhone)
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
-                        .ltrField()
+                        .environment(\.layoutDirection, .leftToRight)
                     Button {
                         Task { await model.saveSupplier() }
                     } label: {
@@ -299,7 +299,7 @@ struct AccountantView: View {
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .ltrField()
+                    .environment(\.layoutDirection, .leftToRight)
                 Button {
                     Task { await model.save() }
                 } label: {
