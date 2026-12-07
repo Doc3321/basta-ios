@@ -83,12 +83,12 @@ struct ProofStepSheet: View {
                     HStack(spacing: Space.s3) {
                         if photo != nil {
                             Button { camera = true } label: {
-                                Label("proof.retake", systemImage: "arrow.triangle.2.circlepath.camera").frame(maxWidth: .infinity, minHeight: 52)
+                                Label("proof.retake", systemImage: "arrow.triangle.2.circlepath.camera").frame(maxWidth: .infinity, minHeight: 56)
                             }
                             .buttonStyle(.glass)
                         } else if proofs.rules?.galleryAllowed == true || !CameraCapture.hasCamera {
                             Button { gallery = true } label: {
-                                Label("proof.gallery", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity, minHeight: 52)
+                                Label("proof.gallery", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity, minHeight: 56)
                             }
                             .buttonStyle(.glass)
                         }
@@ -97,7 +97,7 @@ struct ProofStepSheet: View {
                                 if sending { ProgressView() }
                                 Label("proof.sendSale", systemImage: "checkmark.circle.fill")
                             }
-                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .frame(maxWidth: .infinity, minHeight: 56)
                         }
                         .buttonStyle(.glassProminent)
                         .disabled(photo == nil || sending)
@@ -409,7 +409,7 @@ struct DiscountSheet: View {
                             model.cart.setDiscount(lineID, agorot: discount, reason: reason, note: note)
                             dismiss()
                         } label: {
-                            Text("discount.apply").frame(maxWidth: .infinity, minHeight: 48)
+                            Text("discount.apply").frame(maxWidth: .infinity, minHeight: 56)
                         }
                         .buttonStyle(.glassProminent)
                         .disabled(discount <= 0 || issue != nil)

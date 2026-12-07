@@ -36,7 +36,7 @@ struct NotificationPrefsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                     .task {
-                        try? await Task.sleep(for: .seconds(3))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = false
                     }
             }

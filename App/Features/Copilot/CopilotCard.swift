@@ -61,7 +61,7 @@ struct CopilotCard: View {
             if let notice = model.notice {
                 NoticeBanner(text: notice == .sent ? LocalizedStringResource("copilot.action.sent") : LocalizedStringResource("copilot.action.done"))
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }

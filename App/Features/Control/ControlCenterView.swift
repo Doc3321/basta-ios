@@ -15,6 +15,7 @@ struct ControlCenterContent: View {
     @Environment(AppModel.self) private var app
     @Environment(Theme.self) private var theme
     @Environment(\.fmt) private var fmt
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var model: ControlCenterModel
     let scope: BusinessScope
     /// The day opening / all-employees buttons, for layouts without the Employees and Stock tabs.
@@ -50,7 +51,7 @@ struct ControlCenterContent: View {
                 if let notice = model.notice {
                     NoticeBanner(text: ControlCopy.notice(notice))
                         .task(id: notice) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.notice = nil
                         }
                 }
@@ -62,13 +63,13 @@ struct ControlCenterContent: View {
                     }
                     header(c)
                     if let closed = c.dayClosed { DayClosedBanner(closed: closed) }
-                    dayButtons
+                    // Today's money first, as the one big number; then the day's one main button.
+                    forecast(c)
+                    dayButtons(c)
                     if let line = scope.factors.factors.flatMap({ WeatherLine.of($0, on: c.day) }) {
                         WeatherChip(line: line)
                     }
                     actions(c, proxy: proxy)
-                    forecast(c)
-                    moneyTiles(c)
                     stands(c)
                     if !c.pendingTransfers.isEmpty {
                         pending(c).id("pending")
@@ -168,39 +169,45 @@ struct ControlCenterContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: the forecast
+    // MARK: today's money
 
-    /// The forecast on a gentle brand gradient (the accent at a low opacity over the raised
-    /// surface, so the number keeps full contrast in both themes).
+    /// Today's revenue as the screen's one big number, on the soft brand gradient; under it, in
+    /// small type, what's waiting for approval, what the stock is worth and the day's forecast.
     private func forecast(_ c: ControlOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                HStack(spacing: Space.s2) {
-                    AccentChip(symbol: "chart.line.uptrend.xyaxis", color: theme.accent, size: 28)
-                    Text("control.forecast")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(BrandColor.ink)
-                }
-                Text(fmt.money(ControlMoney.whole(c.forecastAgorot)))
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .monospacedDigit()
+        let unit = c.thresholds.unit(locale: locale)
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(spacing: Space.s2) {
+                AccentChip(symbol: "banknote", color: theme.accent, size: 28)
+                Text("control.revenueToday")
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(BrandColor.ink)
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if let pct = model.forecastChangePct {
-                    Label {
-                        Text("control.forecastVs \(Bidi.ltr(NumberText.signed(Double(pct), locale: fmt.locale, maxFraction: 0) + "%")) \(fmt.weekdayName(c.day))")
-                    } icon: {
-                        Image(systemName: pct >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(BrandColor.inkMuted)
+            }
+            Text(fmt.money(ControlMoney.whole(model.actualAgorot)))
+                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(BrandColor.ink)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            VStack(alignment: .leading, spacing: 2) {
+                if c.heldAgorot > 0 {
+                    Text("control.heldShort \(fmt.money(ControlMoney.whole(c.heldAgorot)))")
                 } else {
-                    Text(c.forecastBasis == "stock" ? "control.forecastFromStock" : "control.forecastHint")
-                        .font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                    Text("control.salesCount \(c.salesCount)")
+                }
+                Text("control.expectedLine \(fmt.money(ControlMoney.whole(model.expectedAgorot))) \(c.allocatedUnits ?? 0) \(unit)")
+                if let pct = model.forecastChangePct {
+                    Text("control.forecastLine \(fmt.money(ControlMoney.whole(c.forecastAgorot)))")
+                        + Text(verbatim: " · ")
+                        + Text("control.forecastVs \(Bidi.ltr(NumberText.signed(Double(pct), locale: fmt.locale, maxFraction: 0) + "%")) \(fmt.weekdayName(c.day))")
+                } else {
+                    Text("control.forecastLine \(fmt.money(ControlMoney.whole(c.forecastAgorot)))")
                 }
             }
+            .font(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(BrandColor.inkMuted)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,32 +219,6 @@ struct ControlCenterContent: View {
         }
         .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(theme.accent.opacity(0.22), lineWidth: 1))
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: the numbers
-
-    /// The money row (expected · actual); then, folded, recorded · bunches left / top stand · on
-    /// shift. Equal heights per row (`Grid`), one big
-    /// number, a label, a muted line; each tile its own soft tint and icon chip.
-    private func moneyTiles(_ c: ControlOut) -> some View {
-        let unit = c.thresholds.unit(locale: locale)
-        return Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-            // Expected from the stock beside the actual sales: two numbers, never one.
-            GridRow {
-                StatTile(
-                    value: fmt.money(ControlMoney.whole(model.expectedAgorot)),
-                    label: Text("control.expected"),
-                    detail: Text("control.expectedSub \(c.allocatedUnits ?? 0) \(unit)"),
-                    accent: AccentHue.teal.color, symbol: "tag")
-                StatTile(
-                    value: fmt.money(ControlMoney.whole(model.actualAgorot)),
-                    label: Text("control.actual"),
-                    detail: c.heldAgorot > 0
-                        ? Text("control.heldShort \(fmt.money(ControlMoney.whole(c.heldAgorot)))")
-                        : (c.revenueProgressPct.map { Text("control.actualOf \($0)") } ?? Text("control.salesCount \(c.salesCount)")),
-                    accent: AccentHue.meadow.color, symbol: "banknote")
-            }
-        }
     }
 
     /// Under "עוד נתונים": how the expected is computed, value and bunches left, the top stand
@@ -286,42 +267,64 @@ struct ControlCenterContent: View {
         }
     }
 
-    /// The day's two buttons where an owner looks first: open the day (`supply:manage`) and
-    /// close the day (whoever sees the money, like the web's home and employees screen).
+    /// The day's buttons where an owner looks first (open: `supply:manage`; close: whoever sees
+    /// the money). One main button from the day's state (`TodayPrimaryAction`: open the day before stock
+    /// went out, close it once it's running), full width; the other day actions quieter below it.
     @ViewBuilder
-    private var dayButtons: some View {
+    private func dayButtons(_ c: ControlOut) -> some View {
         let caps = app.session.capabilities
+        let canMove = caps.supply || caps.manageOps
+        let primary = TodayPrimaryAction.pick(
+            dayClosed: c.dayClosed != nil, nothingHandedOut: c.nothingHandedOut,
+            canOpen: caps.supply, canClose: caps.profit)
         if caps.supply || caps.profit || caps.manageOps {
             VStack(spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
-                if caps.supply {
-                    NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
-                        Label("control.openDay", systemImage: "shippingbox.and.arrow.backward")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 48)
+                switch primary {
+                case .openDay: openDayLink(primary: true)
+                case .closeDay: closeDayLink(primary: true)
+                case .none: EmptyView()
+                }
+                // Side by side; one under the other at the largest text sizes.
+                let row = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: Space.s2)) : AnyLayout(HStackLayout(spacing: Space.s2))
+                row {
+                    if caps.supply, primary != .openDay { openDayLink(primary: false) }
+                    if caps.profit, primary != .closeDay { closeDayLink(primary: false) }
+                    // A manager moves bouquets between stands whenever they choose (manual transfer).
+                    if canMove {
+                        NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
+                            Label("control.manualTransfer", systemImage: "arrow.left.arrow.right")
+                                .secondaryActionLabel()
+                        }
+                        .buttonStyle(.glass)
                     }
-                    .buttonStyle(.glassProminent)
                 }
-                if caps.profit {
-                    NavigationLink(value: ControlRoute.dayEnd) {
-                        Label("control.dayEnd", systemImage: "checkmark.seal")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.glass)
-                }
-            }
-            // A manager moves bouquets between stands whenever they choose (manual transfer).
-            if caps.supply || caps.manageOps {
-                NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
-                    Label("control.manualTransfer", systemImage: "arrow.left.arrow.right")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.glass)
-            }
             }
         }
+    }
+
+    @ViewBuilder
+    private func openDayLink(primary: Bool) -> some View {
+        let link = NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
+            if primary {
+                Label("control.openDay", systemImage: "shippingbox.and.arrow.backward").primaryActionLabel()
+            } else {
+                Label("control.openDay", systemImage: "shippingbox.and.arrow.backward").secondaryActionLabel()
+            }
+        }
+        if primary { link.buttonStyle(.glassProminent) } else { link.buttonStyle(.glass) }
+    }
+
+    @ViewBuilder
+    private func closeDayLink(primary: Bool) -> some View {
+        let link = NavigationLink(value: ControlRoute.dayEnd) {
+            if primary {
+                Label("control.dayEnd", systemImage: "checkmark.seal").primaryActionLabel()
+            } else {
+                Label("control.dayEnd", systemImage: "checkmark.seal").secondaryActionLabel()
+            }
+        }
+        if primary { link.buttonStyle(.glassProminent) } else { link.buttonStyle(.glass) }
     }
 
     /// Branch managers' layout (no Employees / Stock tabs): the everyday link to the team.
@@ -735,8 +738,7 @@ struct ControlActionRow: View {
             AccentChip(symbol: symbol, color: kindColor, size: 32)
             VStack(alignment: .leading, spacing: Space.s1) {
                 if let suggestion {
-                    SmartTransferTags(suggestion: suggestion)
-                    Text(suggestion.sentence(locale: locale))
+                    TransferSuggestionSummaryView(suggestion: suggestion)
                 } else if let sentence = action.sentence(locale: locale) {
                     // The server's line, from the numbers only.
                     Text(verbatim: sentence)

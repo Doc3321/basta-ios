@@ -215,7 +215,7 @@ struct GoalSettingsView: View {
             if saved {
                 Section { NoticeBanner(text: "goals.saved") }
                     .task {
-                        try? await Task.sleep(for: .seconds(3))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         saved = false
                     }
             }

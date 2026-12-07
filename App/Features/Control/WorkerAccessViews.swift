@@ -144,7 +144,7 @@ struct WorkerAccessSection: View {
             if let notice = model.notice {
                 noticeView(notice)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         if !Task.isCancelled { model.notice = nil }
                     }
             }

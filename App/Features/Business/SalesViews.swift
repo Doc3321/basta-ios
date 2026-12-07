@@ -582,7 +582,7 @@ struct SubscriptionsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                     .task(id: run) {
-                        try? await Task.sleep(for: .seconds(5))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.lastRun = nil
                     }
             }

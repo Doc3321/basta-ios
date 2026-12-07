@@ -38,7 +38,7 @@ struct StandResetSheet: View {
                     NoticeBannerText(text: Self.notice(notice))
                         .listRowBackground(Color.clear)
                         .task(id: notice) {
-                            try? await Task.sleep(for: .seconds(5))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.notice = nil
                         }
                 }

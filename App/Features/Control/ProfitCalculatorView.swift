@@ -73,7 +73,7 @@ struct ProfitCalculatorView: View {
                 NoticeBanner(text: "control.profit.costSaved \(name)")
                     .listRowBackground(Color.clear)
                     .task(id: name) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         if !Task.isCancelled { model.savedCost = nil }
                     }
             }
@@ -81,7 +81,7 @@ struct ProfitCalculatorView: View {
                 NoticeBanner(text: "control.profit.resetDone")
                     .listRowBackground(Color.clear)
                     .task {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         if !Task.isCancelled { model.resetDone = false }
                     }
             }

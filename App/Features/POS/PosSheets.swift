@@ -211,7 +211,7 @@ struct CartSheet: View {
                 Image(systemName: PayCopy.symbol(method))
                 Text(PayCopy.name(method)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 56)
         }
         .disabled(model.cart.isEmpty || model.paying || !model.discountsReady)
     }
@@ -236,7 +236,7 @@ struct DiscountButton: View {
             }
             .font(.headline)
             .foregroundStyle(BrandColor.gallopInk)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -299,7 +299,7 @@ struct OptionsSheet: View {
                         Spacer()
                         Text(fmt.money(Cart.unitPrice(item, choices))).monospacedDigit()
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                     .padding(.horizontal, Space.s2)
                 }
                 .buttonStyle(.glassProminent)
@@ -645,7 +645,7 @@ struct ReceiptSheet: View {
                 }
                 .buttonStyle(.glass)
                 Button { dismiss() } label: {
-                    Text("receipt.next").frame(maxWidth: .infinity, minHeight: 44)
+                    Text("receipt.next").frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
             }

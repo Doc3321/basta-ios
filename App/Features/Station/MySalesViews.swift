@@ -48,7 +48,7 @@ struct MySalesView: View {
         if let notice = model.notice {
             NoticeBanner(text: notice == .sent ? LocalizedStringResource("sale.mine.sent") : LocalizedStringResource("sale.mine.photoSent"))
                 .task(id: notice) {
-                    try? await Task.sleep(for: .seconds(4))
+                    try? await Task.sleep(for: NoticeTiming.dwell)
                     model.notice = nil
                 }
         }
@@ -91,7 +91,7 @@ struct MySalesView: View {
                 Button {
                     shooting = s
                 } label: {
-                    Label("sale.mine.takePhoto", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.mine.takePhoto", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
             }
@@ -99,7 +99,7 @@ struct MySalesView: View {
                 Button {
                     reporting = SaleReportModel(api: app.api, sale: s, products: products)
                 } label: {
-                    Label("sale.mine.report", systemImage: "flag").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.mine.report", systemImage: "flag").frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
             } else {
@@ -120,7 +120,7 @@ struct MySalesView: View {
         await proofs.attach(saleUUID: sale.clientUuid, jpeg: photo.jpeg, source: "camera",
                             capturedAt: photo.takenAt ?? Date(), branch: sale.branchId)
         model?.notice = .photoSent
-        try? await Task.sleep(for: .seconds(4))
+        try? await Task.sleep(for: NoticeTiming.dwell)
         await model?.load()
     }
 

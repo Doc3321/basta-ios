@@ -252,7 +252,7 @@ struct StationHomeView: View {
                     Label("station.request", systemImage: "shippingbox.and.arrow.backward")
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 Button { sheet = .waste(nil) } label: {
@@ -335,7 +335,7 @@ struct StationHomeView: View {
                         if r.awaitingReceipt {
                             Button("station.received") { Task { await model.confirmReceived(r) } }
                                 .buttonStyle(.glassProminent)
-                                .controlSize(.small)
+                                .controlSize(.large)
                         } else if r.state == .pending {
                             Button("action.cancel", role: .destructive) { Task { await model.cancel(r) } }
                                 .buttonStyle(.glass)

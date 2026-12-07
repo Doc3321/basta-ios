@@ -61,7 +61,7 @@ struct ProfitEntriesSection: View {
                                                     : LocalizedStringResource("control.profit.entryRemoved"))
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(3))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         if !Task.isCancelled { model.notice = nil }
                     }
             }
@@ -355,7 +355,7 @@ struct ProfitAssistantCard: View {
                     }
                 }
                 .task(id: n) {
-                    try? await Task.sleep(for: .seconds(3))
+                    try? await Task.sleep(for: NoticeTiming.dwell)
                     if !Task.isCancelled { model.saved = nil }
                 }
             }

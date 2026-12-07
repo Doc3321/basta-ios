@@ -64,7 +64,7 @@ struct OrdersBoardView: View {
             .task(id: model.queryKey) { await model.load() }
             .task(id: bulkNotice) {
                 guard bulkNotice != nil else { return }
-                try? await Task.sleep(for: .seconds(4))
+                try? await Task.sleep(for: NoticeTiming.dwell)
                 if !Task.isCancelled { bulkNotice = nil }
             }
             .onChange(of: model.fulfilment) { _, _ in

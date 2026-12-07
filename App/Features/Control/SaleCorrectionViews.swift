@@ -83,7 +83,7 @@ struct EmployeeSalesSection: View {
         if let notice = model.notice {
             NoticeBanner(text: notice == .saved ? LocalizedStringResource("sale.edit.saved") : LocalizedStringResource("sale.edit.cancelledToast"))
                 .task(id: notice) {
-                    try? await Task.sleep(for: .seconds(4))
+                    try? await Task.sleep(for: NoticeTiming.dwell)
                     model.notice = nil
                 }
         }
@@ -627,7 +627,7 @@ struct SaleCorrectionRequestsView: View {
                 if let decided = model.decided {
                     NoticeBanner(text: decided ? LocalizedStringResource("sale.fix.approved") : LocalizedStringResource("sale.fix.rejected"))
                         .task(id: decided) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.decided = nil
                         }
                 }

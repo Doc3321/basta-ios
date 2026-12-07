@@ -26,7 +26,7 @@ struct StandTransfersView: View {
                 NoticeBanner(text: ControlCopy.notice(notice))
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }
@@ -61,7 +61,7 @@ struct StandTransfersView: View {
                     .listRowBackground(Color.clear)
                 }
             } header: {
-                ChipSectionHeader(title: "control.standTransfers.suggested", symbol: "lightbulb",
+                ChipSectionHeader(title: "control.standTransfers.suggested", symbol: "arrow.left.arrow.right",
                                   color: AccentHue.plum.color)
             }
             Section {
@@ -276,10 +276,7 @@ struct TransferSuggestionSheet: View {
                     HStack(alignment: .top, spacing: Space.s3) {
                         ProductThumb(name: suggestion.product(locale: locale), path: suggestion.photoUrl, size: 72)
                         VStack(alignment: .leading, spacing: Space.s1) {
-                            SmartTransferTags(suggestion: suggestion)
-                            Text(suggestion.sentence(locale: locale))
-                                .font(.body)
-                                .foregroundStyle(BrandColor.ink)
+                            TransferSuggestionSummaryView(suggestion: suggestion, titleFont: .headline)
                         }
                     }
                     if let sold = suggestion.sourceSold, let left = suggestion.sourceLeft {

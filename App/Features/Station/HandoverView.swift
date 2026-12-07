@@ -168,7 +168,7 @@ struct HandoverFlowView: View {
             } label: {
                 Label(differs ? LocalizedStringKey("handover.acceptDisputed") : LocalizedStringKey("handover.accept"),
                       systemImage: differs ? "exclamationmark.bubble" : "banknote")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.glassProminent)
             .disabled(model.acceptNeedsPin(h) && (model.incomingWorker == nil || model.incomingPin.count < 4))
@@ -232,7 +232,9 @@ struct HandoverFlowView: View {
             Text("handover.step1Hint")
         }
         Section {
-            Button("handover.next") { step = 2 }.buttonStyle(.glassProminent)
+            // The step's one main button, in the same place on every step.
+            Button { step = 2 } label: { Text("handover.next").primaryActionLabel() }
+                .buttonStyle(.glassProminent)
         }
     }
 
@@ -251,11 +253,11 @@ struct HandoverFlowView: View {
             Text("handover.cashHint \(fmt.money(p.cashExpectedAgorot))")
         }
         Section {
-            HStack {
-                Button("handover.back") { step = 1 }.buttonStyle(.glass)
-                Spacer()
-                Button("handover.next") { step = 3 }.buttonStyle(.glassProminent).disabled(model.cashAgorot == nil)
-            }
+            Button { step = 3 } label: { Text("handover.next").primaryActionLabel() }
+                .buttonStyle(.glassProminent)
+                .disabled(model.cashAgorot == nil)
+            Button { step = 1 } label: { Text("handover.back").secondaryActionLabel() }
+                .buttonStyle(.glass)
         }
     }
 
@@ -283,19 +285,17 @@ struct HandoverFlowView: View {
             Text("handover.step3")
         }
         Section {
-            HStack {
-                Button("handover.back") { step = 2 }.buttonStyle(.glass)
-                Spacer()
-                Button {
-                    Task {
-                        if await model.start() { step = 1 }
-                    }
-                } label: {
-                    Label("handover.confirmOut", systemImage: "arrow.left.arrow.right")
+            Button {
+                Task {
+                    if await model.start() { step = 1 }
                 }
-                .buttonStyle(.glassProminent)
-                .disabled(model.mode == .till && model.pin.count < 4)
+            } label: {
+                Label("handover.confirmOut", systemImage: "arrow.left.arrow.right").primaryActionLabel()
             }
+            .buttonStyle(.glassProminent)
+            .disabled(model.mode == .till && model.pin.count < 4)
+            Button { step = 2 } label: { Text("handover.back").secondaryActionLabel() }
+                .buttonStyle(.glass)
         }
     }
 }

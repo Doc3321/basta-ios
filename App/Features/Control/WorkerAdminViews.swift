@@ -208,7 +208,7 @@ struct ArchivedWorkersSheet: View {
                     NoticeBannerText(text: Text("control.workerAdmin.restored \(name)"))
                         .listRowBackground(Color.clear)
                         .task(id: name) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.restored = nil
                         }
                 }

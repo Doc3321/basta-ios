@@ -41,7 +41,7 @@ struct StockReportsView: View {
                 if let decided = model.decided {
                     NoticeBanner(text: decided ? LocalizedStringResource("stock.reports.approved") : LocalizedStringResource("stock.reports.rejected"))
                         .task(id: decided) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.decided = nil
                         }
                 }

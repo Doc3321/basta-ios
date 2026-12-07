@@ -95,7 +95,7 @@ struct PresenceNotice: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
             .task {
-                try? await Task.sleep(for: .seconds(4))
+                try? await Task.sleep(for: NoticeTiming.dwell)
                 clear()
             }
     }

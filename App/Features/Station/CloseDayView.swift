@@ -179,7 +179,7 @@ struct CloseDayView: View {
                         Text(model.uploading ? LocalizedStringKey("close.waitPhotos") : LocalizedStringKey("close.submit"))
                     }
                     .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(model.phase == .submitting || model.uploading)
@@ -293,7 +293,7 @@ struct CloseResultView: View {
                     Text("close.queuedHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 }
                 Button(action: done) {
-                    Text("action.done").frame(maxWidth: .infinity, minHeight: 48)
+                    Text("action.done").frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
             }

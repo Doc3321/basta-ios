@@ -100,7 +100,7 @@ struct QuoteBuilderView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                     .task(id: count) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         draftNotice = nil
                     }
             }

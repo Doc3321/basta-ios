@@ -119,7 +119,7 @@ struct OfficeSignInView: View {
                             if session.busy { ProgressView().tint(theme.onAccent) }
                             Text("signIn.submit")
                         }
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                     }
                     .buttonStyle(.glassProminent)
                     .controlSize(.extraLarge)

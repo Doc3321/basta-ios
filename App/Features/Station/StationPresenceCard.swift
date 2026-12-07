@@ -38,7 +38,7 @@ struct StationPresenceCard: View {
                     Button {
                         Task { await grant() }
                     } label: {
-                        Text("presence.consent.agree").frame(maxWidth: .infinity, minHeight: 48)
+                        Text("presence.consent.agree").frame(maxWidth: .infinity, minHeight: 56)
                     }
                     .buttonStyle(.glassProminent)
                     Button {

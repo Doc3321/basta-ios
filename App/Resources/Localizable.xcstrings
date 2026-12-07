@@ -1469,13 +1469,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המלצת העברה חכמה"
+            "value": "הצעת העברה"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smart transfer"
+            "value": "Transfer suggestion"
           }
         }
       }
@@ -10034,6 +10034,53 @@
         }
       }
     },
+    "control.dayEnd.headline.blockedLine %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשארה בדיקה אחת לפני סגירת היום"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשארו %lld בדיקות לפני סגירת היום"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "נשארו %lld בדיקות לפני סגירת היום"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "1 check left before closing the day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld checks left before closing the day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "control.discounts %@": {
       "extractionState": "manual",
       "localizations": {
@@ -11343,6 +11390,23 @@
         }
       }
     },
+    "control.expectedLine %@ %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צפוי מהמלאי: %1$@ (%2$lld %3$@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected from stock: %1$@ (%2$lld %3$@)"
+          }
+        }
+      }
+    },
     "control.expectedShow": {
       "extractionState": "manual",
       "localizations": {
@@ -11441,6 +11505,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "At today's pace compared with the last four weeks"
+          }
+        }
+      }
+    },
+    "control.forecastLine %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צפי להיום: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forecast for today: %@"
           }
         }
       }
@@ -15075,6 +15156,23 @@
         }
       }
     },
+    "control.revenueToday": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכנסות היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's revenue"
+          }
+        }
+      }
+    },
     "control.role.branchManager": {
       "extractionState": "manual",
       "localizations": {
@@ -15428,23 +15526,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only your stands"
-          }
-        }
-      }
-    },
-    "control.smart": {
-      "extractionState": "manual",
-      "localizations": {
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "המלצה חכמה"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smart suggestion"
           }
         }
       }
@@ -17927,6 +18008,91 @@
         }
       }
     },
+    "control.suggestion.kicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion"
+          }
+        }
+      }
+    },
+    "control.suggestion.left %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מלאי %2$@: %1$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock at %2$@: %1$lld"
+          }
+        }
+      }
+    },
+    "control.suggestion.many %lld %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העבר %1$lld יחידות (%2$lld סוגים) %3$@ %4$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lld units (%2$lld kinds) from %3$@ to %4$@"
+          }
+        }
+      }
+    },
+    "control.suggestion.one %lld %@ %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העבר %1$lld %2$@ %3$@ %4$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lld %2$@ from %3$@ to %4$@"
+          }
+        }
+      }
+    },
+    "control.suggestion.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למה?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why?"
+          }
+        }
+      }
+    },
     "control.suggestionsTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -19719,13 +19885,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "התראת AI בזמן אמת"
+            "value": "הצעת העברה"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live AI alert"
+            "value": "Transfer suggestion"
           }
         }
       }
@@ -28534,13 +28700,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "העברות חכמות"
+            "value": "העברות"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smart transfers"
+            "value": "Transfers"
           }
         }
       }
@@ -52135,6 +52301,125 @@
         }
       }
     },
+    "sale.charge.bit %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גבה %@ בביט"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge %@ with Bit"
+          }
+        }
+      }
+    },
+    "sale.charge.cash %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גבה %@ במזומן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge %@ in cash"
+          }
+        }
+      }
+    },
+    "sale.charge.fixDiscount": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תקנו את ההנחה כדי לגבות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix the discount to charge"
+          }
+        }
+      }
+    },
+    "sale.charge.other %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גבה %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge %@"
+          }
+        }
+      }
+    },
+    "sale.charge.paybox %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גבה %@ בפייבוקס"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge %@ with PayBox"
+          }
+        }
+      }
+    },
+    "sale.charge.photoNext": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחרי הלחיצה תיפתח המצלמה לצילום האישור"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapping opens the camera for the receipt photo"
+          }
+        }
+      }
+    },
+    "sale.charge.pickFirst": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחרו מוצר כדי לגבות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a product to charge"
+          }
+        }
+      }
+    },
     "sale.clearSearch": {
       "extractionState": "manual",
       "localizations": {
@@ -54290,6 +54575,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sale saved"
+          }
+        }
+      }
+    },
+    "sale.savedAmount %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המכירה נשמרה: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sale saved: %@"
           }
         }
       }

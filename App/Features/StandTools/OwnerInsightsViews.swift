@@ -152,7 +152,7 @@ struct SupplierOrderView: View {
                     if model.supplierSaved {
                         NoticeBanner(text: "supplierOrder.supplierSaved")
                             .task {
-                                try? await Task.sleep(for: .seconds(3))
+                                try? await Task.sleep(for: NoticeTiming.dwell)
                                 model.supplierSaved = false
                             }
                     }
@@ -325,7 +325,7 @@ struct AccountantView: View {
             if let notice = model.notice {
                 Section { NoticeBanner(text: noticeText(notice)) }
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }

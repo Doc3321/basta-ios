@@ -107,7 +107,7 @@ struct StandSupplyView: View {
         }
         .task(id: model.notice) {
             guard model.notice != nil else { return }
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(for: NoticeTiming.dwell)
             if !Task.isCancelled { model.notice = nil }
         }
         .navigationDestination(item: $openDay) { t in
@@ -469,10 +469,9 @@ struct StandSupplyView: View {
             ForEach(d.suggestions) { s in
                 Button { sheet = .suggestion(s) } label: {
                     HStack(alignment: .top, spacing: Space.s3) {
-                        AccentChip(symbol: "lightbulb", color: AccentHue.plum.color, size: 36)
+                        AccentChip(symbol: "arrow.left.arrow.right", color: AccentHue.plum.color, size: 36)
                         VStack(alignment: .leading, spacing: Space.s1) {
-                            SmartTransferTags(suggestion: s)
-                            Text(s.sentence(locale: locale)).font(.subheadline).foregroundStyle(BrandColor.ink)
+                            TransferSuggestionSummaryView(suggestion: s, showWhy: false)
                         }
                     }
                     .frame(minHeight: 48)
@@ -481,7 +480,7 @@ struct StandSupplyView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            ChipSectionHeader(title: "control.standSupply.suggestions", symbol: "lightbulb", color: AccentHue.plum.color)
+            ChipSectionHeader(title: "control.standSupply.suggestions", symbol: "arrow.left.arrow.right", color: AccentHue.plum.color)
         }
     }
 
@@ -515,7 +514,7 @@ struct StandSupplyView: View {
                     Task { await model.complete(t) }
                 } label: {
                     Label("control.standTransfers.arrived", systemImage: "checkmark.circle")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(model.busy)

@@ -143,12 +143,12 @@ struct MainTabView: View {
             Tab("tab.home", systemImage: "house", value: AppTab.today) {
                 ChainTodayView(model: scope.chain)
             }
-            .badge(scope.control.control?.actions.count ?? 0)
+            .badge(Badge.text(scope.control.control?.actions.count ?? 0))
             if tabs.contains(.employees) {
                 Tab("tab.employees", systemImage: "person.2", value: AppTab.employees) {
                     EmployeesTab(scope: scope)
                 }
-                .badge(EmployeeFilter.counts(scope.employees.employees?.rows ?? [])[.refill] ?? 0)
+                .badge(Badge.text(EmployeeFilter.counts(scope.employees.employees?.rows ?? [])[.refill] ?? 0))
             }
             if tabs.contains(.sale) {
                 // The prominent middle tab: a filled "+" with its label.
@@ -160,12 +160,12 @@ struct MainTabView: View {
                 Tab("tab.stock", systemImage: "shippingbox", value: AppTab.stock) {
                     StockHubView(scope: scope)
                 }
-                .badge(scope.control.control?.pendingTransfers.count ?? 0)
+                .badge(Badge.text(scope.control.control?.pendingTransfers.count ?? 0))
             }
             Tab("tab.more", systemImage: "ellipsis", value: AppTab.more) {
                 MoreView(scope: scope, standMode: true)
             }
-            .badge(scope.inbox.unread + scope.officeTickets.unread)
+            .badge(Badge.text(scope.inbox.unread + scope.officeTickets.unread))
         }
         // The requests' badge on עוד (managers who answer them), every minute.
         .task {
@@ -195,25 +195,25 @@ struct MainTabView: View {
                 Tab("tab.station", systemImage: "tray.full", value: AppTab.station) {
                     StationHomeView(model: scope.station, scope: scope)
                 }
-                .badge(stationBadge)
+                .badge(Badge.text(stationBadge))
             }
             if tabs.contains(.today) {
                 Tab("tab.today", systemImage: "square.grid.2x2", value: AppTab.today) {
                     ChainTodayView(model: scope.chain)
                 }
-                .badge(scope.chain.openAlerts.count)
+                .badge(Badge.text(scope.chain.openAlerts.count))
             }
             if tabs.contains(.ops) {
                 Tab("tab.ops", systemImage: "person.2.badge.gearshape", value: AppTab.ops) {
                     OpsHubView(model: scope.ops, handovers: scope.handovers, competitions: scope.competitions)
                 }
-                .badge((scope.ops.board?.header.pendingRequests ?? 0) + (scope.ops.proofSummary?.toReview ?? 0))
+                .badge(Badge.text((scope.ops.board?.header.pendingRequests ?? 0) + (scope.ops.proofSummary?.toReview ?? 0)))
             }
             if tabs.contains(.orders) {
                 Tab("tab.orders", systemImage: "shippingbox", value: AppTab.orders) {
                     OrdersBoardView(model: scope.orders)
                 }
-                .badge(scope.orders.openCount)
+                .badge(Badge.text(scope.orders.openCount))
             }
             if tabs.contains(.pos) {
                 Tab("tab.pos", systemImage: "cart", value: AppTab.pos) {

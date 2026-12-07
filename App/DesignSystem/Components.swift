@@ -128,20 +128,12 @@ struct GlassChip: View {
     }
 }
 
-/// A pulsing dot for "live".
+/// A steady dot for "live". It doesn't pulse: nothing on a working screen blinks for attention.
 struct LiveDot: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var on = false
-
     var body: some View {
         Circle()
             .fill(BrandColor.success)
             .frame(width: 8, height: 8)
-            .opacity(on ? 0.35 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { on = true }
-            }
             .accessibilityHidden(true)
     }
 }
@@ -153,8 +145,10 @@ struct ProblemBanner: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: error == .network ? "wifi.slash" : "exclamationmark.triangle.fill")
-                .foregroundStyle(error == .network ? BrandColor.warning : BrandColor.danger)
+            // Calm: the warning colour for every problem; the words say what to do next.
+            Image(systemName: error == .network ? "wifi.slash" : "exclamationmark.circle")
+                .foregroundStyle(BrandColor.warning)
+                .accessibilityHidden(true)
             Text(ProblemCopy.text(for: error))
                 .font(.subheadline)
                 .foregroundStyle(BrandColor.ink)
@@ -491,8 +485,34 @@ struct IconLabel: View {
 }
 
 extension View {
+    /// The screen's one main action, on the button's label: full width, at least 56 pt tall,
+    /// a verb ("גבה ₪171", "פתח יום"), never an icon alone. Wraps at large text sizes instead of
+    /// cutting the words. Pair with `.buttonStyle(.glassProminent)`.
+    func primaryActionLabel() -> some View {
+        font(.headline)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(.rect)
+    }
+
+    /// Everything else on a screen with a main action: visibly quieter, still at least 48 pt.
+    /// Pair with `.buttonStyle(.glass)`.
+    func secondaryActionLabel() -> some View {
+        font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(.rect)
+    }
+
     /// Section header style used on every screen.
     func sectionTitle() -> some View {
         font(.title3.weight(.semibold)).foregroundStyle(BrandColor.ink)
+    }
+}
+
+/// Tab and bell badges: nothing at zero, then 1…9, then "9+" (`BadgeCount`).
+enum Badge {
+    static func text(_ count: Int) -> Text? {
+        BadgeCount.label(count).map { Text(verbatim: $0) }
     }
 }

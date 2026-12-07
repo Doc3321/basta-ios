@@ -87,7 +87,7 @@ private struct SavedNote: View {
         .task(id: count) {
             guard count > 0 else { return }
             visible = true
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: NoticeTiming.dwell)
             if !Task.isCancelled { visible = false }
         }
     }

@@ -307,19 +307,19 @@ struct StockSubmitBar: View {
     let send: () -> Void
 
     var body: some View {
-        HStack(spacing: Space.s3) {
+        // The total, then the one main button under it, full width (the same place every time).
+        VStack(spacing: Space.s2) {
             Text("control.openDay.total \(total) \(unit)")
                 .font(.headline)
                 .monospacedDigit()
                 .contentTransition(.numericText())
-            Spacer(minLength: Space.s2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: send) {
                 HStack(spacing: Space.s2) {
                     if busy { ProgressView() }
-                    Text(title).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title)
                 }
-                .frame(minHeight: 48)
-                .padding(.horizontal, Space.s2)
+                .primaryActionLabel()
             }
             .buttonStyle(.glassProminent)
             .disabled(!enabled)

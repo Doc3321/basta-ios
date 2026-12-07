@@ -83,7 +83,7 @@ struct EmployeesView: View {
                     : Text("control.workerAdmin.deletedToast \(removed.name)"))
                     .listRowBackground(Color.clear)
                     .task(id: removed) {
-                        try? await Task.sleep(for: .seconds(5))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.removed = nil
                     }
             }
@@ -289,7 +289,7 @@ struct EmployeesView: View {
             NoticeBanner(text: JoinRequestCopy.notice(notice))
                 .listRowBackground(Color.clear)
                 .task(id: notice) {
-                    try? await Task.sleep(for: .seconds(4))
+                    try? await Task.sleep(for: NoticeTiming.dwell)
                     joins.notice = nil
                 }
         }
@@ -634,7 +634,7 @@ struct EmployeeDetailView: View {
                 if let notice = model.notice {
                     NoticeBanner(text: ControlCopy.notice(notice))
                         .task(id: notice) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.notice = nil
                         }
                 }
@@ -1459,20 +1459,13 @@ struct RecommendationCard: View {
     var body: some View {
         Button(action: open) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: "lightbulb")
+                Image(systemName: "arrow.left.arrow.right")
                     .font(.title3)
                     .foregroundStyle(BrandColor.gallopInk)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("control.employee.recommendation")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColor.ink)
-                    SmartTransferTags(suggestion: suggestion)
-                    Text(suggestion.sentence(locale: locale))
-                        .font(.footnote)
-                        .foregroundStyle(BrandColor.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Short: the step and its numbers; the sheet this opens has the reasons.
+                    TransferSuggestionSummaryView(suggestion: suggestion, showWhy: false)
                 }
                 Spacer(minLength: 0)
                 if canAct {

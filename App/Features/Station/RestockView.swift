@@ -125,7 +125,8 @@ struct RestockView: View {
                     } else {
                         Label("restock.send", systemImage: "paperplane")
                             .font(.headline)
-                            .frame(minHeight: 44)
+                            .frame(minHeight: 56)
+                            .padding(.horizontal, Space.s2)
                     }
                 }
                 .buttonStyle(.glassProminent)

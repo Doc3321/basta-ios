@@ -148,7 +148,7 @@ struct UrgentAlertsBanner: View {
                         if model.busy { ProgressView().tint(BrandColor.danger) } else { Text("alerts.urgent.handle") }
                     }
                     .font(.headline.weight(.heavy))
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                     .foregroundStyle(BrandColor.danger)
                     .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
                 }

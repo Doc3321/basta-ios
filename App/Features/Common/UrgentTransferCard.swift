@@ -20,7 +20,7 @@ struct UrgentTransferAlertCard: View {
         let head = alert.isCritical ? BrandColor.danger : BrandColor.meadow
         return VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s3) {
-                Image(systemName: alert.isCritical ? "light.beacon.max.fill" : "sparkles")
+                Image(systemName: alert.isCritical ? "exclamationmark.triangle.fill" : "arrow.left.arrow.right")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(head)
                     .frame(width: 40, height: 40)
@@ -51,18 +51,29 @@ struct UrgentTransferAlertCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 order
-                Text(verbatim: tx.reasonText(fmt.locale))
-                    .font(.body)
-                    .foregroundStyle(BrandColor.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(Space.s3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+                // The reason once, folded: the instruction above is what to do.
+                if !tx.reasonText(fmt.locale).isEmpty {
+                    DisclosureGroup {
+                        Text(verbatim: tx.reasonText(fmt.locale))
+                            .font(.body)
+                            .foregroundStyle(BrandColor.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(Space.s3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+                            .padding(.top, Space.s1)
+                    } label: {
+                        Text("control.suggestion.why")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(BrandColor.ink)
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                }
                 if let shekels = tx.extraShekels, shekels > 0 {
                     Label {
                         Text("alerts.urgent.transfer.earn \(fmt.money(shekels * 100))")
                     } icon: {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "plus.circle")
                     }
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(BrandColor.success)
@@ -158,7 +169,7 @@ struct UrgentTransferAlertCard: View {
                         }
                     }
                     .font(.title3.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
             }
@@ -168,7 +179,7 @@ struct UrgentTransferAlertCard: View {
                 } label: {
                     Text("alerts.urgent.transfer.open")
                         .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glass)
                 Button {
@@ -179,7 +190,7 @@ struct UrgentTransferAlertCard: View {
                 } label: {
                     Text("alerts.urgent.seen")
                         .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glass)
                 if model.deck.hasMore {
@@ -279,7 +290,7 @@ struct UrgentTransferResultCard: View {
                         }
                     }
                     .font(.title3.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(model.sending)

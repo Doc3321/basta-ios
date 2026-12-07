@@ -39,7 +39,7 @@ struct ShiftBoardView: View {
                 NoticeBannerText(text: notice == .approved ? Text("shifts.approved") : Text("shifts.rejected"))
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }
@@ -76,7 +76,7 @@ struct ShiftBoardView: View {
                             } label: {
                                 Label("shifts.add", systemImage: "plus")
                                     .font(.headline)
-                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .frame(maxWidth: .infinity, minHeight: 56)
                             }
                             .buttonStyle(.glassProminent)
                             .tint(BrandColor.meadow)
@@ -390,7 +390,7 @@ struct MyShiftsView: View {
                 NoticeBannerText(text: ShiftCopy.notice(notice))
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }

@@ -39,7 +39,7 @@ struct DayEndView: View {
                 NoticeBanner(text: notice == .closed ? "control.dayEnd.final.done" : "control.dayEnd.reopen.done")
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         if !Task.isCancelled { model.notice = nil }
                     }
             }
@@ -167,6 +167,9 @@ struct DayEndReportSections: View {
         Section { HeadlineCard(report: report, closing: closing, state: state) }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+        // What's still open comes first: the checks are the next thing to do, the numbers after.
+        if let checks = report.checklist, !checks.isEmpty { ChecklistSection(checks: checks) }
+        if !report.warnings.isEmpty { WarningsSection(warnings: report.warnings) }
         Section {
             Card {
                 Label("control.dayEnd.net", systemImage: "banknote")
@@ -186,31 +189,34 @@ struct DayEndReportSections: View {
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
-        Section {
-            Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.cash", value: fmt.money(s.cashAgorot))
-                    DayEndTile(title: "control.dayEnd.tile.bit", value: fmt.money(s.bitAgorot))
-                }
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.paybox", value: fmt.money(s.payboxAgorot))
-                    DayEndTile(title: "control.dayEnd.tile.units", value: "\(s.units)")
-                }
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.sales", value: "\(s.salesCount ?? 0)")
-                    DayEndTile(title: "control.dayEnd.tile.discounts", value: fmt.money(s.discountsAgorot))
-                }
-                if s.cardAgorot != 0 {
-                    GridRow {
-                        DayEndTile(title: "control.dayEnd.tile.card", value: fmt.money(s.cardAgorot))
+        // Only the tiles with something in them ("פייבוקס ₪0" says nothing), two per row.
+        let tiles = DayEndTiles.shown([
+            (DayEndTileItem(title: "control.dayEnd.tile.cash", value: fmt.money(s.cashAgorot)), s.cashAgorot),
+            (DayEndTileItem(title: "control.dayEnd.tile.bit", value: fmt.money(s.bitAgorot)), s.bitAgorot),
+            (DayEndTileItem(title: "control.dayEnd.tile.paybox", value: fmt.money(s.payboxAgorot)), s.payboxAgorot),
+            (DayEndTileItem(title: "control.dayEnd.tile.card", value: fmt.money(s.cardAgorot)), s.cardAgorot),
+            (DayEndTileItem(title: "control.dayEnd.tile.units", value: String(s.units)), s.units),
+            (DayEndTileItem(title: "control.dayEnd.tile.sales", value: String(s.salesCount ?? 0)), s.salesCount ?? 0),
+            (DayEndTileItem(title: "control.dayEnd.tile.discounts", value: fmt.money(s.discountsAgorot)), s.discountsAgorot),
+        ])
+        if !tiles.isEmpty {
+            Section {
+                Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
+                    ForEach(Array(stride(from: 0, to: tiles.count, by: 2)), id: \.self) { i in
+                        GridRow {
+                            DayEndTile(title: tiles[i].title, value: tiles[i].value)
+                            if i + 1 < tiles.count {
+                                DayEndTile(title: tiles[i + 1].title, value: tiles[i + 1].value)
+                            } else {
+                                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                            }
+                        }
                     }
                 }
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        if let checks = report.checklist, !checks.isEmpty { ChecklistSection(checks: checks) }
-        if !report.warnings.isEmpty { WarningsSection(warnings: report.warnings) }
         Section {
             DayEndStep(label: "control.dayEnd.step.revenue", value: fmt.money(s.revenueAgorot))
             DayEndStep(label: "control.dayEnd.step.goods", value: fmt.money(-s.goodsAgorot))
@@ -234,8 +240,29 @@ private struct HeadlineCard: View {
     let state: DayEndLogic.Headline
 
     var body: some View {
-        let tone = DayEndLogic.headlineTone(state)
+        // Open checks are a to-do list, not an error: one calm line (the list sits right under it).
+        let calm = state == .blocked && closing == nil
+        let tone: Tone = calm ? .warning : DayEndLogic.headlineTone(state)
         let open = DayEndLogic.openChecks(report).count
+        if calm {
+            Label {
+                Text("control.dayEnd.headline.blockedLine \(open)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BrandColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "checklist").foregroundStyle(tone.color)
+            }
+            .padding(Space.s3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tone.color.opacity(0.10), in: .rect(cornerRadius: Radius.lg))
+            .accessibilityElement(children: .combine)
+        } else {
+            fullCard(tone: tone, open: open)
+        }
+    }
+
+    private func fullCard(tone: Tone, open: Int) -> some View {
         HStack(alignment: .top, spacing: Space.s3) {
             Image(systemName: symbol)
                 .font(.title2)
@@ -607,7 +634,7 @@ private struct FinalCloseSection: View {
             Button(action: onClose) {
                 Label(open.isEmpty ? "control.dayEnd.final.close" : "control.dayEnd.final.overrideButton", systemImage: "lock.fill")
                     .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.glassProminent)
             .tint(open.isEmpty ? BrandColor.meadow : BrandColor.danger)
@@ -853,6 +880,12 @@ private struct DayEndClosingHost: View {
 }
 
 // MARK: small pieces
+
+/// One money tile on the day's close (title key and the formatted value).
+private struct DayEndTileItem {
+    let title: LocalizedStringKey
+    let value: String
+}
 
 private struct DayEndTile: View {
     let title: LocalizedStringKey

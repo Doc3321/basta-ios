@@ -272,17 +272,19 @@ struct BellButton: View {
         Button {
             open = true
         } label: {
-            Image(systemName: unread > 0 ? "bell.badge" : "bell")
-                .symbolRenderingMode(unread > 0 ? .multicolor : .monochrome)
+            // Plain bell: the count badge below is the one unread signal (bell.badge drew a second red dot).
+            Image(systemName: "bell")
                 .overlay(alignment: .topTrailing) {
                     if unread > 0 {
-                        Text(unread > 99 ? "99+" : String(unread))
+                        Text(verbatim: BadgeCount.label(unread) ?? "")
                             .font(.caption2.weight(.bold))
                             .monospacedDigit()
                             .padding(.horizontal, 4)
                             .background(BrandColor.danger, in: .capsule)
                             .foregroundStyle(.white)
-                            .offset(x: 10, y: -8)
+                            .fixedSize()
+                            // Inside the round glass button so the clip never cuts it.
+                            .offset(x: 4, y: -4)
                     }
                 }
         }

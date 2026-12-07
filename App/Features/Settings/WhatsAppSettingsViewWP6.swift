@@ -42,7 +42,7 @@ private struct WhatsAppSettingsView: View {
                     .foregroundStyle(BrandColor.danger)
                     .listRowBackground(Color.clear)
                     .task {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.saveFailed = false
                     }
             }

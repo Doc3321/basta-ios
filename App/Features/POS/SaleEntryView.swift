@@ -303,7 +303,8 @@ struct SaleEntryView: View {
             } else {
                 LazyVGrid(columns: columns, spacing: Space.s2) {
                     ForEach(items) { item in
-                        SaleTile(item: item, quantity: model.cart.quantity(of: item.productId)) {
+                        SaleTile(item: item, quantity: model.cart.quantity(of: item.productId),
+                                 category: categoryName(item)) {
                             plus(item)
                         } minus: {
                             withAnimation(Motion.snappy(reduceMotion)) { model.cart.removeOne(of: item.productId) }
@@ -326,7 +327,15 @@ struct SaleEntryView: View {
         return Text("sale.pick")
     }
 
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: 104, maximum: 180), spacing: Space.s2)] }
+    // Wide enough for two 44 pt −/+ buttons and the count between them.
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: 124, maximum: 180), spacing: Space.s2)] }
+
+    /// The product's category name (for its picture when there's no photo).
+    private func categoryName(_ item: PosCatalogItem) -> String? {
+        guard let id = item.categoryId else { return nil }
+        guard let c = model.catalog?.categories.first(where: { $0.id == id }) else { return nil }
+        return locale == "en" ? (c.nameEn ?? c.nameHe) : c.nameHe
+    }
 
     private func plus(_ item: PosCatalogItem) {
         if item.options.isEmpty {
@@ -534,51 +543,82 @@ struct SaleEntryView: View {
 
     // MARK: save
 
-    /// The rush path, like the web's pay bar: the total and one big button per method. A tap
-    /// records the sale; a method that needs a receipt photo (Bit/PayBox, large cash) opens the
-    /// camera from that tap and records the sale as soon as the photo is taken.
+    /// The pay bar, always in the same place: how the customer pays (cash chosen to start with,
+    /// the most common), then one big button that says what it does: "גבה ₪171 במזומן". A method
+    /// that needs a receipt photo (Bit/PayBox, large cash) says so under the button, opens the
+    /// camera from that tap and records the sale as soon as the photo is taken. A solid ground
+    /// behind it, so the products never show through.
     private var saveBar: some View {
-        VStack(spacing: Space.s2) {
-            if !model.cart.isEmpty {
-                HStack {
-                    Text("sale.items \(preview.count)").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    Spacer()
-                    if model.paying { ProgressView() }
-                    Text(fmt.money(preview.totalAgorot)).font(.headline).monospacedDigit()
-                }
-            }
-            GlassEffectContainer(spacing: Space.s2) {
+        let blocked = model.cart.isEmpty || model.paying || discountIssue != nil
+        return VStack(spacing: Space.s2) {
+            PayMethodButtons(methods: Self.methods, selection: $method)
+                .disabled(model.paying)
+            Button { fastPay(method) } label: {
                 HStack(spacing: Space.s2) {
-                    ForEach(Self.methods, id: \.self) { m in
-                        Button { fastPay(m) } label: {
-                            VStack(spacing: 2) {
-                                PaymentMark(method: m.rawValue, style: .icon, decorative: true)
-                                Text(PayCopy.name(m))
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 60)
-                        }
-                        .buttonStyle(.glass)
-                        .accessibilityIdentifier("sale.pay.\(m.rawValue)")
-                        .accessibilityHint(proofs.needsPhoto(m, totalAgorot: preview.totalAgorot)
-                                           ? Text("sale.needPhoto") : Text(""))
+                    if model.paying { ProgressView() }
+                    chargeTitle
+                }
+                .primaryActionLabel()
+            }
+            .buttonStyle(.glassProminent)
+            .disabled(blocked)
+            // The UI test sells with the cash identifier: cash is the method chosen to start with.
+            .accessibilityIdentifier("sale.pay.\(method.rawValue)")
+            .accessibilityHint(needsPhoto ? Text("sale.needPhoto") : Text(""))
+            // Why the button can't be pressed, or what it will do next, in one line.
+            Group {
+                if model.cart.isEmpty, let last {
+                    // The sale just recorded, right where the worker's thumb is.
+                    Label {
+                        Text(last.queued ? LocalizedStringKey("receipt.queued") : LocalizedStringKey("sale.savedAmount \(fmt.money(last.totalAgorot))"))
+                    } icon: {
+                        Image(systemName: last.queued ? "icloud.and.arrow.up" : "checkmark.circle.fill")
+                            .foregroundStyle(last.queued ? BrandColor.warning : BrandColor.success)
                     }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(BrandColor.ink)
+                } else if model.cart.isEmpty {
+                    Text("sale.charge.pickFirst")
+                } else if discountIssue != nil {
+                    Text("sale.charge.fixDiscount")
+                } else if needsPhoto && photo == nil {
+                    Label("sale.charge.photoNext", systemImage: "camera")
                 }
             }
-            .disabled(model.cart.isEmpty || model.paying || discountIssue != nil)
+            .font(.footnote)
+            .foregroundStyle(BrandColor.inkMuted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s2)
+        .background {
+            BrandColor.surface
+                .overlay(alignment: .top) { Rectangle().fill(BrandColor.line).frame(height: 1) }
+                .ignoresSafeArea(edges: .bottom)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("sale.method"))
+        .onChange(of: method) { _, _ in photo = nil }
+    }
+
+    /// "גבה ₪171 במזומן" (the method in the words, so the button says exactly what happens).
+    private var chargeTitle: Text {
+        let total = fmt.money(preview.totalAgorot, always: true)
+        switch method {
+        case .cash: return Text("sale.charge.cash \(total)")
+        case .bit: return Text("sale.charge.bit \(total)")
+        case .paybox: return Text("sale.charge.paybox \(total)")
+        case .card: return Text("sale.charge.other \(total)")
+        }
     }
 
     private func fastPay(_ m: PayMethod) {
         guard !model.cart.isEmpty, !model.paying, discountIssue == nil else { return }
-        if method != m { photo = nil }
-        method = m
+        if method != m {
+            photo = nil
+            method = m
+        }
         if proofs.needsPhoto(m, totalAgorot: preview.totalAgorot) && photo == nil {
             fastPending = true
             takePhoto()
@@ -616,6 +656,8 @@ struct SaleEntryView: View {
         withAnimation(Motion.snappy(reduceMotion)) {
             last = receipt
             photo = nil
+            // Every sale starts the same way: cash chosen (the most common).
+            method = .cash
             percent = ""
             reason = nil
             note = ""
@@ -632,6 +674,8 @@ struct SaleTile: View {
     @Environment(\.fmt) private var fmt
     let item: PosCatalogItem
     let quantity: Int
+    /// The category's name, for the picture when there's no photo.
+    var category: String? = nil
     let plus: () -> Void
     let minus: () -> Void
 
@@ -648,11 +692,12 @@ struct SaleTile: View {
         VStack(spacing: Space.s1) {
             Button(action: plus) {
                 VStack(spacing: Space.s1) {
-                    ProductThumb(name: item.name(locale: locale), path: item.photoUrl, size: 64, tint: categoryTint)
+                    ProductThumb(name: item.name(locale: locale), path: item.photoUrl, size: 64, tint: categoryTint, category: category)
                     Text(item.name(locale: locale))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(BrandColor.ink)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
                         .truncationMode(.tail)
                     Text(soldOut ? String(localized: "menu.soldOut") : fmt.money(item.priceAgorot))
                         .font(.caption)
@@ -666,7 +711,9 @@ struct SaleTile: View {
             .disabled(soldOut)
             HStack(spacing: 0) {
                 Button(action: minus) {
-                    Image(systemName: "minus").frame(width: 32, height: 32)
+                    Image(systemName: "minus")
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
                 }
                 .disabled(quantity == 0)
                 .accessibilityLabel(Text("sale.less \(item.name(locale: locale))"))
@@ -678,9 +725,11 @@ struct SaleTile: View {
                     .contentTransition(.numericText())
                 Button(action: plus) {
                     Image(systemName: "plus")
-                        .frame(width: 32, height: 32)
+                        .frame(width: 36, height: 36)
                         .foregroundStyle(quantity > 0 ? theme.onAccent : BrandColor.ink)
                         .background(quantity > 0 ? theme.accent : BrandColor.surfaceSunken, in: .circle)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
                 }
                 .disabled(soldOut)
                 .accessibilityIdentifier("sale.tile.add")

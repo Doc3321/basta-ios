@@ -49,7 +49,7 @@ struct TransferAlertCard: View {
 
     @ViewBuilder private var proposal: some View {
         HStack(spacing: Space.s2) {
-            AccentChip(symbol: "brain", color: AccentHue.meadow.color, size: 28)
+            AccentChip(symbol: "arrow.left.arrow.right", color: AccentHue.meadow.color, size: 28)
             Text("control.transferAlert.kicker")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BrandColor.inkMuted)
@@ -65,13 +65,23 @@ struct TransferAlertCard: View {
                   alignment: .center, spacing: Space.s3) {
             ForEach(suggestion.items) { tile($0) }
         }
-        Text(verbatim: suggestion.sentence(locale: locale))
-            .font(.body)
-            .foregroundStyle(BrandColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.s3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+        // The long sentence once, folded behind "למה?"; the title and the tiles already say what to do.
+        if !suggestion.sentence(locale: locale).isEmpty {
+            DisclosureGroup {
+                Text(verbatim: suggestion.sentence(locale: locale))
+                    .font(.body)
+                    .foregroundStyle(BrandColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(Space.s3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+                    .padding(.top, Space.s1)
+            } label: {
+                Text("control.suggestion.why")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+        }
         Text("control.transferAlert.before")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(BrandColor.inkMuted)
@@ -89,15 +99,14 @@ struct TransferAlertCard: View {
                             Label("control.transferAlert.done", systemImage: "checkmark.circle")
                         }
                     }
-                    .font(.title3.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .primaryActionLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .layoutPriority(1)
                 Button(action: onOpen) {
                     Text("control.transferAlert.open")
                         .font(.body.weight(.semibold))
-                        .frame(minWidth: 72, minHeight: 52)
+                        .frame(minWidth: 72, minHeight: 56)
                 }
                 .buttonStyle(.glass)
             }

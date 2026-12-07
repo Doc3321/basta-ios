@@ -435,7 +435,7 @@ struct ManualTransferResult: View {
             }
             Button(action: another) {
                 Label("control.manual.another", systemImage: "arrow.left.arrow.right")
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.glassProminent)
             if !result.undone && result.canUndo {

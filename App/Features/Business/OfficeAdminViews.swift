@@ -400,7 +400,7 @@ struct OfficeStaffView: View {
                 NoticeBannerText(text: noticeText(notice))
                     .listRowBackground(Color.clear)
                     .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
+                        try? await Task.sleep(for: NoticeTiming.dwell)
                         model.notice = nil
                     }
             }

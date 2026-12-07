@@ -222,25 +222,69 @@ struct ExpectedBreakdownView: View {
     }
 }
 
-struct SmartTransferTags: View {
+/// A transfer suggestion, short: "הצעה", then what to do first ("העבר 3 גרברות ממחנה 80 ל-BIG"),
+/// then one line of numbers (what's left there, when it runs out, what it adds). The server's
+/// long sentence sits behind "למה?" (or is left out where the row opens a sheet that shows it).
+struct TransferSuggestionSummaryView: View {
+    @Environment(\.fmt) private var fmt
     let suggestion: StandTransferSuggestionOut
+    /// "למה?" with the server's sentence. Off inside a tappable row (a disclosure can't sit in a button).
+    var showWhy = true
+    var titleFont: Font = .subheadline.weight(.semibold)
+    @State private var whyOpen = false
+
+    private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        HStack(spacing: Space.s2) {
-            Label("control.smart", systemImage: "sparkles")
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text("control.suggestion.kicker")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(BrandColor.meadow)
-                .padding(.horizontal, Space.s2)
-                .padding(.vertical, 2)
-                .background(BrandColor.meadowSoft, in: .capsule)
-            if let minutes = suggestion.paceMinutes {
-                pace(RunsOut.of(minutes: minutes))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(BrandColor.gallopInk)
-                    .lineLimit(1)
+                .foregroundStyle(BrandColor.inkMuted)
+            title
+                .font(titleFont)
+                .foregroundStyle(BrandColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            facts
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(BrandColor.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            let sentence = suggestion.sentence(locale: locale)
+            if showWhy, !sentence.isEmpty {
+                DisclosureGroup(isExpanded: $whyOpen) {
+                    Text(verbatim: sentence)
+                        .font(.footnote)
+                        .foregroundStyle(BrandColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, Space.s1)
+                } label: {
+                    Text("control.suggestion.why")
+                        .font(.footnote.weight(.semibold))
+                        .frame(minHeight: 44, alignment: .leading)
+                }
             }
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private var title: Text {
+        let s = TransferSuggestionSummary(suggestion, locale: locale)
+        let from = Place.name(.from, suggestion.fromName, locale: locale)
+        let to = Place.name(.to, suggestion.toName, locale: locale)
+        if let product = s.product {
+            return Text("control.suggestion.one \(s.units) \(product) \(from) \(to)")
+        }
+        return Text("control.suggestion.many \(s.units) \(s.kinds) \(from) \(to)")
+    }
+
+    /// "נשארו 1 ב-BIG · ייגמר בעוד כ־40 דק׳ · עוד כ־₪180 היום": only the parts the server sent.
+    private var facts: Text {
+        var parts: [Text] = [Text("control.suggestion.left \(suggestion.toLeft) \(Place.name(.at, suggestion.toName, locale: locale))")]
+        if let minutes = suggestion.paceMinutes { parts.append(pace(RunsOut.of(minutes: minutes))) }
+        if let shekels = suggestion.extraShekels, shekels > 0 {
+            parts.append(Text("earn.total \(fmt.money(shekels * 100))"))
+        }
+        return parts.dropFirst().reduce(parts[0]) { $0 + Text(verbatim: " · ") + $1 }
     }
 
     private func pace(_ r: RunsOut) -> Text {

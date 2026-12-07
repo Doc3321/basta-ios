@@ -138,6 +138,8 @@ struct ProductThumb: View {
     let path: String?
     var size: CGFloat = 56
     var tint: Color? = nil
+    /// The product's category name, for the picture when the name says nothing.
+    var category: String? = nil
 
     var body: some View {
         ZStack {
@@ -147,8 +149,10 @@ struct ProductThumb: View {
             } else {
                 RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.meadowSoft)
             }
-            Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
-                .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
+            // No photo: a picture of the kind of product (never a lone letter, which tells
+            // five "ז" products apart from nothing).
+            Image(systemName: ProductSymbol.symbol(name: name, category: category))
+                .font(.system(size: size * 0.4, weight: .semibold))
                 .foregroundStyle(tint ?? BrandColor.meadow)
             if let path {
                 SignedThumb(path: path, size: size, circle: false)

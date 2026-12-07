@@ -43,7 +43,7 @@ struct TeamFeedView: View {
                 if let notice {
                     NoticeBanner(text: notice)
                         .task(id: String(describing: notice)) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             self.notice = nil
                         }
                 }

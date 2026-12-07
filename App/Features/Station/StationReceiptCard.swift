@@ -20,7 +20,7 @@ struct StationReceiptCard: View {
                 if let notice = model.notice {
                     NoticeBanner(text: noticeText(notice))
                         .task(id: notice) {
-                            try? await Task.sleep(for: .seconds(4))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.notice = nil
                         }
                 }
@@ -78,7 +78,7 @@ struct StationReceiptCard: View {
                     Label(addedLater ? LocalizedStringKey("control.receipt.confirmAdded") : LocalizedStringKey("control.receipt.confirm"),
                           systemImage: "checkmark.circle.fill")
                         .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(model.busy)
@@ -109,7 +109,7 @@ struct StationReceiptCard: View {
                         if await model.accept(t) { changed() }
                     }
                 } label: {
-                    Text("control.receipt.accept").frame(maxWidth: .infinity, minHeight: 48)
+                    Text("control.receipt.accept").frame(maxWidth: .infinity, minHeight: 56)
                 }
                 .buttonStyle(.glassProminent)
                 Button(role: .destructive) {

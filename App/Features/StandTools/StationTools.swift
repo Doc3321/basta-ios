@@ -26,7 +26,7 @@ struct StationPreordersCard: View {
                 if model.collectedNotice {
                     NoticeBanner(text: "preorders.station.collectedToast")
                         .task {
-                            try? await Task.sleep(for: .seconds(3))
+                            try? await Task.sleep(for: NoticeTiming.dwell)
                             model.collectedNotice = false
                         }
                 }
