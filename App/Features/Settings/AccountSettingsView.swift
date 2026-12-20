@@ -180,6 +180,8 @@ struct AccountSettingsView: View {
             .environment(\.layoutDirection, .leftToRight)
             .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             .disabled(model.sentHint != nil)
+            // The whole number typed: the confirmation code goes out by itself.
+            .autoSendCode(for: AutoSend.mobile(model.phone, when: model.sentHint == nil)) { await model.sendCode() }
         if let sent = model.sentHint {
             Text("settings.signinPhone.sent \(sent)").font(.subheadline)
             TextField("settings.signinPhone.code", text: Binding(

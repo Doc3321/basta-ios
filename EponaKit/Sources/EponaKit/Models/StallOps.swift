@@ -53,6 +53,9 @@ public struct ExpectedLineOut: Codable, Sendable, Hashable, Identifiable {
     public let priceAgorot: Int
     public let productId: UUID
     public let totalAgorot: Int
+    /// The product's own counting word ("קופסאות"); nil = the business's.
+    public let unitEn: String?
+    public let unitHe: String?
     public let units: Int
 
     public var id: UUID { productId }
@@ -63,6 +66,8 @@ public struct ExpectedLineOut: Codable, Sendable, Hashable, Identifiable {
         case priceAgorot = "price_agorot"
         case productId = "product_id"
         case totalAgorot = "total_agorot"
+        case unitEn = "unit_en"
+        case unitHe = "unit_he"
         case units
     }
 

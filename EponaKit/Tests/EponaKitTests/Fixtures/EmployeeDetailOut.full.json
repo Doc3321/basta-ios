@@ -37,6 +37,8 @@
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "total_agorot": 1,
+   "unit_en": "text",
+   "unit_he": "text",
    "units": 1
   }
  ],
@@ -77,13 +79,17 @@
    "left": 1,
    "name_en": "text",
    "name_he": "text",
+   "pack_size": 1,
+   "pack_unit": "bucket",
    "photo_url": "text",
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "sold": 1,
    "station_left": 1,
    "status": "good",
-   "supplied": 1
+   "supplied": 1,
+   "unit_en": "text",
+   "unit_he": "text"
   }
  ],
  "received_confirmed_at": "2026-10-04T06:30:00.123456Z",
@@ -94,6 +100,8 @@
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "total_agorot": 1,
+   "unit_en": "text",
+   "unit_he": "text",
    "units": 1
   }
  ],

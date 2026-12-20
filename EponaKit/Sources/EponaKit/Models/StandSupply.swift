@@ -17,6 +17,9 @@ public struct StandSupplyProductOut: Codable, Sendable, Hashable, Identifiable {
     public let nameEn: String
     public let nameHe: String
     public let pacePerHour: Double?
+    /// Units in one bucket/carton (`PackLogic`): totals read as packs + units.
+    public let packSize: Int?
+    public let packUnit: String?
     public let photoUrl: String?
     public let priceAgorot: Int?
     public let productId: UUID
@@ -28,6 +31,9 @@ public struct StandSupplyProductOut: Codable, Sendable, Hashable, Identifiable {
     public let supplied: Int
     public let transferIn: Int
     public let transferOut: Int
+    /// The product's own counting word ("קופסאות"); nil = the business's.
+    public let unitEn: String?
+    public let unitHe: String?
     public let waste: Int
 
     public var id: UUID { productId }
@@ -42,12 +48,16 @@ public struct StandSupplyProductOut: Codable, Sendable, Hashable, Identifiable {
         case nameEn = "name_en"
         case nameHe = "name_he"
         case pacePerHour = "pace_per_hour"
+        case packSize = "pack_size"
+        case packUnit = "pack_unit"
         case photoUrl = "photo_url"
         case priceAgorot = "price_agorot"
         case productId = "product_id"
         case received, returned, sold, status, supplied
         case transferIn = "transfer_in"
         case transferOut = "transfer_out"
+        case unitEn = "unit_en"
+        case unitHe = "unit_he"
         case waste
     }
 

@@ -61,6 +61,8 @@ private struct PasswordResetHost: View {
             .submitLabel(.send)
             .onSubmit { Task { await model.requestCode() } }
             .fieldStyle()
+            // A full mobile typed: the reset code goes out by itself (an email still taps).
+            .autoSendCode(for: AutoSend.mobile(model.identifier)) { await model.requestCode() }
         AuthHint(text: Text("signIn.forgot.identifierHint"))
         if let problem = model.problem {
             AuthProblemBanner(error: problem, webFallback: fallback)

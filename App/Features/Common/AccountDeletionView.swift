@@ -123,6 +123,7 @@ struct AccountDeletionView: View {
                 .environment(\.layoutDirection, .leftToRight)
             if m.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await m.sendCode() } }
+                    .autoSendCode(for: m.smsHint == nil ? "reverify" : nil) { await m.sendCode() }
                 if let hint = m.smsHint { Text("mfa.smsSent \(hint)").font(.footnote).foregroundStyle(BrandColor.inkMuted) }
             }
         } header: {

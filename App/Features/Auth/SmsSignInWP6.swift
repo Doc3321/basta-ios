@@ -57,6 +57,7 @@ private struct SmsSignInHost: View {
             }
         }
         .onAppear { focused = true }
+        .autoSendCode(for: AutoSend.mobile(model.phone, when: !model.sent)) { await model.start() }
     }
 
     private func send() {

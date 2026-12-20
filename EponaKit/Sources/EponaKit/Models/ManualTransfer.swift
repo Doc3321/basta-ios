@@ -296,3 +296,65 @@ extension API {
         return .json(.post, "/v1/stall-ops/transfers/manual/\(safe)/undo", body)
     }
 }
+
+// The day's transfers ("היסטוריית העברות", `stall_ops/transfer_history.py`): every transfer of
+// today, newest first, each undoable ("בטל העברה") while the stock is still at the receiving stand.
+
+/// spec: TransferHistoryOut
+public struct TransferHistoryOut: Codable, Sendable, Hashable, Identifiable {
+    public let canUndo: Bool?
+    public let createdByName: String?
+    public let decidedByName: String?
+    public let transfer: StandTransferOut
+    /// Why it can't be undone: `late`, `closed`, `sold`, `scope`, `role`.
+    public let undoBlocker: String?
+    public let undoneAt: Date?
+    public let undoneByName: String?
+
+    public var id: UUID { transfer.id }
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case canUndo = "can_undo"
+        case createdByName = "created_by_name"
+        case decidedByName = "decided_by_name"
+        case transfer
+        case undoBlocker = "undo_blocker"
+        case undoneAt = "undone_at"
+        case undoneByName = "undone_by_name"
+    }
+}
+
+/// spec: TransferHistoryListOut
+public struct TransferHistoryListOut: Codable, Sendable, Hashable {
+    public let day: LocalDate
+    /// Units that moved today and stayed moved (undone ones left out).
+    public let movedUnits: Int?
+    public let transfers: [TransferHistoryOut]?
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case day
+        case movedUnits = "moved_units"
+        case transfers
+    }
+}
+
+/// spec: TransferUndoIn
+public struct TransferUndoIn: Codable, Sendable, Hashable {
+    public let note: String?
+
+    public init(note: String? = nil) { self.note = note }
+
+    enum CodingKeys: String, CodingKey, CaseIterable { case note }
+}
+
+extension API {
+    /// Today's transfers (`ops:read` or `supply:manage`, the caller's stands).
+    public static func listTransferHistory() -> Endpoint<TransferHistoryListOut> {
+        .init(.get, "/v1/stall-ops/transfers/history")
+    }
+    /// "בטל העברה": the stock goes back exactly where it came from (409 `transfer-sold`,
+    /// `transfer-late`, `transfer-not-moved`, `stand-day-closed`); undoing twice is a no-op.
+    public static func undoStallTransfer(_ transfer: UUID, _ body: TransferUndoIn = TransferUndoIn()) -> Endpoint<TransferHistoryOut> {
+        .json(.post, "/v1/stall-ops/transfers/\(id(transfer))/undo", body)
+    }
+}

@@ -72,6 +72,10 @@ struct SecondFactorView: View {
         .onChange(of: code) { _, new in
             if new.filter(\.isNumber).count == 6 { Task { await session.verify(code: new) } }
         }
+        // SMS chosen (or the only factor): the code goes out as the screen opens, no tap.
+        .autoSendCode(for: method == .sms && session.smsHint == nil ? "mfa" : nil) {
+            await app.session.sendSmsCode()
+        }
     }
 }
 
@@ -184,6 +188,10 @@ struct SetupSecondFactorView: View {
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
+        }
+        // A full mobile typed: text the setup code at once.
+        .autoSendCode(for: AutoSend.mobile(phone, when: method == .sms && session.smsHint == nil)) {
+            await app.session.startSmsSetup(phone: phone)
         }
     }
 }

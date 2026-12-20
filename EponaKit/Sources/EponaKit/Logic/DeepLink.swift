@@ -22,6 +22,8 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     /// `/ops/transfers/new[?from=<stand id>&to=<stand id>]`: העברת זרים, a manual transfer
     /// between stands (the stands preset when given).
     case manualTransfer(from: UUID?, to: UUID?)
+    /// `/ops/transfers/history`: the day's transfers, each undoable while the stock is still there.
+    case transferHistory
     /// `/ops`, `/ops/supply`: the operations tab.
     case opsHub
     /// `/ops/handovers`: the shift handovers' timeline.
@@ -135,6 +137,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["ops", "closes"]: return .closes
         case ["ops", "day-end"]: return .dayEnd
         case ["ops", "day-end", "history"]: return .dayEndHistory
+        case ["ops", "transfers", "history"]: return .transferHistory
         case ["ops", "transfers", "new"]:
             return .manualTransfer(from: query["from"].flatMap(UUID.init(uuidString:)),
                                    to: query["to"].flatMap(UUID.init(uuidString:)))

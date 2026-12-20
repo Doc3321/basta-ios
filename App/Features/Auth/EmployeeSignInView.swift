@@ -90,6 +90,10 @@ struct EmployeeSignInView: View {
         }
         .onAppear { focused = true }
         .task { await app.session.loadProviders() }
+        // The whole number typed: the code goes out by itself.
+        .autoSendCode(for: AutoSend.mobile(phone, when: !session.phoneCodeSent)) {
+            await app.session.startPhoneSignIn(phone: phone)
+        }
     }
 
     private func start() {

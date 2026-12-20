@@ -17,6 +17,7 @@ struct DeepLinkDestination: View {
         case .standTransfers, .transferAlert: ControlDestination(route: .transfers, scope: scope)
         case .manualTransfer(let from, let to):
             ControlDestination(route: .manualTransfer(from: from, to: to), scope: scope)
+        case .transferHistory: ControlDestination(route: .transferHistory, scope: scope)
         case .dayEnd: ControlDestination(route: .dayEnd, scope: scope)
         case .dayEndHistory: ControlDestination(route: .dayEndHistory, scope: scope)
         case .dayEndClosing(let id): ControlDestination(route: .dayEndClosing(id), scope: scope)

@@ -95,6 +95,11 @@ struct StandTransfersView: View {
                         Task { await model.undoManual(t) }
                     }
                 }
+                // "היסטוריית העברות": every transfer of today, undo one tapped by mistake.
+                NavigationLink(value: ControlRoute.transferHistory) {
+                    Label("control.transferHistory.open", systemImage: "clock.arrow.circlepath")
+                        .frame(minHeight: 44)
+                }
             } header: {
                 Text("control.standTransfers.doneToday")
             }

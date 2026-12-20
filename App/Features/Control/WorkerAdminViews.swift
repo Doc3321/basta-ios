@@ -112,6 +112,7 @@ struct MakeOwnerSheet: View {
                 .environment(\.layoutDirection, .leftToRight)
             if model.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await model.sendCode() } }
+                    .autoSendCode(for: model.smsHint == nil ? "reverify" : nil) { await model.sendCode() }
                 if let hint = model.smsHint {
                     Text("mfa.smsSent \(hint)").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 }

@@ -45,6 +45,8 @@
    "required": true
   }
  ],
+ "pack_size": 1,
+ "pack_unit": "bucket",
  "photos": [
   {
    "id": "6f1d1c1e-0000-4000-8000-000000000001",
@@ -57,5 +59,7 @@
  "position": 1,
  "price_agorot": 1,
  "sku": "text",
- "tags": "text"
+ "tags": "text",
+ "unit_en": "text",
+ "unit_he": "text"
 }
