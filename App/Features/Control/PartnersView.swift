@@ -372,6 +372,7 @@ struct ReverifySheet: View {
                         .environment(\.layoutDirection, .leftToRight)
                     if step.hasSms {
                         Button("deleteAccount.sendCode", systemImage: "message") { Task { await step.sendCode() } }
+                            .autoSendCode(for: step.smsHint == nil ? "reverify" : nil) { await step.sendCode() }
                         if let hint = step.smsHint {
                             Text("mfa.smsSent \(hint)").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                         }

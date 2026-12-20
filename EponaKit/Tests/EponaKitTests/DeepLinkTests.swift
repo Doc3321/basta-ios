@@ -27,6 +27,12 @@ struct DeepLinkTests {
         #expect(DeepLink.route(forWebPath: "/ops/employees/\(lower)").presentation == .push)
     }
 
+    @Test func transferHistory() {
+        #expect(DeepLink.route(forWebPath: "/ops/transfers/history") == .transferHistory)
+        #expect(DeepLink.route(forWebPath: "/en/ops/transfers/history") == .transferHistory)
+        #expect(DeepLink.route(forWebPath: "/ops/transfers/history").presentation == .push)
+    }
+
     @Test func manualTransfer() {
         let from = UUID()
         let to = UUID()

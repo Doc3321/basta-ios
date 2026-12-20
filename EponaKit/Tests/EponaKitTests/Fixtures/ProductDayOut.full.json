@@ -1,0 +1,41 @@
+{
+ "business_unit_en": "text",
+ "business_unit_he": "text",
+ "by_method": {
+  "cash": 1
+ },
+ "day": "2026-10-04",
+ "held_agorot": 1,
+ "held_by_method": {
+  "cash": 1
+ },
+ "left": 1,
+ "name_en": "text",
+ "name_he": "text",
+ "own_unit_en": "text",
+ "own_unit_he": "text",
+ "pack_size": 1,
+ "pack_unit": "text",
+ "photo_url": "text",
+ "price_agorot": 1,
+ "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "revenue_agorot": 1,
+ "sales_count": 1,
+ "sold": 1,
+ "stands": [
+  {
+   "branch_id": "6f1d1c1e-0000-4000-8000-000000000001",
+   "by_method": {
+    "cash": 1
+   },
+   "left": 1,
+   "name": "text",
+   "revenue_agorot": 1,
+   "sold": 1,
+   "supplied": 1
+  }
+ ],
+ "supplied": 1,
+ "unit_en": "text",
+ "unit_he": "text"
+}

@@ -187,6 +187,8 @@ public struct ControlStandOut: Codable, Sendable, Hashable, Identifiable {
     /// Completed sales today (held Bit/PayBox left out).
     public let actualAgorot: Int?
     public let branchId: UUID
+    /// The stand's units apart per counting word, the business's word first.
+    public let byUnit: [UnitTotalsOut]?
     /// Today's stock at list prices (allocated × price), never mixed with sales.
     public let expectedAgorot: Int?
     public let expectedLines: [ExpectedLineOut]?
@@ -207,6 +209,7 @@ public struct ControlStandOut: Codable, Sendable, Hashable, Identifiable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case actualAgorot = "actual_agorot"
         case branchId = "branch_id"
+        case byUnit = "by_unit"
         case expectedAgorot = "expected_agorot"
         case expectedLines = "expected_lines"
         case left, name
@@ -473,6 +476,8 @@ public struct ControlOut: Codable, Sendable, Hashable {
     /// stock at list prices) or "none".
     public let forecastBasis: String?
     public let heldAgorot: Int
+    /// Today's units reconciled, `byUnit` apart per counting word (bunches, strawberry boxes).
+    public let inventory: InventoryOut?
     public let pendingTransfers: [StandTransferOut]
     public let recordedAgorot: Int
     public let remainingValueAgorot: Int?
@@ -481,6 +486,8 @@ public struct ControlOut: Codable, Sendable, Hashable {
     public let revenueProgressPct: Int?
     public let salesCount: Int
     public let scoped: Bool
+    /// "מה נמכר היום" per product: units sold today × list price (the sold tile's sheet).
+    public let soldLines: [ExpectedLineOut]?
     public let stands: [ControlStandOut]
     public let suggestions: [StandTransferSuggestionOut]
     public let thresholds: StockThresholdsOut
@@ -508,13 +515,16 @@ public struct ControlOut: Codable, Sendable, Hashable {
         case forecastAgorot = "forecast_agorot"
         case forecastBasis = "forecast_basis"
         case heldAgorot = "held_agorot"
+        case inventory
         case pendingTransfers = "pending_transfers"
         case recordedAgorot = "recorded_agorot"
         case remainingValueAgorot = "remaining_value_agorot"
         case remainingLines = "remaining_lines"
         case revenueProgressPct = "revenue_progress_pct"
         case salesCount = "sales_count"
-        case scoped, stands, suggestions, thresholds, till
+        case scoped
+        case soldLines = "sold_lines"
+        case stands, suggestions, thresholds, till
         case topStand = "top_stand"
         case workersActive = "workers_active"
         case workersTotal = "workers_total"
@@ -624,6 +634,9 @@ public struct EmployeeProductOut: Codable, Sendable, Hashable, Identifiable {
     public let left: Int
     public let nameEn: String
     public let nameHe: String
+    /// Units in one bucket/carton (`PackLogic`).
+    public let packSize: Int?
+    public let packUnit: String?
     public let photoUrl: String?
     public let productId: UUID
     public let sold: Int
@@ -632,6 +645,9 @@ public struct EmployeeProductOut: Codable, Sendable, Hashable, Identifiable {
     public let stationLeft: Int?
     public let status: StockStatus
     public let supplied: Int
+    /// The product's own counting word ("קופסאות"); nil = the business's.
+    public let unitEn: String?
+    public let unitHe: String?
 
     public var id: UUID { productId }
 
@@ -643,11 +659,15 @@ public struct EmployeeProductOut: Codable, Sendable, Hashable, Identifiable {
         case kind, left
         case nameEn = "name_en"
         case nameHe = "name_he"
+        case packSize = "pack_size"
+        case packUnit = "pack_unit"
         case photoUrl = "photo_url"
         case productId = "product_id"
         case sold
         case stationLeft = "station_left"
         case status, supplied
+        case unitEn = "unit_en"
+        case unitHe = "unit_he"
     }
 
     public func name(locale: String) -> String {
@@ -780,9 +800,16 @@ public struct ProductCardOut: Codable, Sendable, Hashable, Identifiable {
     public let kind: String?
     public let nameEn: String
     public let nameHe: String
+    /// Units in one bucket/carton (`PackLogic`): "+ דלי (7)" adds them in one tap.
+    public let packSize: Int?
+    /// "bucket" | "carton".
+    public let packUnit: String?
     public let photoUrl: String?
     public let priceAgorot: Int
     public let productId: UUID
+    /// The product's own counting word ("קופסאות"); nil = the business's.
+    public let unitEn: String?
+    public let unitHe: String?
 
     public var id: UUID { productId }
 
@@ -790,10 +817,17 @@ public struct ProductCardOut: Codable, Sendable, Hashable, Identifiable {
         case category, kind
         case nameEn = "name_en"
         case nameHe = "name_he"
+        case packSize = "pack_size"
+        case packUnit = "pack_unit"
         case photoUrl = "photo_url"
         case priceAgorot = "price_agorot"
         case productId = "product_id"
+        case unitEn = "unit_en"
+        case unitHe = "unit_he"
     }
+
+    /// The product's pack, nil when it comes as single units.
+    public var pack: PackLogic.Pack? { PackLogic.pack(size: packSize, unit: packUnit) }
 
     public func name(locale: String) -> String {
         locale == "en" && !nameEn.isEmpty ? nameEn : nameHe

@@ -12,6 +12,8 @@ struct StockHubView: View {
     @State private var newProduct = false
     /// The product open in the edit sheet (owners, `shop:manage`).
     @State private var editing: MenuTileOut?
+    /// "מה נמכר היום": one product's day (`ops:read`).
+    @State private var dayFor: ProductDayTarget?
     /// The product just deleted, while its undo toast shows.
     @State private var deletedProduct: DeletedProduct?
     @State private var photoFor: UUID?
@@ -57,6 +59,9 @@ struct StockHubView: View {
             }
             .refreshable { await reload() }
             .task { await reload() }
+            .sheet(item: $dayFor) { target in
+                ProductDayView(target: target)
+            }
             .sheet(isPresented: $newProduct) {
                 NewProductSheet(products: products)
             }
@@ -208,7 +213,8 @@ struct StockHubView: View {
                         name: tile.name(locale: locale), photo: tile.photoUrl, priceAgorot: tile.priceAgorot,
                         missingPhoto: tile.photoUrl == nil && (tile.photoIds ?? []).isEmpty,
                         processing: tile.photoUrl == nil && !(tile.photoIds ?? []).isEmpty,
-                        canAddPhoto: caps.manageShop, uploading: products.uploadingPhoto == tile.id
+                        canAddPhoto: caps.manageShop, uploading: products.uploadingPhoto == tile.id,
+                        showDay: caps.ops ? { dayFor = ProductDayTarget(id: tile.id, branch: nil) } : nil
                     ) {
                         photoFor = tile.id
                         photoMenu = true
@@ -223,7 +229,8 @@ struct StockHubView: View {
             } else if !products.cards.isEmpty {
                 ForEach(products.cards) { card in
                     ProductRow(name: card.name(locale: locale), photo: card.photoUrl, priceAgorot: card.priceAgorot,
-                               missingPhoto: card.photoUrl == nil, processing: false, canAddPhoto: false, uploading: false) {}
+                               missingPhoto: card.photoUrl == nil, processing: false, canAddPhoto: false, uploading: false,
+                               showDay: caps.ops ? { dayFor = ProductDayTarget(id: card.productId, branch: nil) } : nil) {}
                 }
             } else if caps.manageShop || caps.shop || caps.ops || caps.supply {
                 ForEach(0..<3, id: \.self) { _ in
@@ -298,6 +305,8 @@ struct ProductRow: View {
     let processing: Bool
     let canAddPhoto: Bool
     let uploading: Bool
+    /// Opens the product's day ("מה נמכר היום"); nil hides the button.
+    var showDay: (() -> Void)? = nil
     let addPhoto: () -> Void
 
     var body: some View {
@@ -319,6 +328,15 @@ struct ProductRow: View {
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
+            }
+            if let showDay {
+                Button(action: showDay) {
+                    Label("control.productDay.open", systemImage: "chart.bar")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .controlSize(.small)
+                .accessibilityLabel(Text("control.productDay.openFor \(name)"))
             }
         }
         .frame(minHeight: 56)

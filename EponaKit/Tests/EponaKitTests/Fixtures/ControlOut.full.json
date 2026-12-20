@@ -39,6 +39,8 @@
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "total_agorot": 1,
+   "unit_en": "text",
+   "unit_he": "text",
    "units": 1
   }
  ],
@@ -51,6 +53,19 @@
  },
  "inventory": {
   "added": 1,
+  "by_unit": [
+   {
+    "added": 1,
+    "left": 1,
+    "moved_net": 1,
+    "opening": 1,
+    "removed": 1,
+    "sold": 1,
+    "supplied": 1,
+    "unit_en": "text",
+    "unit_he": "text"
+   }
+  ],
   "left": 1,
   "moved_net": 1,
   "opening": 1,
@@ -89,6 +104,8 @@
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "total_agorot": 1,
+   "unit_en": "text",
+   "unit_he": "text",
    "units": 1
   }
  ],
@@ -103,6 +120,8 @@
    "price_agorot": 1,
    "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
    "total_agorot": 1,
+   "unit_en": "text",
+   "unit_he": "text",
    "units": 1
   }
  ],
@@ -115,6 +134,19 @@
    "by_method": {
     "cash": 1
    },
+   "by_unit": [
+    {
+     "added": 1,
+     "left": 1,
+     "moved_net": 1,
+     "opening": 1,
+     "removed": 1,
+     "sold": 1,
+     "supplied": 1,
+     "unit_en": "text",
+     "unit_he": "text"
+    }
+   ],
    "expected_agorot": 1,
    "expected_lines": [
     {
@@ -123,6 +155,8 @@
      "price_agorot": 1,
      "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
      "total_agorot": 1,
+     "unit_en": "text",
+     "unit_he": "text",
      "units": 1
     }
    ],
@@ -141,6 +175,8 @@
      "price_agorot": 1,
      "product_id": "6f1d1c1e-0000-4000-8000-000000000001",
      "total_agorot": 1,
+     "unit_en": "text",
+     "unit_he": "text",
      "units": 1
     }
    ],

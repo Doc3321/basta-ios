@@ -265,6 +265,8 @@ enum ControlRoute: Hashable {
     case transfers
     /// העברת זרים (`ManualTransferView`): from a stand to another now, optionally preset.
     case manualTransfer(from: UUID?, to: UUID?)
+    /// היסטוריית העברות (`TransferHistoryView`): the day's transfers with "בטל העברה".
+    case transferHistory
     case closes
     case stand(UUID)
     /// ניהול מלאי לדוכן (`StandSupplyView`).
@@ -295,6 +297,7 @@ struct ControlDestination: View {
         case .transfers: StandTransfersView(model: scope.control)
         case .manualTransfer(let from, let to):
             ManualTransferScreen(model: ManualTransferModel(api: app.api, from: from, to: to))
+        case .transferHistory: TransferHistoryView()
         case .closes: ClosesReviewView(model: scope.ops).background(Backdrop()).navigationTitle(Text("ops.closes"))
         case .stand(let id): StandDetailView(model: StandDetailModel(api: app.api, branchID: id))
         case .standSupply(let id): StandSupplyScreen(branchID: id)

@@ -827,6 +827,21 @@ public final class StockIssueModel {
         quantities[product] = max(0, min(value, 10_000))
     }
 
+    /// The last order ("כמו פעם שעברה") for the chosen worker and stand, nil until asked.
+    public private(set) var lastIssue: LastIssueOut?
+
+    /// Reads the last order for the chosen worker and stand (nothing sent).
+    public func loadLastIssue() async {
+        guard let worker, let stand else { lastIssue = nil; return }
+        lastIssue = try? await api.send(API.getLastIssue(worker: worker, branch: stand))
+    }
+
+    /// Fills the grid with the last order (products still on the grid only); editable after.
+    public func repeatLastIssue() {
+        guard let lastIssue else { return }
+        quantities = PackLogic.repeatLast(lastIssue.lines, products: Set(products.map(\.productId)))
+    }
+
     public func pick(worker id: UUID?) {
         worker = id
         branch = nil

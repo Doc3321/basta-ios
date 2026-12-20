@@ -304,6 +304,8 @@ private struct EmployeeJoinHost: View {
                     .buttonStyle(.borderless)
             }
         }
+        // The invite's number is filled in: the code goes out as the link opens.
+        .autoSendCode(for: AutoSend.mobile(model.phone, when: !model.sent)) { await model.start() }
     }
 }
 
@@ -368,6 +370,8 @@ private struct PartnerJoinHost: View {
                     .buttonStyle(.borderless)
             }
         }
+        // The code goes to the invited number as the link opens.
+        .autoSendCode(for: model.sent ? nil : model.token) { await model.start() }
     }
 }
 
@@ -425,6 +429,8 @@ private struct TeamJoinHost: View {
             AuthHint(text: Text("signIn.team.closedNote"))
         }
         AuthPhoneField(title: "employee.phone", text: $model.phone, disabled: model.sent)
+            // The whole number typed: the code goes out by itself.
+            .autoSendCode(for: AutoSend.mobile(model.phone, when: !model.sent)) { await model.sendCode() }
         if model.sent {
             if let hint = model.hint {
                 AuthHint(text: Text("signIn.team.sent \(Bidi.ltr(hint))"))
@@ -485,6 +491,8 @@ private struct TeamJoinHost: View {
             Button("signIn.team.back") { model.backToDetails() }
                 .buttonStyle(.glass)
                 .frame(maxWidth: .infinity)
+                // "Next" leads here: the code goes out at once.
+                .autoSendCode(for: AutoSend.mobile(model.phone, when: model.hint == nil)) { await model.sendCode() }
         case .done:
             AuthDoneCard(title: Text("signIn.team.doneTitle"), message: Text("signIn.team.doneBody \(invite.businessName)"),
                          symbol: "clock.fill")

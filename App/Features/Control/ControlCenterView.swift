@@ -24,6 +24,7 @@ struct ControlCenterContent: View {
     @State private var proof: ProofPick?
     @State private var bell = false
     @State private var showLeft = false
+    @State private var showSold = false
     /// "עוד נתונים": the secondary tiles, the map, the latest alerts and the tills.
     @State private var moreOpen = false
     /// A route an action pushes (the links push by value).
@@ -112,6 +113,11 @@ struct ControlCenterContent: View {
         }
         .sheet(item: $suggestion) { s in
             TransferSuggestionSheet(model: model, suggestion: s)
+        }
+        .sheet(isPresented: $showSold) {
+            if let c = model.control {
+                SoldTodaySheet(control: c, unit: c.thresholds.unit(locale: AppLocale.current.rawValue))
+            }
         }
         .sheet(isPresented: $showLeft) {
             if let c = model.control {
@@ -266,6 +272,31 @@ struct ControlCenterContent: View {
                     label: Text("control.leftLabel \(unit)"),
                     detail: c.bunchesSupplied > 0 ? Text("control.ofSupplied \(c.bunchesSupplied)") : Text("control.status.none"),
                     accent: AccentHue.teal.color, symbol: "shippingbox")
+            }
+            if let groups = c.inventory?.byUnit, groups.count > 1 {
+                // Strawberry boxes and bunches apart: one line per counting word.
+                GridRow {
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        ForEach(groups) { g in
+                            Text("control.unitTotals \(g.unit(locale: AppLocale.current.rawValue)) \(g.sold ?? 0) \(g.supplied ?? 0) \(g.left ?? 0)")
+                                .font(.subheadline).monospacedDigit()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Space.s3)
+                    .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+                    .gridCellColumns(2)
+                }
+            }
+            GridRow {
+                // "מה נמכר היום": each product sold, in its own word (strawberries apart).
+                Button { showSold = true } label: {
+                    Label("control.soldOpen", systemImage: "chart.bar")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.glass)
+                .gridCellColumns(2)
             }
             GridRow {
                 StatTile(
@@ -912,6 +943,70 @@ struct PendingTransferRow: View {
 /// "שווי מה שנשאר" opened: each product's units left now × its list price, the total (the
 /// server's `remaining_lines`, the same numbers as the tile), how "left" is counted from the
 /// stock given out, and the stands from the most stock worth to the least.
+/// "מה נמכר היום" (the web's `SoldSheet`): units sold per product in its own word, totals per
+/// word with the business's first, and each product's day (cash / Bit / PayBox, the counting
+/// word) one tap away.
+struct SoldTodaySheet: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.fmt) private var fmt
+    let control: ControlOut
+    let unit: String
+    @State private var products: [ProductCardOut] = []
+    @State private var day: ProductDayTarget?
+
+    private var locale: String { AppLocale.current.rawValue }
+
+    var body: some View {
+        let words = Dictionary(products.map { ($0.productId, (he: $0.unitHe, en: $0.unitEn)) },
+                               uniquingKeysWith: { a, _ in a })
+        let lines = SoldSummary.lines(control.soldLines ?? [], words: words, locale: locale, fallback: unit)
+        let totals = SoldSummary.byWord(lines, business: unit)
+        NavigationStack {
+            List {
+                Section {
+                    if totals.isEmpty {
+                        Text("control.salesNone").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(totals, id: \.word) { t in
+                        Text("control.soldWord \(t.units) \(t.word)")
+                            .font(.title2.weight(.bold)).monospacedDigit()
+                    }
+                } footer: {
+                    Text("control.soldHow")
+                }
+                if !lines.isEmpty {
+                    Section {
+                        ForEach(lines) { l in
+                            Button {
+                                day = ProductDayTarget(id: l.line.productId, branch: nil)
+                            } label: {
+                                HStack {
+                                    Text(l.line.name(locale: locale)).lineLimit(1)
+                                    Spacer(minLength: Space.s2)
+                                    Text("control.soldLine \(l.line.units) \(l.word) \(fmt.money(l.line.totalAgorot))")
+                                        .monospacedDigit()
+                                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                                }
+                                .foregroundStyle(BrandColor.ink)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(Text("control.soldTitle"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.close") { dismiss() }
+                }
+            }
+            .task { products = (try? await app.api.send(API.listStallControlProducts())) ?? [] }
+            .sheet(item: $day) { t in ProductDayView(target: t) }
+        }
+    }
+}
+
 struct RemainingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.fmt) private var fmt

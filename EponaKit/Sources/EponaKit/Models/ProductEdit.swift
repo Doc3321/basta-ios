@@ -20,6 +20,9 @@ public struct ShopProductPatch: Codable, Sendable, Hashable {
     public var posSectionId: UUID?
     public var posSoldOut: Bool?
     public var priceAgorot: Int?
+    /// The word the product is counted in ("קופסאות"); an empty string clears it.
+    public var unitEn: String?
+    public var unitHe: String?
     /// "Set to null" for `category_id` (not set: the key is left out).
     public private(set) var clearsCategory = false
     /// "Set to null" for `pos_section_id`.
@@ -52,6 +55,8 @@ public struct ShopProductPatch: Codable, Sendable, Hashable {
         case posSectionId = "pos_section_id"
         case posSoldOut = "pos_sold_out"
         case priceAgorot = "price_agorot"
+        case unitEn = "unit_en"
+        case unitHe = "unit_he"
     }
 }
 
@@ -67,6 +72,8 @@ extension ShopProductPatch {
         posSectionId = try c.decodeIfPresent(UUID.self, forKey: .posSectionId)
         posSoldOut = try c.decodeIfPresent(Bool.self, forKey: .posSoldOut)
         priceAgorot = try c.decodeIfPresent(Int.self, forKey: .priceAgorot)
+        unitEn = try c.decodeIfPresent(String.self, forKey: .unitEn)
+        unitHe = try c.decodeIfPresent(String.self, forKey: .unitHe)
         clearsCategory = c.contains(.categoryId) && categoryId == nil
         clearsSection = c.contains(.posSectionId) && posSectionId == nil
     }
@@ -90,5 +97,7 @@ extension ShopProductPatch {
         }
         try c.encodeIfPresent(posSoldOut, forKey: .posSoldOut)
         try c.encodeIfPresent(priceAgorot, forKey: .priceAgorot)
+        try c.encodeIfPresent(unitEn, forKey: .unitEn)
+        try c.encodeIfPresent(unitHe, forKey: .unitHe)
     }
 }

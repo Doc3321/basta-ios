@@ -13298,6 +13298,924 @@
         }
       }
     },
+    "control.pack.buckets %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דליים · %1$lld בכל דלי = %2$lld יחידות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buckets · %1$lld in each = %2$lld units"
+          }
+        }
+      }
+    },
+    "control.pack.cartons %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קרטונים · %1$lld בכל קרטון = %2$lld יחידות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartons · %1$lld in each = %2$lld units"
+          }
+        }
+      }
+    },
+    "control.productDay.boxes": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קופסאות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boxes"
+          }
+        }
+      }
+    },
+    "control.productDay.countedIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נספר ב־"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counted in"
+          }
+        }
+      }
+    },
+    "control.productDay.countedInHow": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצר שנספר במילה אחרת (למשל תותים בקופסאות) מוצג בנפרד בדף הבית ולא נכנס לסכום הזרים."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A product counted in another word (strawberries in boxes, say) shows apart on the home screen and never adds into the bunches."
+          }
+        }
+      }
+    },
+    "control.productDay.customWord": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מילה אחרת (למשל סלסלות)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another word (baskets, say)"
+          }
+        }
+      }
+    },
+    "control.productDay.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה נמכר היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold today"
+          }
+        }
+      }
+    },
+    "control.productDay.openFor %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה נמכר היום מ%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What %@ sold today"
+          }
+        }
+      }
+    },
+    "control.productDay.saveWord": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמור"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "control.productDay.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ today"
+          }
+        }
+      }
+    },
+    "control.productDay.soldOf %lld %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמכרו %1$lld מתוך %2$lld %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sold out of %2$lld %3$@"
+          }
+        }
+      }
+    },
+    "control.productDay.left %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נשארו %1$lld %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@ left"
+          }
+        }
+      }
+    },
+    "control.productDay.money": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כסף שנכנס מהמוצר הזה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money from this product"
+          }
+        }
+      }
+    },
+    "control.productDay.noSales": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין לא נמכר היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing sold yet today"
+          }
+        }
+      }
+    },
+    "control.productDay.held %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתוך זה %@ בביט/פייבוקס שעוד מחכים לאישור קבלה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of which %@ by Bit/PayBox still waiting for the receipt check"
+          }
+        }
+      }
+    },
+    "control.productDay.sales %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מכירות היום עם המוצר: %lld · מכירה עם כמה מוצרים מתחלקת לפי מחיר השורות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales with it today: %lld · a sale with several products is shared by line price"
+          }
+        }
+      }
+    },
+    "control.productDay.byStand": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפי דוכן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By stand"
+          }
+        }
+      }
+    },
+    "control.productDay.standLine %lld %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נמכרו %1$lld מתוך %2$lld %3$@ · %4$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sold of %2$lld %3$@ · %4$@"
+          }
+        }
+      }
+    },
+    "control.productDay.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא הצלחנו לטעון. משכו למטה לנסות שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load. Pull down to try again."
+          }
+        }
+      }
+    },
+    "control.salesNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין מכירות היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sales yet today"
+          }
+        }
+      }
+    },
+    "control.soldHow": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל מוצר נספר במילה שלו, כך שתותים לא נכנסים לזרים. לחיצה על מוצר מראה מזומן, ביט ופייבוקס שלו."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each product counts in its own word, so strawberries never add up into bunches. Tap a product for its cash, Bit and PayBox."
+          }
+        }
+      }
+    },
+    "control.soldLine %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@ · %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "control.soldOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה נמכר היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold today"
+          }
+        }
+      }
+    },
+    "control.soldTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה נמכר היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold today"
+          }
+        }
+      }
+    },
+    "control.soldWord %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "control.transferHistory.blocked.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היום נסגר באחד הדוכנים. פותחים אותו מחדש כדי לבטל"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The day is closed at one of the stands. Reopen it to undo"
+          }
+        }
+      }
+    },
+    "control.transferHistory.blocked.late": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לבטל רק העברות של היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only today's transfers can be undone"
+          }
+        }
+      }
+    },
+    "control.transferHistory.blocked.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחד הדוכנים לא בניהול שלך"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the stands isn't yours to manage"
+          }
+        }
+      }
+    },
+    "control.transferHistory.blocked.sold": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חלק מהמלאי כבר נמכר או עבר הלאה בדוכן שקיבל, אז אי אפשר להחזיר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some of it was already sold or moved on at the receiving stand, so it can't come back"
+          }
+        }
+      }
+    },
+    "control.transferHistory.by %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אישר/ה: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved by %@"
+          }
+        }
+      }
+    },
+    "control.transferHistory.confirmBody %lld %@ %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@ יחזרו %3$@ %4$@, בדיוק כמו לפני ההעברה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld %2$@ go back from %3$@ to %4$@, exactly as before the transfer."
+          }
+        }
+      }
+    },
+    "control.transferHistory.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לבטל את ההעברה?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo this transfer?"
+          }
+        }
+      }
+    },
+    "control.transferHistory.confirmUndo": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כן, בטל"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, undo"
+          }
+        }
+      }
+    },
+    "control.transferHistory.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עוד לא היו העברות היום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transfers yet today"
+          }
+        }
+      }
+    },
+    "control.transferHistory.keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השאר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        }
+      }
+    },
+    "control.transferHistory.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היסטוריית העברות וביטול"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer history and undo"
+          }
+        }
+      }
+    },
+    "control.transferHistory.source.auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברה אוטומטית"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic transfer"
+          }
+        }
+      }
+    },
+    "control.transferHistory.source.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברה ידנית"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual transfer"
+          }
+        }
+      }
+    },
+    "control.transferHistory.source.request": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בקשת מלאי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock request"
+          }
+        }
+      }
+    },
+    "control.transferHistory.source.suggestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המלצה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion"
+          }
+        }
+      }
+    },
+    "control.transferHistory.status.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא בוצעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not made"
+          }
+        }
+      }
+    },
+    "control.transferHistory.status.moved": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עבר"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved"
+          }
+        }
+      }
+    },
+    "control.transferHistory.status.undone": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בוטלה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone"
+          }
+        }
+      }
+    },
+    "control.transferHistory.status.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממתינה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        }
+      }
+    },
+    "control.transferHistory.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל ההעברות של היום. העברה שנלחצה בטעות אפשר לבטל, והמלאי חוזר בדיוק למקום."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every transfer of today. One tapped by mistake can be undone, and the stock goes back exactly where it was."
+          }
+        }
+      }
+    },
+    "control.transferHistory.summary %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld העברות היום · %2$lld יחידות עברו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld transfers today · %2$lld units moved"
+          }
+        }
+      }
+    },
+    "control.transferHistory.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היסטוריית העברות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer history"
+          }
+        }
+      }
+    },
+    "control.transferHistory.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בטל העברה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo transfer"
+          }
+        }
+      }
+    },
+    "control.transferHistory.undoneAt %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בוטלה ב־%1$@ %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone at %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "control.transferHistory.undoneToast": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההעברה בוטלה והמלאי חזר למקומו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer undone, the stock is back where it was"
+          }
+        }
+      }
+    },
+    "control.unitTotals %@ %lld %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: נמכרו %2$lld מתוך %3$lld · נשארו %4$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld sold of %3$lld · %4$lld left"
+          }
+        }
+      }
+    },
+    "control.pack.lastTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כמו פעם שעברה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as last time"
+          }
+        }
+      }
+    },
+    "control.pack.lastTimeNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עדיין הזמנה קודמת לחזור עליה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No earlier order to repeat yet."
+          }
+        }
+      }
+    },
+    "control.pack.lastTimeOf %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מילאנו את ההזמנה מ־%@. אפשר לשנות לפני השליחה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filled in from %@. Change anything before sending."
+          }
+        }
+      }
+    },
     "control.pendingLine %lld %@ %@ %@": {
       "extractionState": "manual",
       "localizations": {

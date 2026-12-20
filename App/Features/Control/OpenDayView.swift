@@ -57,6 +57,23 @@ struct OpenDayView: View {
                 }
             }
             if model.worker != nil && model.stand != nil {
+                // "כמו פעם שעברה": the last order fills the grid, then anything can change.
+                Section {
+                    Button { model.repeatLastIssue() } label: {
+                        Label("control.pack.lastTime", systemImage: "clock.arrow.circlepath")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.glass)
+                    .disabled(model.lastIssue?.lines.isEmpty ?? true)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } footer: {
+                    if let day = model.lastIssue?.day {
+                        Text("control.pack.lastTimeOf \(Bidi.ltr(JerusalemTime.shortDate(day)))")
+                    } else if model.lastIssue != nil {
+                        Text("control.pack.lastTimeNone")
+                    }
+                }
                 Section {
                     StockStepperGrid(model: model)
                         .listRowInsets(EdgeInsets(top: Space.s2, leading: Space.s2, bottom: Space.s2, trailing: Space.s2))
@@ -107,7 +124,10 @@ struct OpenDayView: View {
         }
         .sensoryFeedback(.success, trigger: sent)
         .task { await model.load() }
-        .task(id: lockKey) { await model.loadLock() }
+        .task(id: lockKey) {
+            await model.loadLock()
+            await model.loadLastIssue()
+        }
     }
 
     /// The day-lock read follows the chosen worker and stand.
@@ -259,6 +279,18 @@ struct StockStepperTile: View {
 
     private var locale: String { AppLocale.current.rawValue }
 
+    /// The number on the tile: whole packs for a product that has one, else units.
+    private var shown: Int {
+        guard let pack = product.pack else { return quantity }
+        return PackLogic.packs(in: quantity, size: pack.size)
+    }
+
+    /// Units after one tap: a whole pack for a product that has one, else one unit.
+    private func step(_ by: Int) -> Int {
+        guard let pack = product.pack else { return quantity + by }
+        return PackLogic.units(forPacks: shown + by, current: quantity, size: pack.size)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .top, spacing: Space.s2) {
@@ -270,22 +302,35 @@ struct StockStepperTile: View {
                 Spacer(minLength: 0)
             }
             HStack(spacing: Space.s2) {
-                Button { set(quantity - 1) } label: {
+                Button { set(step(-1)) } label: {
                     Image(systemName: "minus").frame(width: 44, height: 44)
                 }
                 .buttonStyle(.glass)
                 .disabled(quantity <= 0)
                 .accessibilityLabel(Text("control.openDay.less"))
-                Text(String(quantity))
+                Text(String(shown))
                     .font(.system(.title2, design: .rounded).weight(.semibold))
                     .monospacedDigit()
                     .frame(maxWidth: .infinity)
                     .contentTransition(.numericText())
-                Button { set(quantity + 1) } label: {
+                Button { set(step(1)) } label: {
                     Image(systemName: "plus").frame(width: 44, height: 44)
                 }
                 .buttonStyle(.glass)
                 .accessibilityLabel(Text("control.openDay.more"))
+            }
+            // A product that comes in buckets/cartons counts in them; what is sent stays units.
+            if let pack = product.pack {
+                Group {
+                    if pack.unit == "carton" {
+                        Text("control.pack.cartons \(pack.size) \(quantity)")
+                    } else {
+                        Text("control.pack.buckets \(pack.size) \(quantity)")
+                    }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(BrandColor.meadow)
+                .monospacedDigit()
             }
         }
         .padding(Space.s3)
