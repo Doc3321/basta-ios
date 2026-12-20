@@ -452,8 +452,7 @@ struct ProductEditorForm: View {
             HStack {
                 TextField("catalog.price", text: $model.form.priceText)
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
+                    .ltrInput(.leading)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }
             Picker("catalog.category", selection: $model.form.categoryId) {
@@ -483,7 +482,7 @@ struct ProductEditorForm: View {
         LabeledContent(title) {
             TextField(placeholder, text: text)
                 .keyboardType(keyboard)
-                .multilineTextAlignment(.trailing)
+                .ltrInput(.trailing)
                 .monospacedDigit()
                 .frame(maxWidth: 140)
         }
@@ -663,10 +662,9 @@ private struct ChoiceRowView: View {
             TextField("catalog.choice", text: $choice.nameHe)
             TextField("catalog.delta", text: $choice.deltaText)
                 .keyboardType(.numbersAndPunctuation)
-                .multilineTextAlignment(.trailing)
+                .ltrInput(.trailing)
                 .monospacedDigit()
                 .frame(maxWidth: 90)
-                .environment(\.layoutDirection, .leftToRight)
             Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             if canRemove {
                 Button(role: .destructive, action: remove) {

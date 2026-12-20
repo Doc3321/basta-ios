@@ -257,8 +257,8 @@ struct StandSheet: View {
                         .textContentType(.addressCity)
                     TextField("stand.manage.phone", text: $draft.phone)
                         .keyboardType(.phonePad)
+                        .ltrInput(.leading)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
                 }
                 Section {
                     Toggle("stand.manage.active", isOn: $draft.active)

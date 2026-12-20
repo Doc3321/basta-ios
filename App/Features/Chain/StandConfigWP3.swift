@@ -145,9 +145,11 @@ struct StandPlaceSection: View {
                 HStack(spacing: Space.s3) {
                     TextField("stand.place.lat", text: $latText)
                         .keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                         .onSubmit { readTyped() }
                     TextField("stand.place.lng", text: $lngText)
                         .keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                         .onSubmit { readTyped() }
                 }
                 .environment(\.layoutDirection, .leftToRight)

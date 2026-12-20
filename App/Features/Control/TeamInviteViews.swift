@@ -296,9 +296,8 @@ struct TeamDraftRow: View {
             }
             TextField("control.team.phone", text: $row.phone)
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 .monospacedDigit()
             HStack(spacing: Space.s2) {
                 if !stands.isEmpty {

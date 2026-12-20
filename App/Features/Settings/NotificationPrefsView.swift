@@ -110,9 +110,8 @@ struct NotificationPrefsView: View {
                 get: { model.draft.whatsappPhone ?? "" },
                 set: { model.draft.whatsappPhone = $0 }), prompt: Text(verbatim: "050-000-0000"))
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             if NotificationPrefsLogic.needsNumber(model.draft) {
                 Label("notifications.prefs.needsNumber", systemImage: "exclamationmark.circle")
                     .font(.footnote)

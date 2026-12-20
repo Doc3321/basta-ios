@@ -138,7 +138,7 @@ struct HandoverFlowView: View {
                 get: { model.incomingCashText.isEmpty ? HandoverMath.cashInput(h.cashCountedAgorot) : model.incomingCashText },
                 set: { model.incomingCashText = $0 }))
                 .keyboardType(.decimalPad)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrInput(.leading)
         } footer: {
             Text("handover.cashCountedBy \(h.fromName) \(fmt.money(h.cashCountedAgorot))")
         }
@@ -159,6 +159,7 @@ struct HandoverFlowView: View {
                 }
                 SecureField("handover.pin", text: $model.incomingPin)
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                     .textContentType(.oneTimeCode)
             } else {
                 Text("handover.confirmBySession").font(.footnote).foregroundStyle(BrandColor.inkMuted)
@@ -241,7 +242,7 @@ struct HandoverFlowView: View {
         Section {
             TextField("handover.cash", text: $model.cashText)
                 .keyboardType(.decimalPad)
-                .environment(\.layoutDirection, .leftToRight)
+                .ltrInput(.leading)
             if let cash = model.cashAgorot, cash != p.cashExpectedAgorot {
                 Text("handover.cashGap \(fmt.signedMoney(cash - p.cashExpectedAgorot))").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
@@ -275,6 +276,7 @@ struct HandoverFlowView: View {
             if model.mode == .till {
                 SecureField("handover.pinOf \(p.workerName)", text: $model.pin)
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                     .textContentType(.oneTimeCode)
             } else {
                 Text("handover.confirmBySession").font(.footnote).foregroundStyle(BrandColor.inkMuted)

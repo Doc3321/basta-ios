@@ -57,7 +57,10 @@ final class AppModel {
         let api = APIClient(
             environment: environment,
             transport: transport,
-            locale: { Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true ? "en" : "he" },
+            locale: {
+                ReviewAccount.englishForced || Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true
+                    ? "en" : "he"
+            },
             onUnauthenticated: { relay.fire() })
         let queue = AppModel.makeQueue(store: store)
         let proofQueue = AppModel.makeQueue(store: store, name: "proof-queue.sealed")

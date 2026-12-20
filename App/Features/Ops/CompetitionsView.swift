@@ -408,6 +408,7 @@ struct CompetitionForm: View {
                         text: Binding(get: { bonusFields[i] }, set: { bonusFields[i] = $0 }),
                         prompt: Text("competitions.form.prizeOptional"))
                         .keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                         .monospacedDigit()
                 }
             } header: {
@@ -453,10 +454,10 @@ struct CompetitionForm: View {
             Section {
                 TextField("competitions.form.target", text: $targetText)
                     .keyboardType(CompetitionLogic.isMoney(metric) ? .decimalPad : .numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
                 TextField("competitions.form.dailyGoal", text: $dailyText)
                     .keyboardType(CompetitionLogic.isMoney(metric) ? .decimalPad : .numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
             } footer: {
                 if targetMissing {
                     Text("competitions.form.targetRequired").foregroundStyle(BrandColor.danger)

@@ -355,7 +355,7 @@ struct MenuTileSheet: View {
             Section {
                 TextField("menu.price", text: $price)
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
                 Picker("menu.section", selection: $draft.sectionId) {
                     Text("menu.unplaced").tag(UUID?.none)
                     ForEach(model.sections) { s in Text(s.name(locale: AppLocale.current.rawValue)).tag(UUID?.some(s.id)) }
@@ -372,7 +372,7 @@ struct MenuTileSheet: View {
                 TextField("menu.sku", text: text(\.sku)).environment(\.layoutDirection, .leftToRight)
                 TextField("menu.barcode", text: text(\.barcode))
                     .keyboardType(.numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
@@ -459,7 +459,7 @@ struct ComboSheet: View {
             Section {
                 TextField("menu.combo.price", text: $price)
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
                 if list > 0 {
                     Text("menu.combo.listTotal \(fmt.money(list))").font(.footnote)
                     if priceAgorot > 0 && priceAgorot < list {

@@ -33,8 +33,12 @@ final class AppLock {
         backgroundedAt = Date()
     }
 
+    /// The App Store review account is never locked (`ReviewAccount`): reviewers can't pass
+    /// Face ID on our behalf.
+    var exempt = false
+
     func willEnterForeground() {
-        guard enabled, let since = backgroundedAt else { return }
+        guard enabled, !exempt, let since = backgroundedAt else { return }
         if Date().timeIntervalSince(since) > Self.grace { locked = true }
         backgroundedAt = nil
     }

@@ -263,9 +263,8 @@ struct AddPartnerSheet: View {
                 .textContentType(.name)
             TextField("partners.phonePlaceholder", text: $model.phone)
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } footer: {
             Text("partners.phoneHint")
         }
@@ -368,8 +367,8 @@ struct ReverifySheet: View {
                     }
                     TextField("deleteAccount.code", text: $step.code)
                         .keyboardType(.numberPad)
+                        .ltrInput(.leading)
                         .textContentType(.oneTimeCode)
-                        .environment(\.layoutDirection, .leftToRight)
                     if step.hasSms {
                         Button("deleteAccount.sendCode", systemImage: "message") { Task { await step.sendCode() } }
                             .autoSendCode(for: step.smsHint == nil ? "reverify" : nil) { await step.sendCode() }

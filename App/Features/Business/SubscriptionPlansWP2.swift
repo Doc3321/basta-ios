@@ -185,6 +185,7 @@ struct SubscriptionPlanSheet: View {
             Section {
                 TextField("subscriptions.plan.price", text: $price)
                     .keyboardType(.decimalPad)
+                    .ltrInput(.leading)
                     .monospacedDigit()
             } footer: {
                 if showErrors && priceAgorot == nil {

@@ -92,8 +92,10 @@ struct ManualDocumentSheet: View {
                 }
                 TextField("invoices.manual.vatId", text: Binding(get: { vatId }, set: { vatId = QuoteBuilderRules.vatId($0) }))
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                 TextField("invoices.manual.email", text: $email)
                     .keyboardType(.emailAddress)
+                    .ltrInput(.leading)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             } footer: {
@@ -107,8 +109,10 @@ struct ManualDocumentSheet: View {
                             TextField("invoices.manual.qty", text: Binding(
                                 get: { line.quantity }, set: { line.quantity = QuoteBuilderRules.digits($0, max: 6) }))
                                 .keyboardType(.numberPad)
+                                .ltrInput(.leading)
                                 .frame(maxWidth: 70)
                             TextField("invoices.manual.price", text: $line.price).keyboardType(.decimalPad)
+                                .ltrInput(.leading)
                             Spacer(minLength: Space.s2)
                             Text(fmt.money(line.totalAgorot)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
                         }
@@ -356,10 +360,13 @@ private struct InvoicingBusinessSection: View {
             TextField("invoices.settings.vatId", text: Binding(
                 get: { model.vatId }, set: { model.vatId = QuoteBuilderRules.vatId($0) }))
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
             TextField("invoices.settings.address", text: $model.address)
             TextField("invoices.settings.phone", text: $model.phone).keyboardType(.phonePad)
+                .ltrInput(.leading)
             TextField("invoices.settings.email", text: $model.email)
                 .keyboardType(.emailAddress)
+                .ltrInput(.leading)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             TextField("invoices.settings.footer", text: $model.footer)

@@ -193,7 +193,7 @@ struct GoalSettingsView: View {
                 TextField(model.metric == .sales ? LocalizedStringKey("goals.targetSalesField") : LocalizedStringKey("goals.target"),
                           text: $model.amount)
                     .keyboardType(model.metric == .sales ? .decimalPad : .numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
                 TextField("goals.reward", text: $model.reward, prompt: Text("goals.rewardHint"))
                 Button {
                     Task { saved = await model.save() }

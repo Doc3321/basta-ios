@@ -176,9 +176,8 @@ struct AccountSettingsView: View {
     private var phoneForm: some View {
         TextField("settings.signinPhone.phone", text: $model.phone)
             .keyboardType(.phonePad)
+            .ltrInput(.leading)
             .textContentType(.telephoneNumber)
-            .environment(\.layoutDirection, .leftToRight)
-            .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             .disabled(model.sentHint != nil)
             // The whole number typed: the confirmation code goes out by itself.
             .autoSendCode(for: AutoSend.mobile(model.phone, when: model.sentHint == nil)) { await model.sendCode() }
@@ -187,9 +186,8 @@ struct AccountSettingsView: View {
             TextField("settings.signinPhone.code", text: Binding(
                 get: { model.code }, set: { model.code = AccountRules.cleanCode($0) }))
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
                 .textContentType(.oneTimeCode)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 .monospacedDigit()
         }
         if let problem = model.problem(.phone) {

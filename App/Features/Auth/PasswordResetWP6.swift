@@ -55,9 +55,9 @@ private struct PasswordResetHost: View {
         TextField("signIn.forgot.identifier", text: $model.identifier)
             .textContentType(.username)
             .keyboardType(.emailAddress)
+            .ltrInput(.leading)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .environment(\.layoutDirection, .leftToRight)
             .submitLabel(.send)
             .onSubmit { Task { await model.requestCode() } }
             .fieldStyle()

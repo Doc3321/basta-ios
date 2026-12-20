@@ -360,8 +360,7 @@ struct OpsSettingsView: View {
             HStack(spacing: Space.s1) {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

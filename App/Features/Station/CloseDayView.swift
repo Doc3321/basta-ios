@@ -95,9 +95,8 @@ struct CloseDayView: View {
                             get: { cash[m] ?? "" },
                             set: { cash[m] = $0; model.reported[m] = Money.parse($0) ?? 0 }))
                             .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
+                            .ltrInput(.trailing)
                             .frame(maxWidth: 120)
-                            .environment(\.layoutDirection, .leftToRight)
                     }
                     let gap = model.gaps[m] ?? 0
                     if (cash[m] ?? "").isEmpty == false || gap != 0 {
@@ -332,7 +331,7 @@ struct ExpenseSheet: View {
             Form {
                 TextField("close.amount", text: $amount)
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ltrInput(.leading)
                 Picker("expense.category", selection: $category) {
                     Text("expense.choose").tag("")
                     ForEach(Self.categories, id: \.key) { c in Text(c).tag(String(localized: c)) }

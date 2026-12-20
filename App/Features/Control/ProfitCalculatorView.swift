@@ -216,6 +216,7 @@ struct ProfitCalculatorView: View {
             }
             TextField("control.profit.extra", text: $model.extraText)
                 .keyboardType(.decimalPad)
+                .ltrInput(.leading)
                 .monospacedDigit()
         } footer: {
             Text(model.extraInvalid ? LocalizedStringKey("control.profit.costInvalid") : LocalizedStringKey("control.profit.extraHint"))
@@ -452,6 +453,7 @@ private struct ProfitProductRow: View {
                         Text("control.profit.costLabel \(name)")
                     }
                     .keyboardType(.decimalPad)
+                    .ltrInput(.leading)
                     .monospacedDigit()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityLabel(Text("control.profit.costLabel \(name)"))
@@ -616,6 +618,7 @@ private struct PriceListSheet: View {
             Text(title).font(.caption).foregroundStyle(BrandColor.inkMuted)
             TextField(text: text) { Text(title) }
                 .keyboardType(.decimalPad)
+                .ltrInput(.leading)
                 .monospacedDigit()
                 .textFieldStyle(.roundedBorder)
                 .accessibilityLabel(Text(verbatim: name) + Text(verbatim: ", ") + Text(title))
@@ -646,6 +649,7 @@ private struct DailyWagesSheet: View {
                     if editable {
                         TextField("control.profit.dailyWage", text: $model.dailyWage)
                             .keyboardType(.decimalPad)
+                            .ltrInput(.leading)
                             .monospacedDigit()
                     } else {
                         LabeledContent("control.profit.dailyWage") {
@@ -730,8 +734,8 @@ private struct DailyWagesSheet: View {
                     Text("control.profit.wageDefault \(fmt.money(business))")
                 }
                 .keyboardType(.decimalPad)
+                .ltrInput(.trailing)
                 .monospacedDigit()
-                .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 140)
                 .accessibilityLabel(Text(verbatim: w.name))
             } label: {

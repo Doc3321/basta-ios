@@ -271,13 +271,13 @@ private struct OwnNumberSheet: View {
                     VStack(alignment: .leading, spacing: Space.s1) {
                         TextField("settings.whatsapp.phoneNumberId", text: $model.phoneNumberId)
                             .keyboardType(.numberPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrInput(.leading)
                         Text("settings.whatsapp.phoneNumberIdHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
                         TextField("settings.whatsapp.displayPhone", text: $model.displayPhone)
                             .keyboardType(.phonePad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrInput(.leading)
                         Text("settings.whatsapp.displayPhoneHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                     VStack(alignment: .leading, spacing: Space.s1) {
