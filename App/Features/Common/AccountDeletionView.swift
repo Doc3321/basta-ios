@@ -119,8 +119,8 @@ struct AccountDeletionView: View {
             }
             TextField("deleteAccount.code", text: $code)
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
                 .textContentType(.oneTimeCode)
-                .environment(\.layoutDirection, .leftToRight)
             if m.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await m.sendCode() } }
                     .autoSendCode(for: m.smsHint == nil ? "reverify" : nil) { await m.sendCode() }

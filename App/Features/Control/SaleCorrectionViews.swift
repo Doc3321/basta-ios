@@ -302,6 +302,7 @@ struct SaleDraftSections: View {
             HStack {
                 TextField("sale.edit.amount", text: $editor.draft.amount)
                     .keyboardType(.decimalPad)
+                    .ltrInput(.leading)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }
             .frame(minHeight: 44)
@@ -407,7 +408,7 @@ struct SaleDraftSections: View {
             HStack(spacing: Space.s1) {
                 TextField("sale.edit.unitPrice", text: text)
                     .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .monospacedDigit()
                     .frame(maxWidth: 110)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)

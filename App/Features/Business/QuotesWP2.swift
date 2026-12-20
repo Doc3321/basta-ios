@@ -214,15 +214,18 @@ struct QuoteBuilderView: View {
                 .textContentType(.name)
             TextField("quotes.builder.phone", text: $model.contactPhone)
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
             TextField("quotes.builder.email", text: $model.contactEmail)
                 .keyboardType(.emailAddress)
+                .ltrInput(.leading)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             TextField("quotes.builder.company", text: $model.companyName)
             TextField("quotes.builder.companyVatId", text: Binding(
                 get: { model.companyVatId }, set: { model.companyVatId = QuoteBuilderRules.vatId($0) }))
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
         }
     }
 
@@ -298,10 +301,12 @@ private struct QuoteLineEditor: View {
                 TextField("quotes.builder.qty", text: Binding(
                     get: { line.quantity }, set: { line.quantity = QuoteBuilderRules.digits($0, max: 6) }))
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                     .frame(maxWidth: 70)
                     .monospacedDigit()
                 TextField("quotes.builder.unitPrice", text: $line.price)
                     .keyboardType(.decimalPad)
+                    .ltrInput(.leading)
                     .monospacedDigit()
                 Spacer(minLength: Space.s2)
                 Text(fmt.money(line.totalAgorot)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
@@ -324,7 +329,7 @@ private struct QuoteFeesSection: View {
                 TextField("30", text: Binding(
                     get: { model.depositPct }, set: { model.depositPct = QuoteBuilderRules.digits($0, max: 3) }))
                     .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .monospacedDigit()
             }
             Toggle("quotes.builder.hasValidUntil", isOn: WP2Time.isSet($model.validUntil, fallback: JerusalemTime.adding(days: 14, to: JerusalemTime.today())))
@@ -341,7 +346,7 @@ private struct QuoteFeesSection: View {
         LabeledContent(title) {
             TextField("₪", text: text)
                 .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
+                .ltrInput(.trailing)
                 .monospacedDigit()
         }
     }
@@ -544,6 +549,7 @@ private struct QuoteDescribeSheet: View {
             Section {
                 TextField("quotes.builder.describePlaceholder", text: $text, axis: .vertical).lineLimit(3...8)
                 TextField("quotes.builder.budget", text: $budget).keyboardType(.decimalPad)
+                    .ltrInput(.leading)
             } header: {
                 Text("quotes.builder.describeField")
             } footer: {

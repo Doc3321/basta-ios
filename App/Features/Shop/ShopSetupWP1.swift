@@ -445,7 +445,7 @@ private struct SlotsSection: View {
                     LabeledContent("shopSetup.capacity") {
                         TextField("shopSetup.noLimit", text: $slot.capacityText)
                             .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
+                            .ltrInput(.trailing)
                             .frame(maxWidth: 120)
                     }
                     if slot.endMinute <= slot.startMinute {
@@ -564,7 +564,7 @@ private struct ZoneEditor: View {
             HStack(spacing: Space.s1) {
                 TextField(placeholder, text: text)
                     .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .monospacedDigit()
                     .frame(maxWidth: 110)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
@@ -663,7 +663,7 @@ struct LoyaltyProgramView: View {
                             get: { model.amountText },
                             set: { model.amountText = $0; edited = true }))
                             .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
+                            .ltrInput(.trailing)
                             .monospacedDigit()
                             .frame(maxWidth: 110)
                         Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)

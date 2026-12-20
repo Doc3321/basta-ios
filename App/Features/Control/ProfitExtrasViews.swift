@@ -197,6 +197,7 @@ private struct ProfitEntrySheet: View {
                 Section {
                     TextField("control.profit.entryAmount", text: $amount)
                         .keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                         .monospacedDigit()
                     DatePicker("control.profit.entryDay", selection: Binding(
                         get: { JerusalemTime.start(of: day).addingTimeInterval(12 * 3600) },
@@ -451,6 +452,7 @@ private struct ProfitAssistantQuestion: View {
             HStack(spacing: Space.s2) {
                 TextField("control.profit.assistant.other", text: $text)
                     .keyboardType(.decimalPad)
+                    .ltrInput(.leading)
                     .monospacedDigit()
                     .textFieldStyle(.roundedBorder)
                 Button {

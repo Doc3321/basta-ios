@@ -1269,11 +1269,10 @@ struct WorkerGmailSheet: View {
                 Section {
                     TextField("control.employee.gmailPlaceholder", text: $email)
                         .keyboardType(.emailAddress)
+                        .ltrInput(.leading)
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .environment(\.layoutDirection, .leftToRight)
-                        .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                 } header: {
                     Text("control.employee.gmailLabel \(name)")
                 } footer: {

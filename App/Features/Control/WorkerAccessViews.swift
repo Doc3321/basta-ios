@@ -187,6 +187,7 @@ struct WorkerAccessSection: View {
                 SecureField("control.access.newPin", text: Binding(
                     get: { model.pin }, set: { model.pin = WorkerPin.clean($0) }))
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                     .textContentType(.oneTimeCode)
                     .monospacedDigit()
                     .textFieldStyle(.roundedBorder)

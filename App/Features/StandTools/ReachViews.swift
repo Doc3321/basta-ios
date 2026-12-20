@@ -534,9 +534,11 @@ struct PreorderFormSheet: View {
                         HStack {
                             TextField("preorders.form.from", text: $draft.start)
                                 .keyboardType(.numbersAndPunctuation)
+                                .ltrInput(.leading)
                             Text(verbatim: "–")
                             TextField("preorders.form.to", text: $draft.end)
                                 .keyboardType(.numbersAndPunctuation)
+                                .ltrInput(.leading)
                         }
                         .environment(\.layoutDirection, .leftToRight)
                         ForEach(model.products) { p in

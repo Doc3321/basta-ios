@@ -49,6 +49,28 @@ struct RootView: View {
             if phase == .signedIn { Task { await app.didChangeBusiness() } }
             if phase == .signedOut { app.lock.reset() }
         }
+        // The App Store review account: English and no Face ID lock (`ReviewAccount`).
+        .onChange(of: ReviewKey(me: app.session.me, phase: app.session.phase), initial: true) { _, key in
+            ReviewAccount.follow(key.me, signedOut: key.phase == .signedOut)
+            app.lock.exempt = ReviewAccount.matches(key.me)
+            if app.lock.exempt { app.lock.reset() }
+        }
+        .environment(\.locale, english ? Locale(identifier: "en") : Locale.current)
+        .environment(\.layoutDirection, english ? .leftToRight : layoutDirection)
+        .environment(\.fmt, english ? Fmt(locale: .en) : app.fmt)
+    }
+
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    /// Forced English while the review account is signed in (or kept from its last launch).
+    private var english: Bool {
+        ReviewAccount.matches(app.session.me)
+            || (app.session.phase != .signedOut && app.session.me == nil && ReviewAccount.englishForced)
+    }
+
+    private struct ReviewKey: Equatable {
+        let me: MeOut?
+        let phase: SessionModel.Phase
     }
 }
 

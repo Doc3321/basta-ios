@@ -528,6 +528,7 @@ struct OfficeStaffView: View {
         Section {
             TextField("staff.email", text: $model.email)
                 .keyboardType(.emailAddress)
+                .ltrInput(.leading)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

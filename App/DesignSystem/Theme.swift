@@ -75,7 +75,8 @@ extension AppLocale {
     /// The app's language as SwiftUI resolves it (String Catalogs follow the system / per-app
     /// language setting; Hebrew is the development language).
     static var current: AppLocale {
-        AppLocale(identifier: Bundle.main.preferredLocalizations.first ?? "he")
+        if ReviewAccount.englishForced { return .en }
+        return AppLocale(identifier: Bundle.main.preferredLocalizations.first ?? "he")
     }
 }
 

@@ -29,10 +29,10 @@ struct EmployeeSignInView: View {
                     if session.phoneCodeSent {
                         TextField("employee.code", text: $code)
                             .keyboardType(.numberPad)
+                            .ltrInput(.leading)
                             .textContentType(.oneTimeCode)
                             .font(.system(.title2, design: .rounded).monospacedDigit())
                             .focused($focused)
-                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                             .onChange(of: code) { _, value in
                                 if value.filter(\.isNumber).count == 6 { verify() }
@@ -40,9 +40,9 @@ struct EmployeeSignInView: View {
                     } else {
                         TextField("employee.phone", text: $phone)
                             .keyboardType(.phonePad)
+                            .ltrInput(.leading)
                             .textContentType(.telephoneNumber)
                             .focused($focused)
-                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                     }
                     if let problem = session.problem { ProblemBanner(error: problem) }

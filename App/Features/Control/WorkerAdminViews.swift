@@ -66,9 +66,8 @@ struct MakeOwnerSheet: View {
         Section {
             TextField("control.workerAdmin.phonePlaceholder", text: $model.phone)
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } header: {
             Text("control.workerAdmin.phoneLabel")
         } footer: {
@@ -108,8 +107,8 @@ struct MakeOwnerSheet: View {
             }
             TextField("deleteAccount.code", text: $model.code)
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
                 .textContentType(.oneTimeCode)
-                .environment(\.layoutDirection, .leftToRight)
             if model.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await model.sendCode() } }
                     .autoSendCode(for: model.smsHint == nil ? "reverify" : nil) { await model.sendCode() }

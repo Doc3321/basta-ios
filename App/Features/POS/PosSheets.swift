@@ -93,8 +93,8 @@ struct CartSheet: View {
                 Section {
                     TextField("pos.punchPhone", text: $model.cart.phone)
                         .keyboardType(.phonePad)
+                        .ltrInput(.leading)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
                 } footer: {
                     Text("pos.punchPhoneHint")
                 }
@@ -495,7 +495,7 @@ struct ShiftSheet: View {
                     Section {
                         TextField("shift.countedCash", text: $amount)
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrInput(.leading)
                     } footer: {
                         Text("shift.countHint")
                     }
@@ -503,7 +503,7 @@ struct ShiftSheet: View {
                     Section {
                         TextField("shift.openingFloat", text: $amount)
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrInput(.leading)
                     } footer: {
                         Text("shift.floatHint")
                     }

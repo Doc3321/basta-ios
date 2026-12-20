@@ -368,7 +368,7 @@ struct DiscountSheet: View {
                         .onChange(of: mode) { _, _ in input = "" }
                         TextField(fieldLabel, text: $input)
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .ltrInput(.leading)
                         LabeledContent("discount.newPrice") {
                             Text(fmt.money(line.grossAgorot - discount, always: true)).bold().monospacedDigit()
                         }

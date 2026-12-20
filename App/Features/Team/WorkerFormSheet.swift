@@ -96,14 +96,14 @@ private struct WorkerFormView: View {
                 .textContentType(.name)
             TextField("team.worker.phone", text: $model.phone)
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         }
         Section {
             SecureField(model.isNew ? LocalizedStringKey("team.worker.pin") : LocalizedStringKey("team.worker.newPin"),
                         text: Binding(get: { model.pin }, set: { model.pin = String($0.filter(\.isNumber).prefix(6)) }))
                 .keyboardType(.numberPad)
+                .ltrInput(.leading)
                 .textContentType(.newPassword)
                 .monospacedDigit()
         } footer: {
@@ -150,7 +150,7 @@ private struct WorkerFormView: View {
                 Spacer()
                 TextField("team.worker.none", text: text)
                     .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .monospacedDigit()
                     .frame(maxWidth: 120)
                 Text(verbatim: unit).foregroundStyle(BrandColor.inkMuted)

@@ -120,9 +120,8 @@ struct ProofSettingsView: View {
                 HStack(spacing: Space.s3) {
                     TextField("proof.settings.addNumber", text: $model.newPhone, prompt: Text(verbatim: "050-000-0000"))
                         .keyboardType(.phonePad)
+                        .ltrInput(.leading)
                         .textContentType(.telephoneNumber)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
                         .submitLabel(.done)
                         .onSubmit { Task { await model.addPhone() } }
                     Button {
@@ -230,9 +229,8 @@ struct ProofSettingsView: View {
             Toggle("proof.settings.alertPush", isOn: draft.alertPush)
             TextField("proof.settings.alertPhone", text: draft.alertPhone, prompt: Text(verbatim: "050-000-0000"))
                 .keyboardType(.phonePad)
+                .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
-                .environment(\.layoutDirection, .leftToRight)
-                .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
         } header: {
             Text("proof.settings.alertsTitle")
         } footer: {
@@ -247,8 +245,7 @@ struct ProofSettingsView: View {
             HStack(spacing: Space.s1) {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.trailing)
+                    .ltrInput(.trailing)
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

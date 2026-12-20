@@ -72,12 +72,12 @@ struct OfficeSignInView: View {
                             .accessibilityIdentifier("signIn.email")
                             .textContentType(.username)
                             .keyboardType(.emailAddress)
+                            .ltrInput(.leading)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .focused($field, equals: .email)
                             .submitLabel(.next)
                             .onSubmit { field = .password }
-                            .environment(\.layoutDirection, .leftToRight)
                             .fieldStyle()
                         HStack {
                             Group {

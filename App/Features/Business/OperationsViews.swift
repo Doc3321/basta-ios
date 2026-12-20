@@ -184,6 +184,7 @@ struct SupplySplitView: View {
                 }
                 TextField("supplySplit.total", text: $total)
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                 Stepper(value: $bunch, in: 1...100) {
                     Text("supplySplit.bunch \(bunch)")
                 }
@@ -586,7 +587,7 @@ struct RuleEditorSheet: View {
                             LabeledContent {
                                 TextField(p.label(fmt.locale), text: Binding(get: { texts[p.key] ?? "" }, set: { texts[p.key] = $0 }))
                                     .keyboardType(p.kind == "minute" ? .numbersAndPunctuation : .decimalPad)
-                                    .multilineTextAlignment(.trailing)
+                                    .ltrInput(.trailing)
                                     .monospacedDigit()
                             } label: {
                                 Text(verbatim: p.label(fmt.locale) + unitSuffix(p))

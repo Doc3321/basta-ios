@@ -139,8 +139,7 @@ struct NewProductSheet: View {
                     HStack {
                         TextField("control.product.price", text: $draft.priceText)
                             .keyboardType(.decimalPad)
-                            .environment(\.layoutDirection, .leftToRight)
-                            .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
+                            .ltrInput(.leading)
                         Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
                     }
                     if !categories.isEmpty {
@@ -334,9 +333,8 @@ struct NewWorkerSheet: View {
                     .textContentType(.name)
                 TextField("control.worker.phone", text: $phone)
                     .keyboardType(.phonePad)
+                    .ltrInput(.leading)
                     .textContentType(.telephoneNumber)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             }
             Section {
                 // Stands are optional: the owner can assign them later from the worker's screen.
@@ -382,11 +380,10 @@ struct NewWorkerSheet: View {
             Section {
                 TextField("control.worker.gmail", text: $gmail)
                     .keyboardType(.emailAddress)
+                    .ltrInput(.leading)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
             } footer: {
                 Text("control.worker.gmailHint")
             }
@@ -398,8 +395,7 @@ struct NewWorkerSheet: View {
                 }
                 TextField("control.worker.pin", text: $pin)
                     .keyboardType(.numberPad)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(AppLocale.current.isRTL ? .trailing : .leading)
+                    .ltrInput(.leading)
                     .monospacedDigit()
             } footer: {
                 Text("control.worker.pinHint")

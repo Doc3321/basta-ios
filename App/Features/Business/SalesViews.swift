@@ -907,6 +907,7 @@ struct GiftIssueSheet: View {
             } else {
                 Section {
                     TextField("giftCards.amount", text: $amount).keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                     TextField("giftCards.buyer", text: $buyer)
                     TextField("giftCards.recipient", text: $recipient)
                     TextField("giftCards.message", text: $message, axis: .vertical).lineLimit(2...4)

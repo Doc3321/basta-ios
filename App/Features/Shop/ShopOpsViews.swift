@@ -439,6 +439,7 @@ struct ShiftFixSheet: View {
                     DatePicker("shopShifts.closedAt", selection: $closedAt, in: shift.openedAt..., displayedComponents: [.date, .hourAndMinute])
                     TextField("shopShifts.counted", text: $counted)
                         .keyboardType(.decimalPad)
+                        .ltrInput(.leading)
                     TextField("shopShifts.note", text: $note, axis: .vertical)
                         .lineLimit(1...3)
                 } footer: {

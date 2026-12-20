@@ -321,6 +321,7 @@ private struct CouponSheet: View {
                 .pickerStyle(.segmented)
                 TextField(byPercent ? LocalizedStringKey("sales.coupons.percent") : LocalizedStringKey("sales.coupons.amount"), text: $value)
                     .keyboardType(byPercent ? .numberPad : .decimalPad)
+                    .ltrInput(.leading)
                     .monospacedDigit()
             } footer: {
                 if valueError { Text("sales.coupons.errorValue").foregroundStyle(BrandColor.danger) }
@@ -328,6 +329,7 @@ private struct CouponSheet: View {
             Section {
                 TextField("sales.coupons.max", text: Binding(get: { maxUses }, set: { maxUses = QuoteBuilderRules.digits($0, max: 6) }))
                     .keyboardType(.numberPad)
+                    .ltrInput(.leading)
                 Toggle("sales.coupons.hasExpiry", isOn: WP2Time.isSet($expires, fallback: JerusalemTime.adding(days: 30, to: JerusalemTime.today())))
                 if expires != nil {
                     DatePicker("sales.coupons.expires", selection: WP2Time.binding($expires), displayedComponents: .date)
