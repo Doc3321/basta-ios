@@ -52,9 +52,13 @@ def token() -> str:
 
 
 def http_getter() -> Getter:
-    bearer = token()
+    # A token lives 15 minutes and `wait` may poll for longer: a new one every 10.
+    bearer, made = token(), time.monotonic()
 
     def get(path: str) -> dict:
+        nonlocal bearer, made
+        if time.monotonic() - made > 10 * 60:
+            bearer, made = token(), time.monotonic()
         url = path if path.startswith("http") else API + path
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {bearer}"})
         try:

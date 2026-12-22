@@ -65058,13 +65058,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא הגיע קוד? ייתכן שהמספר לא מאומת בחשבון. היכנסו עם סיסמה ואמתו אותו בהגדרות החשבון."
+            "value": "לא הגיע קוד? חכו דקה ובדקו שיש קליטה, ואז בקשו קוד חדש דרך \"מספר אחר\"."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No code? The number may not be verified on your account. Sign in with your password and verify it in your account settings."
+            "value": "No code? Wait a minute and check your reception, then ask for a new one with \"Another number\"."
           }
         }
       }
@@ -65143,13 +65143,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אם המספר שמסתיים ב-%@ מאומת בחשבון, שלחנו אליו קוד. הוא תקף ל-10 דקות."
+            "value": "שלחנו קוד למספר שמסתיים ב-%@. הוא תקף ל-10 דקות."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If the number ending in %@ is verified on an account, we texted it a code. It works for 10 minutes."
+            "value": "We texted a code to the number ending in %@. It works for 10 minutes."
           }
         }
       }
@@ -90709,6 +90709,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Two-factor sign-in"
+          }
+        }
+      }
+    },
+    "problem.phone-no-account": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין חשבון עם המספר הזה. בדקו שהמספר נכון, או היכנסו עם אימייל וסיסמה. עובדים בדוכן? בקשו מהמנהל להוסיף את המספר."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account has this number. Check it, or sign in with your email and password. Work at a stand? Ask your manager to add the number."
+          }
+        }
+      }
+    },
+    "problem.phone-sms-only": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המספר הזה נכנס עם קוד ב-SMS ואין לו סיסמה. היכנסו דרך \"עובדים בדוכן\"."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This number signs in with an SMS code and has no password. Use the sign-in for stand workers."
           }
         }
       }

@@ -36,14 +36,14 @@ public enum LinkLoad<Value: Sendable & Equatable>: Sendable, Equatable {
 // MARK: office sign-in with a texted code
 
 /// The phone verified on the account → captcha → a 6-digit code → a session
-/// (`POST /v1/auth/login/sms/start|verify`). The first answer never says whether the number
-/// belongs to an account.
+/// (`POST /v1/auth/login/sms/start|verify`). A number no account has, or a
+/// text that couldn't go out, is the first step's problem.
 @MainActor
 @Observable
 public final class SmsSignInModel {
     public var phone = ""
     public var code = ""
-    /// "4567": the code went out (or would have, for a known number).
+    /// "67": the code went out to the number ending so.
     public private(set) var hint: String?
     public private(set) var busy = false
     public var problem: APIError?

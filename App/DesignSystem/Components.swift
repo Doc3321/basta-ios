@@ -185,6 +185,8 @@ enum ProblemCopy {
         "ai-unavailable": "problem.ai-unavailable",
         "insights-not-understood": "problem.insights-not-understood",
         "sms-unavailable": "problem.sms-unavailable",
+        "phone-no-account": "problem.phone-no-account",
+        "phone-sms-only": "problem.phone-sms-only",
         "pin-invalid": "problem.pin-invalid",
         "pin-locked": "problem.pin-locked",
         "pos-worker-invalid": "problem.pos-worker-invalid",
