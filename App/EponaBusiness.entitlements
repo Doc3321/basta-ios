@@ -11,6 +11,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.eponaapp.com</string>
+		<string>webcredentials:app.eponaapp.com</string>
 	</array>
 </dict>
 </plist>

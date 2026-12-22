@@ -125,6 +125,18 @@ public final class StationModel {
         await loadPreorders()
     }
 
+    /// Quietly, while the station is open: the stock list (left/sold/supplied) follows sales and
+    /// transfers made elsewhere; no answer keeps it as it was, never an error.
+    /// Reports kept offline go out here too, so they never wait for the next time it's opened.
+    public func refreshStation() async {
+        if await queue.pendingCount > 0 { _ = await queue.flush(using: api) }
+        queuedWrites = await queue.pendingCount
+        if let out = try? await api.send(API.getMyStation()) {
+            station = out
+            if problem == .network { problem = nil }
+        }
+    }
+
     /// Quietly: no goal, or no answer, keeps the card as it was.
     public func loadGoal() async {
         if let out = try? await api.send(API.getStationGoal()) { goal = out.goal }
@@ -192,7 +204,7 @@ public final class StationModel {
     public func record(
         _ kind: StockKind, product: UUID, quantity: Int, reason: String?, note: String?, photo: Data?
     ) async -> Bool {
-        guard quantity > 0 else { return false }
+        guard quantity > 0, !busy else { return false }
         busy = true
         defer { busy = false }
         var photoID: UUID?
@@ -226,7 +238,7 @@ public final class StationModel {
     /// Asks the managers for more stock (pushed to everyone with `supply:manage` at the branch).
     @discardableResult
     public func requestSupply(product: UUID, quantity: Int, note: String?) async -> Bool {
-        guard quantity > 0 else { return false }
+        guard quantity > 0, !busy else { return false }
         busy = true
         defer { busy = false }
         let key = ClientUUID.make("supply")
@@ -246,16 +258,23 @@ public final class StationModel {
 
     /// The approved units arrived: they go on the station as `received`.
     public func confirmReceived(_ request: SupplyRequestOut, quantity: Int? = nil) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
         do {
             let out = try await api.send(API.confirmSupplyReceived(request.id, SupplyReceivedIn(quantity: quantity)))
             replace(out)
-            station = try? await api.send(API.getMyStation())
+            // No answer keeps the station on screen: the stock follows on the next refresh.
+            station = (try? await api.send(API.getMyStation())) ?? station
         } catch {
             problem = APIError.from(error)
         }
     }
 
     public func cancel(_ request: SupplyRequestOut) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
         do {
             replace(try await api.send(API.cancelSupplyRequest(request.id)))
         } catch {

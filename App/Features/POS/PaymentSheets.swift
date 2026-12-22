@@ -131,7 +131,7 @@ struct ProofStepSheet: View {
     }
 
     private func send() {
-        guard let photo else { return }
+        guard let photo, !sending else { return }
         sending = true
         Task {
             var fix: ProofFix?

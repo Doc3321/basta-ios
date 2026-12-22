@@ -57,14 +57,28 @@ public enum AuthLink: Hashable, Sendable, Identifiable {
             case "team": return .auth(.teamInvite(token: clean))
             default: return .ignore
             }
-        case "", "login", "station-login", "signup", "mfa":
-            // The sign-in screens are the app's own first screen; sign-up stays on the web.
+        case "login", "station-login", "mfa":
+            // The app's own first screen; the web's `?next=` says where to go after it.
+            return returnTarget(url, officeHost: officeHost)
+        case "", "signup":
+            // Sign-up stays on the web.
             return .ignore
         default:
             var path = "/" + parts.joined(separator: "/")
             if let query = url.query, !query.isEmpty { path += "?" + query }
             return .office(path)
         }
+    }
+
+    /// `?next=`: a path on this same host and nothing else (the web's `safeNext`).
+    private static func returnTarget(_ url: URL, officeHost: String) -> Target {
+        let next = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "next" }?.value ?? ""
+        guard next.count <= 600, next.hasPrefix("/"), !next.hasPrefix("//"), !next.contains("\\"),
+              let asked = URL(string: next, relativeTo: url)?.absoluteURL,
+              case .office(let path) = target(for: asked, officeHost: officeHost)
+        else { return .ignore }
+        return .office(path)
     }
 
     /// A token as it may go into a path: URL-safe characters only, within the API's lengths.

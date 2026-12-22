@@ -245,6 +245,7 @@ enum ProblemCopy {
         "competition-over": "problem.competition-over",
         // The stand control center.
         "transfer-short": "problem.transfer-short",
+        "transfer-incomplete": "problem.transfer-incomplete",
         "report-over-held": "problem.report-over-held",
         "transfer-decided": "problem.transfer-decided",
         "transfer-no-station": "problem.transfer-no-station",

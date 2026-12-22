@@ -26,7 +26,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
@@ -57,7 +57,8 @@ targets:
         # Universal links: invites (/invite, /join/*), password reset and email verification on
         # the office host open the app (`AuthLink`), once the web serves
         # https://app.eponaapp.com/.well-known/apple-app-site-association naming this app id.
-        com.apple.developer.associated-domains: ["applinks:app.eponaapp.com"]
+        com.apple.developer.associated-domains:
+          ["applinks:app.eponaapp.com", "webcredentials:app.eponaapp.com"]
     info:
       path: App/Info.plist
       properties:
@@ -110,7 +111,7 @@ targets:
         PRODUCT_NAME: EponaBusiness
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"  # iPhone only for 1.0 (runs on iPad in iPhone mode); iPad layout comes back later
+        TARGETED_DEVICE_FAMILY: "1" # iPhone only for 1.0 (runs on iPad in iPhone mode); iPad layout comes back later
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(EPONA_TEAM_ID)
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic

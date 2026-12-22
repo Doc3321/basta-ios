@@ -101,6 +101,11 @@ struct EmployeeSignInView: View {
     }
 
     private func verify() {
-        Task { await app.session.verifyPhoneSignIn(phone: phone, code: code) }
+        Task {
+            await app.session.verifyPhoneSignIn(phone: phone, code: code)
+            // Refused: clear it, so the next code (typed or filled in) verifies by itself.
+            // Accepted already (only the answer was lost): the code stays, "sign in" goes on.
+            if app.session.problem != nil, !app.session.phoneVerified { code = "" }
+        }
     }
 }

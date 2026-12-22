@@ -26,6 +26,8 @@ struct RootView: View {
                         .id(scope.businessID)
                         .ratingHost()
                         .transition(.opacity)
+                } else if app.session.business == nil && app.session.me != nil {
+                    NoBusinessView()
                 } else {
                     SplashView()
                 }
@@ -137,5 +139,46 @@ struct LockView: View {
             }
         }
         .task { await app.lock.unlock(reason: String(localized: "lock.reason")) }
+    }
+}
+
+
+/// Signed in, but this account no longer belongs to any active business (removed, or the
+/// business was suspended): say so, with a way out, instead of an endless splash.
+private struct NoBusinessView: View {
+    @Environment(AppModel.self) private var app
+    @State private var busy = false
+
+    var body: some View {
+        VStack(spacing: Space.s4) {
+            Image(systemName: "building.2.crop.circle")
+                .font(.system(size: 48))
+                .foregroundStyle(BrandColor.inkMuted)
+            Text("root.noBusiness.title").font(.title3.weight(.semibold))
+            Text("root.noBusiness.body")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(BrandColor.inkMuted)
+            Button {
+                Task {
+                    busy = true
+                    await app.start()
+                    busy = false
+                }
+            } label: {
+                Text("root.noBusiness.retry").frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(busy)
+            Button(role: .destructive) {
+                Task { await app.signOut() }
+            } label: {
+                Text("root.noBusiness.signOut").frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(Space.s6)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Backdrop())
     }
 }

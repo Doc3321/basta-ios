@@ -212,16 +212,34 @@ struct UrgentTransferResultCard: View {
     let result: UrgentTransferResult
     let model: UrgentAlertsModel
 
+    /// "Done" only when every line arrived.
+    private var resultTitle: LocalizedStringKey {
+        switch result.state {
+        case .arrived: "alerts.urgent.transfer.doneTitle"
+        case .pending: "alerts.urgent.transfer.sentTitle"
+        case .closed: "alerts.urgent.transfer.notDoneTitle"
+        }
+    }
+
+    private var resultSymbol: String {
+        switch result.state {
+        case .arrived: "checkmark.circle.fill"
+        case .pending: "paperplane.circle.fill"
+        case .closed: "exclamationmark.triangle.fill"
+        }
+    }
+
     var body: some View {
         let tx = result.tx
         let state = result.state
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s2) {
-                Image(systemName: "checkmark.circle.fill")
+                Image(systemName: resultSymbol)
                     .font(.title2)
-                    .foregroundStyle(BrandColor.success)
+                    .foregroundStyle(state == .arrived ? BrandColor.success
+                                     : state == .closed ? BrandColor.danger : BrandColor.ink)
                     .accessibilityHidden(true)
-                Text("alerts.urgent.transfer.doneTitle")
+                Text(resultTitle)
                     .font(.headline)
                     .foregroundStyle(BrandColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)

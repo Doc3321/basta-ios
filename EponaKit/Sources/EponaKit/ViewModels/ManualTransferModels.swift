@@ -27,7 +27,7 @@ public final class ManualTransferModel {
     public private(set) var result: ManualTransferOut?
 
     private let api: APIClient
-    private var clientUUID = ClientUUID.make("mtx")
+    private var clientUUID = KeptUUID("mtx")
 
     public init(api: APIClient, from: UUID? = nil, to: UUID? = nil) {
         self.api = api
@@ -127,8 +127,9 @@ public final class ManualTransferModel {
         busy = true
         defer { busy = false }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let what = [source.branchId.uuidString, destination.branchId.uuidString, receiver.workerId.uuidString]
         let body = ManualTransferIn(
-            clientUuid: clientUUID, fromBranchId: source.branchId, toBranchId: destination.branchId,
+            clientUuid: clientUUID.uuid(for: what), fromBranchId: source.branchId, toBranchId: destination.branchId,
             toWorkerId: receiver.workerId,
             lines: ManualTransferLogic.lines(quantities, order: products.map(\.productId)),
             note: trimmed.isEmpty ? nil : trimmed)
@@ -136,7 +137,7 @@ public final class ManualTransferModel {
             result = try await api.send(API.createManualTransfer(body))
             asked = [:]
             note = ""
-            clientUUID = ClientUUID.make("mtx")
+            clientUUID.renew()
             problem = nil
             await load()
             return true

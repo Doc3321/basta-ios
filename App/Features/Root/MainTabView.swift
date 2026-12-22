@@ -16,6 +16,7 @@ struct MainTabView: View {
     @State private var standMode: Bool
     /// A push's screen that isn't a tab, shown over the tabs with its own navigation.
     @State private var routeSheet: DeepLink?
+    @State private var followed = false
 
     init(scope: BusinessScope) {
         self.scope = scope
@@ -48,7 +49,8 @@ struct MainTabView: View {
         }
         .onAppear {
             let tabs = stand ? caps.standTabs : caps.tabs
-            tab = tabs.first ?? .more
+            // A link that waited for the sign-in already chose the tab.
+            if !followed { tab = tabs.first ?? .more }
             // App Store screenshots (`scripts/app-store-screenshots.sh`): `-EponaTab sale` opens
             // that tab at launch when this person has it.
             if let raw = UserDefaults.standard.string(forKey: "EponaTab"),
@@ -59,6 +61,7 @@ struct MainTabView: View {
         .onChange(of: app.pendingRoute, initial: true) { _, route in
             guard let route else { return }
             app.pendingRoute = nil
+            followed = true
             follow(route, tabs: stand ? caps.standTabs : caps.tabs)
         }
         .sheet(item: $routeSheet) { route in
@@ -90,6 +93,10 @@ struct MainTabView: View {
         .task {
             // Which Business entries the business switched on (More), once per business.
             await scope.hub.load()
+        }
+        .task(id: app.session.offline) {
+            // Started without a network: the offline look goes by itself when it's back.
+            await app.session.watchOffline()
         }
         .task {
             // The bell's unread count, every minute while the app is open.

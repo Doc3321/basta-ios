@@ -33,9 +33,9 @@ public final class StandSupplyModel {
     }
 
     private let api: APIClient
-    private var adjustUUID = ClientUUID.make("adj")
-    private var moveUUID = ClientUUID.make("stx")
-    private var correctUUID = ClientUUID.make("fix")
+    private var adjustUUID = KeptUUID("adj")
+    private var moveUUID = KeptUUID("stx")
+    private var correctUUID = KeptUUID("fix")
 
     public init(api: APIClient, branchID: UUID, day: LocalDate? = nil) {
         self.api = api
@@ -123,11 +123,11 @@ public final class StandSupplyModel {
         guard quantity > 0 else { return false }
         busy = true
         defer { busy = false }
-        let body = IssueIn(clientUuid: adjustUUID, workerId: worker, branchId: branchID, adjust: kind,
+        let body = IssueIn(clientUuid: adjustUUID.uuid(for: ["\(kind)", product.uuidString, worker.uuidString]), workerId: worker, branchId: branchID, adjust: kind,
                            lines: [CloseCountIn(productId: product, counted: quantity)], reason: reason)
         do {
             _ = try await api.send(API.issueStationStock(body))
-            adjustUUID = ClientUUID.make("adj")
+            adjustUUID.renew()
             notice = kind == .waste ? .wasteSaved : .returnedSaved
             await load()
             return true
@@ -146,11 +146,13 @@ public final class StandSupplyModel {
         busy = true
         defer { busy = false }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let body = StockCorrectIn(clientUuid: correctUUID, workerId: station.workerId, branchId: branchID, lines: lines,
+        // A count is the final number, so other counts are simply another correction.
+        let what = [station.workerId.uuidString] + lines.map { "\($0)" }
+        let body = StockCorrectIn(clientUuid: correctUUID.uuid(for: what), workerId: station.workerId, branchId: branchID, lines: lines,
                                   note: trimmed.isEmpty ? nil : String(trimmed.prefix(300)))
         do {
             _ = try await api.send(API.correctStationStock(body))
-            correctUUID = ClientUUID.make("fix")
+            correctUUID.renew()
             notice = .corrected(station.workerName)
             problem = nil
             await load()
@@ -167,11 +169,11 @@ public final class StandSupplyModel {
         guard quantity > 0 else { return false }
         busy = true
         defer { busy = false }
-        let body = StandTransferIn(clientUuid: moveUUID, productId: product, fromBranchId: branchID, toBranchId: to,
+        let body = StandTransferIn(clientUuid: moveUUID.uuid(for: [product.uuidString, to.uuidString]), productId: product, fromBranchId: branchID, toBranchId: to,
                                    quantity: quantity)
         do {
             _ = try await api.send(API.createStallTransfer(body))
-            moveUUID = ClientUUID.make("stx")
+            moveUUID.renew()
             notice = .transferSent
             await load()
             return true

@@ -27,16 +27,26 @@ public final class DayEndModel {
     private let api: APIClient
     private let now: @Sendable () -> Date
     private var closeKey = DayEndLogic.newCloseKey()
+    /// Opened without a day: follows the business's current day, which is the next one once it was
+    /// opened early (`active_business_day`), until the person steps to another.
+    private var followsCurrent: Bool
+    private var currentDay: LocalDate?
 
     public init(api: APIClient, day: LocalDate? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
         self.api = api
         self.now = now
         self.day = day ?? JerusalemTime.today(now: now())
+        followsCurrent = day == nil
     }
 
     public var today: LocalDate { JerusalemTime.today(now: now()) }
     public var isToday: Bool { day == today }
-    public var canGoForward: Bool { day < today }
+    /// The last day there is: today, or a day opened early.
+    public var lastDay: LocalDate {
+        guard let currentDay, today < currentDay else { return today }
+        return currentDay
+    }
+    public var canGoForward: Bool { day < lastDay }
 
     public var headline: DayEndLogic.Headline? {
         guard let d = data else { return nil }
@@ -44,6 +54,7 @@ public final class DayEndModel {
     }
 
     public func previousDay() async {
+        followsCurrent = false
         day = JerusalemTime.adding(days: -1, to: day)
         data = nil
         await load()
@@ -51,6 +62,7 @@ public final class DayEndModel {
 
     public func nextDay() async {
         guard canGoForward else { return }
+        followsCurrent = false
         day = JerusalemTime.adding(days: 1, to: day)
         data = nil
         await load()
@@ -59,10 +71,19 @@ public final class DayEndModel {
     public func load() async {
         loading = data == nil
         defer { loading = false }
+        let asked: LocalDate? = followsCurrent ? nil : day
         do {
-            data = try await api.send(API.getDayEnd(day: day))
+            let out = try await api.send(API.getDayEnd(day: asked))
+            // Stepped to another day meanwhile: that day's answer is on its way.
+            guard asked == (followsCurrent ? nil : day) else { return }
+            if asked == nil {
+                currentDay = out.report.day
+                day = out.report.day
+            }
+            data = out
             problem = nil
         } catch {
+            guard asked == (followsCurrent ? nil : day) else { return }
             problem = APIError.from(error)
         }
     }

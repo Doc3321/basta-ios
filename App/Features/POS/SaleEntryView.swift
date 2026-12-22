@@ -36,6 +36,8 @@ struct SaleEntryView: View {
     @State private var soldTick = 0
     /// A method tapped in the pay bar that waits for its receipt photo (then records at once).
     @State private var fastPending = false
+    /// From the tap until the sale is recorded, its location reading included.
+    @State private var saving = false
     @State private var moreOptions = false
 
     enum Sheet: Identifiable {
@@ -567,7 +569,7 @@ struct SaleEntryView: View {
                     }
                 }
             }
-            .disabled(model.cart.isEmpty || model.paying || discountIssue != nil)
+            .disabled(model.cart.isEmpty || model.paying || saving || discountIssue != nil)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s2)
@@ -576,7 +578,7 @@ struct SaleEntryView: View {
     }
 
     private func fastPay(_ m: PayMethod) {
-        guard !model.cart.isEmpty, !model.paying, discountIssue == nil else { return }
+        guard !model.cart.isEmpty, !model.paying, !saving, discountIssue == nil else { return }
         if method != m { photo = nil }
         method = m
         if proofs.needsPhoto(m, totalAgorot: preview.totalAgorot) && photo == nil {
@@ -591,6 +593,10 @@ struct SaleEntryView: View {
     /// `client_uuid`); a required photo goes up for that sale right after (its own queue
     /// offline), and the checks resolve on the card at the top.
     private func save() async {
+        // One sale at a time, also while its location is read.
+        guard !saving else { return }
+        saving = true
+        defer { saving = false }
         if percentValue > 0 {
             model.cart = preview
             appliedPercent = true

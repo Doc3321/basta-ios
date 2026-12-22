@@ -72,7 +72,10 @@ struct TransferAlertTests {
     @Test func doneSendsEveryLineAsAlreadyMovedAndKeepsTheUUIDs() async throws {
         let t = MockTransport()
         let (model, s) = try await loaded(t)
-        t.on("POST", "/v1/stall-ops/transfers/batch", problem(409, "transfer-short"), .json(201, "[\(ControlSample.transfer("accepted"))]"))
+        let other = ControlSample.transfer("accepted")
+            .replacingOccurrences(of: ControlSample.gerbera, with: TransferAlertSample.rose)
+            .replacingOccurrences(of: "7f700000-0000-4000-8000-000000000001", with: "7f700000-0000-4000-8000-000000000002")
+        t.on("POST", "/v1/stall-ops/transfers/batch", problem(409, "transfer-short"), .json(201, "[\(ControlSample.transfer("accepted")),\(other)]"))
         let uuids = TransferAlert.clientUUIDs(s)
         #expect(uuids.count == 2)
         #expect(!(await model.markDone(s, clientUUIDs: uuids)))
@@ -88,6 +91,6 @@ struct TransferAlertTests {
         let first = (sent[0]["lines"] as? [[String: Any]])?.map { $0["client_uuid"] as? String }
         let retry = (sent[1]["lines"] as? [[String: Any]])?.map { $0["client_uuid"] as? String }
         #expect(first == retry)
-        #expect(model.arrivedTransfers.count == 1)
+        #expect(model.arrivedTransfers.count == 2)
     }
 }

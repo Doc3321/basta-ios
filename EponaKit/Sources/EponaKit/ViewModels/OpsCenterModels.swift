@@ -136,7 +136,11 @@ public struct UrgentTransferResult: Sendable, Hashable {
     public var made: [StandTransferOut]
     public let at: Date
 
-    public var state: UrgentTransferLogic.State { UrgentTransferLogic.state(made) }
+    /// Arrived only when the API returned every line as arrived.
+    public var state: UrgentTransferLogic.State {
+        let state = UrgentTransferLogic.state(made)
+        return state == .arrived && made.count < tx.lines.count ? .closed : state
+    }
 }
 
 /// The big red alert above every office screen (`GET /v1/ops/notifications/urgent`): the

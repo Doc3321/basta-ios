@@ -29,6 +29,12 @@ public final class SessionModel {
     /// Employee sign-in: a code was texted to this phone (the API answers the same either way).
     public private(set) var phoneCodeSent = false
 
+    /// The texted code was accepted but the answer after it was lost: "sign in" goes on from there.
+    public private(set) var phoneVerified = false
+    /// The authenticator key couldn't be prepared: the setup screen offers "try again".
+    public private(set) var appSetupFailed = false
+    private var preparingApp = false
+
     private let api: APIClient
     private let store: any SecureStore
     private let onSignOut: @MainActor () async -> Void
@@ -48,13 +54,30 @@ public final class SessionModel {
 
     private static let meKey = "session.me"
 
+    /// While the app runs on the kept copy of `me`: asks again every few seconds, so the offline
+    /// look goes by itself once the network is back.
+    public func watchOffline(every interval: Duration = .seconds(15)) async {
+        while !Task.isCancelled, offline {
+            try? await Task.sleep(for: interval)
+            if Task.isCancelled || !offline { return }
+            if (try? await api.send(API.getMe())) != nil { offline = false }
+        }
+    }
+
     /// App launch: ask the API who we are with the restored cookie.
     public func restore() async {
         do {
             let me = try await api.send(API.getMe())
             apply(me)
             offline = false
-        } catch .network {
+        } catch .unauthenticated {
+            // Ended while the app was closed: what waits on the phone is still theirs.
+            if let last = cachedMe() { keepUnsentOwner(last) }
+            phase = .signedOut
+        } catch {
+            // No answer, or the server answered with something other than "signed out" (a 5xx
+            // while it restarts, a body that didn't decode): a valid session stays signed in on
+            // the last `me` instead of dropping to the sign-in screen.
             if let cached = cachedMe(), cached.mfa == .ok {
                 self.me = cached
                 phase = .signedIn
@@ -62,9 +85,12 @@ public final class SessionModel {
             } else {
                 phase = .signedOut
             }
-        } catch {
-            phase = .signedOut
         }
+    }
+
+    /// The API answered again (a flush or a refresh went through): the offline look goes.
+    public func markOnline() {
+        offline = false
     }
 
     public func signIn(email: String, password: String) async {
@@ -142,9 +168,14 @@ public final class SessionModel {
 
     public func verifyPhoneSignIn(phone: String, code: String) async {
         await run {
-            _ = try await self.api.send(API.verifyStationLogin(StationAuthVerifyIn(
-                phone: phone.filter { $0.isNumber || $0 == "+" }, code: code.filter(\.isNumber))))
+            // The code works once: after it was accepted, a retry only reads who signed in.
+            if !self.phoneVerified {
+                _ = try await self.api.send(API.verifyStationLogin(StationAuthVerifyIn(
+                    phone: phone.filter { $0.isNumber || $0 == "+" }, code: code.filter(\.isNumber))))
+                self.phoneVerified = true
+            }
             let me = try await self.api.send(API.getMe())
+            self.phoneVerified = false
             self.phoneCodeSent = false
             self.apply(me)
         }
@@ -152,6 +183,7 @@ public final class SessionModel {
 
     public func resetPhoneSignIn() {
         phoneCodeSent = false
+        phoneVerified = false
         problem = nil
     }
 
@@ -175,9 +207,14 @@ public final class SessionModel {
     /// Starts authenticator-app enrollment; the screen offers "open in authenticator" with the
     /// otpauth link and the secret to copy.
     public func startAppSetup() async {
+        guard !preparingApp else { return }
+        preparingApp = true
+        appSetupFailed = false
+        defer { preparingApp = false }
         await run {
             self.appSetup = try await self.api.send(API.startMfaSetup())
         }
+        appSetupFailed = appSetup == nil
     }
 
     public func startSmsSetup(phone: String) async {
@@ -207,17 +244,41 @@ public final class SessionModel {
         await expire()
     }
 
-    /// The API said 401 somewhere, or the person signed out: wipe everything local.
-    public func expire() async {
-        await onSignOut()
+    /// The API said 401 somewhere, or the person signed out: wipe everything local. `keepUnsent`
+    /// (a 401 with sales still waiting): the queue, its key and whose it is stay for their next
+    /// sign-in; only the person's own sign-out deletes unsent sales.
+    public func expire(keepUnsent: Bool = false) async {
+        let owner = me
+        let key = keepUnsent && owner != nil ? store.data(for: SecureKey.queueKey) : nil
+        if key == nil { await onSignOut() }
         store.removeAll()
+        if let key, let owner {
+            store.set(key, for: SecureKey.queueKey)
+            keepUnsentOwner(owner)
+        }
+        phoneVerified = false
+        appSetupFailed = false
         me = nil
         appSetup = nil
         smsHint = nil
         phoneCodeSent = false
         offline = false
+        problem = nil
+        busy = false
         phase = .signedOut
     }
+
+    /// Whose unsent writes are on the phone after a 401, until `forgetUnsentOwner`.
+    public var unsentOwner: UnsentOwner? {
+        store.data(for: SecureKey.unsentOwner).flatMap { try? APICoding.decoder().decode(UnsentOwner.self, from: $0) }
+    }
+
+    private func keepUnsentOwner(_ me: MeOut) {
+        let owner = UnsentOwner(user: me.user.id, business: me.business?.id)
+        if let data = try? APICoding.encoder().encode(owner) { store.set(data, for: SecureKey.unsentOwner) }
+    }
+
+    public func forgetUnsentOwner() { store.remove(SecureKey.unsentOwner) }
 
     func apply(_ me: MeOut) {
         self.me = me

@@ -75,6 +75,8 @@ public final class PosModel {
     }
 
     struct DeviceState: Codable {
+        /// The business these belong to (nil: kept by an older version).
+        var businessID: UUID?
         var branchID: UUID?
         var shiftUUID: String?
         var worker: WorkerSession?
@@ -114,18 +116,22 @@ public final class PosModel {
     private let store: any SecureStore
     private let locale: @MainActor () -> AppLocale
     private let now: @Sendable () -> Date
+    private let businessID: UUID?
 
     public init(
         api: APIClient, queue: OfflineQueue, store: any SecureStore,
-        locale: @escaping @MainActor () -> AppLocale, now: @escaping @Sendable () -> Date = { Date() }
+        locale: @escaping @MainActor () -> AppLocale, now: @escaping @Sendable () -> Date = { Date() },
+        business: UUID? = nil
     ) {
+        businessID = business
         self.api = api
         self.queue = queue
         self.store = store
         self.locale = locale
         self.now = now
         if let data = store.data(for: SecureKey.device),
-           let state = try? APICoding.decoder().decode(DeviceState.self, from: data) {
+           let state = try? APICoding.decoder().decode(DeviceState.self, from: data),
+           business == nil || state.businessID == nil || state.businessID == business {
             branchID = state.branchID
             shiftUUID = state.shiftUUID
             if let w = state.worker, w.expiresAt > now() { worker = w }
@@ -386,6 +392,7 @@ public final class PosModel {
             worker = WorkerSession(worker: out.worker, token: out.token, expiresAt: now().addingTimeInterval(TimeInterval(out.expiresIn)))
             shiftUUID = nil
             shift = nil
+            problem = nil
             save()
             await reloadShift()
             await loadGoal()
@@ -429,8 +436,14 @@ public final class PosModel {
     public var qrAllowed: Bool { cart.qrAllowed && giftCard == nil }
 
     public func add(_ item: PosCatalogItem, choices: [String: [String]] = [:]) {
+        // While a sale is being recorded its cart is fixed: a tap then would be cleared with it.
+        guard !paying else { return }
         cart.add(item, choices: choices)
     }
+
+    /// The sale id of the cart being paid: a second tap on the same cart after an unclear
+    /// answer reuses it, so the server (idempotent by `client_uuid`) never records it twice.
+    private var attempt: (cart: Cart, uuid: String)?
 
     /// Records the sale; with no answer it waits in the encrypted queue and still counts.
     @discardableResult
@@ -444,7 +457,9 @@ public final class PosModel {
         problem = nil
         defer { paying = false }
         let loc = locale()
-        let uuid = ClientUUID.make("sale")
+        let paid = cart
+        let uuid = attempt?.cart == paid ? (attempt?.uuid ?? ClientUUID.make("sale")) : ClientUUID.make("sale")
+        attempt = (paid, uuid)
         let soldAt = now()
         let phone = cart.phone.filter { $0.isNumber || $0 == "+" }
         let body = PosSaleIn(
@@ -467,8 +482,9 @@ public final class PosModel {
             workerName: worker?.worker.name, queued: false)
         do {
             let sale = try await api.send(endpoint)
-            // With a gift card the server's total is what was collected after it.
-            if giftCard != nil {
+            // The server's total is what was collected: after a gift card, or an earlier try of this
+            // same sale that did go through.
+            if giftCard != nil || sale.clientUuid == uuid {
                 receipt = Receipt(id: uuid, lines: receipt.lines, totalAgorot: sale.totalAgorot, method: method,
                                   soldAt: soldAt, workerName: receipt.workerName, queued: false)
             }
@@ -490,9 +506,10 @@ public final class PosModel {
             receipt.queued = true
         }
         // The sold flowers leave the till at once (also a sale kept offline): 4 roses → 3.
-        let sold = TillStock.units(cart)
+        let sold = TillStock.units(paid)
         if let current = catalog { catalog = TillStock.afterSale(current, sold: sold) }
         cart.clear()
+        attempt = nil
         giftCard = nil
         suggestedMethod = nil
         receipts.insert(receipt, at: 0)
@@ -518,6 +535,7 @@ public final class PosModel {
 
     /// Clock in with the opening float. Works offline (queued with its `client_uuid`).
     public func clockIn(floatAgorot: Int) async {
+        problem = nil
         let uuid = ClientUUID.make("shift")
         let body = ClockInIn(clientUuid: uuid, openedAt: now(), openingFloatAgorot: max(0, floatAgorot), branchId: branchID)
         let endpoint = API.posClockIn(body, worker: activeToken)
@@ -530,7 +548,12 @@ public final class PosModel {
                 problem = failure
                 return
             }
-            try? await queue.enqueue(.from(endpoint, id: uuid, kind: .clockIn))
+            do {
+                try await queue.enqueue(.from(endpoint, id: uuid, kind: .clockIn))
+            } catch {
+                problem = .network
+                return
+            }
             shiftUUID = uuid
         }
         save()
@@ -542,6 +565,7 @@ public final class PosModel {
     @discardableResult
     public func clockOut(countedAgorot: Int) async -> PosShiftOut? {
         guard let shiftKey = shift?.clientUuid ?? shiftUUID else { return nil }
+        problem = nil
         let closeUUID = ClientUUID.make("close")
         let body = ClockOutIn(closeUuid: closeUUID, closedAt: now(), countedCashAgorot: max(0, countedAgorot), shiftUuid: shiftKey)
         let endpoint = API.posClockOut(body, worker: activeToken)
@@ -554,7 +578,12 @@ public final class PosModel {
                 problem = failure
                 return nil
             }
-            try? await queue.enqueue(.from(endpoint, id: closeUUID, kind: .clockOut))
+            do {
+                try await queue.enqueue(.from(endpoint, id: closeUUID, kind: .clockOut))
+            } catch {
+                problem = .network
+                return nil
+            }
         }
         shift = nil
         shiftUUID = nil
@@ -581,7 +610,7 @@ public final class PosModel {
     }
 
     private func save() {
-        let state = DeviceState(branchID: branchID, shiftUUID: shiftUUID, worker: worker)
+        let state = DeviceState(businessID: businessID, branchID: branchID, shiftUUID: shiftUUID, worker: worker)
         if let data = try? APICoding.encoder().encode(state) { store.set(data, for: SecureKey.device) }
     }
 }

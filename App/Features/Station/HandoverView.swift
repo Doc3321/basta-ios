@@ -21,7 +21,8 @@ struct HandoverFlowView: View {
                 Text("handover.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
             }
             if let problem = model.problem {
-                ProblemBanner(error: problem).listRowBackground(Color.clear)
+                ProblemBanner(error: problem, retry: model.prefill == nil ? { Task { await model.load() } } : nil)
+                    .listRowBackground(Color.clear)
             }
             if let outcome = model.outcome {
                 outcomeSection(outcome)
@@ -210,7 +211,7 @@ struct HandoverFlowView: View {
             case 2: stepCash(p)
             default: stepConfirm(p)
             }
-        } else if model.mode == .station || model.outgoingWorker != nil {
+        } else if model.problem == nil, model.mode == .station || model.outgoingWorker != nil {
             ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         }
     }

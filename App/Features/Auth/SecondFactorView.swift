@@ -70,7 +70,12 @@ struct SecondFactorView: View {
             focused = true
         }
         .onChange(of: code) { _, new in
-            if new.filter(\.isNumber).count == 6 { Task { await session.verify(code: new) } }
+            if new.filter(\.isNumber).count == 6 {
+                Task {
+                    await session.verify(code: new)
+                    if session.problem != nil { code = "" }
+                }
+            }
         }
         // SMS chosen (or the only factor): the code goes out as the screen opens, no tap.
         .autoSendCode(for: method == .sms && session.smsHint == nil ? "mfa" : nil) {
@@ -149,6 +154,15 @@ struct SetupSecondFactorView: View {
                             .buttonStyle(.glassProminent)
                             .controlSize(.extraLarge)
                             .disabled(code.count < 6 || session.busy)
+                        } else if session.appSetupFailed {
+                            Button {
+                                Task { await session.startAppSetup() }
+                            } label: {
+                                Text("action.retry").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glassProminent)
+                            .controlSize(.extraLarge)
+                            .accessibilityIdentifier("mfa.retrySetup")
                         } else {
                             ProgressView().frame(maxWidth: .infinity)
                                 .task { await session.startAppSetup() }
