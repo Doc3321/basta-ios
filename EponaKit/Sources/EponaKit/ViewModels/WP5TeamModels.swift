@@ -366,8 +366,15 @@ public final class AccountSettingsModel {
 
     public var canSaveProfile: Bool { busy == nil && AccountRules.validName(name) && profileChanged }
 
+    /// False for an account that signs in with Google or Apple only: "set a password", with a
+    /// fresh check (`verify`) instead of the current password.
+    public var hasPassword: Bool { me?.user.hasPassword != false }
+
+    /// The fresh second factor before the first password, then the password goes again.
+    public private(set) var verify: ReverifyStep?
+
     public var canChangePassword: Bool {
-        busy == nil && !currentPassword.isEmpty && !newPassword.isEmpty
+        busy == nil && (!hasPassword || !currentPassword.isEmpty) && !newPassword.isEmpty
     }
 
     /// The new password is typed but too short (shown under the field, like the web).
@@ -407,13 +414,26 @@ public final class AccountSettingsModel {
         begin(.password)
         defer { busy = nil }
         do {
-            _ = try await api.send(API.changePassword(AccountPasswordIn(currentPassword: currentPassword, newPassword: newPassword)))
+            _ = try await api.send(API.changePassword(AccountPasswordIn(
+                currentPassword: hasPassword ? currentPassword : nil, newPassword: newPassword)))
+            let first = !hasPassword
             currentPassword = ""
             newPassword = ""
             done = .password
+            if first, let fresh = try? await api.send(API.getAccountMe()) {
+                apply(fresh.base, hint: fresh.extra.signinPhoneHint, resetForm: false)
+            }
             return true
         } catch {
-            problems[.password] = APIError.from(error)
+            let failure = APIError.from(error)
+            if failure.problem?.key == "reverify-required" {
+                let step = ReverifyStep(
+                    api: api, hasPassword: hasPassword, hasSms: me?.user.mfaMethods?.contains(.sms) == true)
+                step.ask { [weak self] in _ = await self?.changePassword() }
+                verify = step
+            } else {
+                problems[.password] = failure
+            }
             return false
         }
     }

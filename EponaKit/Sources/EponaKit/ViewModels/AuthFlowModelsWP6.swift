@@ -79,6 +79,8 @@ public final class SmsSignInModel {
             session.adopt(me)
         } catch {
             problem = APIError.from(error)
+            // A refused code is cleared, so the next one (typed or filled in) verifies by itself.
+            code = ""
         }
     }
 
@@ -339,8 +341,12 @@ public final class EmployeeJoinModel {
         problem = nil
         defer { busy = false }
         do {
-            _ = try await api.send(API.verifyStationJoin(StationJoinVerifyIn(
-                phone: AuthInput.phone(phone), code: AuthInput.code(code), inviteToken: token)))
+            // The code works once: after it was accepted, a retry only reads who signed in.
+            if !accepted {
+                _ = try await api.send(API.verifyStationJoin(StationJoinVerifyIn(
+                    phone: AuthInput.phone(phone), code: AuthInput.code(code), inviteToken: token)))
+                accepted = true
+            }
             let me = try await api.send(API.getMe())
             session.adopt(me)
         } catch {
@@ -348,7 +354,11 @@ public final class EmployeeJoinModel {
         }
     }
 
+    /// The texted code was accepted; only reading who signed in is left.
+    private var accepted = false
+
     public func otherNumber() {
+        accepted = false
         sent = false
         code = ""
         problem = nil
@@ -520,9 +530,13 @@ public final class TeamJoinModel {
         problem = nil
         defer { busy = false }
         do {
-            _ = try await api.send(API.verifyStationJoin(StationJoinVerifyIn(
-                phone: AuthInput.phone(phone), code: AuthInput.code(code),
-                inviteToken: flow == .list ? token : nil)))
+            // The code works once: after it was accepted, a retry only reads who signed in.
+            if !accepted {
+                _ = try await api.send(API.verifyStationJoin(StationJoinVerifyIn(
+                    phone: AuthInput.phone(phone), code: AuthInput.code(code),
+                    inviteToken: flow == .list ? token : nil)))
+                accepted = true
+            }
             let me = try await api.send(API.getMe())
             session.adopt(me)
         } catch {
@@ -555,8 +569,10 @@ public final class TeamJoinModel {
         form.add("code", AuthInput.code(code))
         if let photo { form.add(file: photo, name: "photo") }
         do {
-            let out = try await api.send(API.registerTeamInvite(token, form: form))
-            if out.signedIn == true {
+            if !accepted {
+                accepted = try await api.send(API.registerTeamInvite(token, form: form)).signedIn == true
+            }
+            if accepted {
                 let me = try await api.send(API.getMe())
                 session.adopt(me)
             } else {
@@ -567,7 +583,11 @@ public final class TeamJoinModel {
         }
     }
 
+    /// The texted code was accepted; only reading who signed in is left.
+    private var accepted = false
+
     public func otherNumber() {
+        accepted = false
         hint = nil
         codeSent = false
         code = ""

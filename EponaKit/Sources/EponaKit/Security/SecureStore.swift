@@ -18,6 +18,8 @@ public enum SecureKey {
     public static let posWorker = "pos.worker"
     public static let queueKey = "offline.queue.key"
     public static let device = "pos.device"
+    /// `UnsentOwner`: whose writes stayed after a 401.
+    public static let unsentOwner = "offline.queue.owner"
 }
 
 public final class MemorySecureStore: SecureStore, @unchecked Sendable {

@@ -42,6 +42,15 @@ struct OpsSettingsView: View {
                     .listRowInsets(EdgeInsets())
             }
             if model.saved != nil {
+                Section {
+                    NavigationLink {
+                        ActiveHoursScreen()
+                    } label: {
+                        Label("activeHours.title", systemImage: "clock")
+                    }
+                } footer: {
+                    Text("activeHours.subtitle")
+                }
                 reasons
                 limits
                 alerts

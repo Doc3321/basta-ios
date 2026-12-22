@@ -165,7 +165,10 @@ struct StationHomeView: View {
                 await model.load()
                 // The receipt every minute while the station is open (new stock, transfers), and
                 // the presence state (a shift opened or closed, consent changed elsewhere).
+                var first = true
                 while !Task.isCancelled {
+                    if !first { await model.refreshStation() }
+                    first = false
                     await scope.receipt.load(branch: model.station?.branchId)
                     await model.loadGoal()
                     await model.loadPreorders()
@@ -336,10 +339,12 @@ struct StationHomeView: View {
                             Button("station.received") { Task { await model.confirmReceived(r) } }
                                 .buttonStyle(.glassProminent)
                                 .controlSize(.small)
+                                .disabled(model.busy)
                         } else if r.state == .pending {
                             Button("action.cancel", role: .destructive) { Task { await model.cancel(r) } }
                                 .buttonStyle(.glass)
                                 .controlSize(.small)
+                                .disabled(model.busy)
                         }
                     }
                 }

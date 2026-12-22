@@ -87,6 +87,20 @@ public final class ControlCenterModel {
     }
 
     public var pendingTransfers: [StandTransferOut] { transfers.filter { $0.status == .pending } }
+    /// After a "בוצע" that didn't record every line: a new uuid for each line whose transfer was
+    /// closed meanwhile, so the next tap really moves it (the others keep theirs).
+    public private(set) var renewedUUIDs: [UUID: String] = [:]
+
+    /// "בוצע" succeeded only when every product came back as arrived.
+    private func settle(_ made: [StandTransferOut], products: [UUID]) -> Bool {
+        renewedUUIDs = TransferAlert.renewed(made)
+        guard TransferAlert.allArrived(made, products: products) else {
+            problem = TransferAlert.incomplete
+            return false
+        }
+        return true
+    }
+
     /// "הגיעו היום": today's transfers the receiving stand (or a manager) confirmed.
     /// Today's arrivals, and manual transfers undone today (shown struck through).
     public var arrivedTransfers: [StandTransferOut] {
@@ -132,9 +146,10 @@ public final class ControlCenterModel {
                 transfers.removeAll { $0.id == out.id }
                 transfers.insert(out, at: 0)
             }
-            notice = done ? .transferDone(suggestion.toName) : .transferSent
             problem = nil
             await load()
+            if done, !settle(made, products: suggestion.items.map(\.productId)) { return false }
+            notice = done ? .transferDone(suggestion.toName) : .transferSent
             return true
         } catch {
             problem = APIError.from(error)
@@ -150,14 +165,15 @@ public final class ControlCenterModel {
         busy = true
         defer { busy = false }
         do {
-            let made = try await api.send(API.createStallTransferBatch(TransferAlert.batch(suggestion, clientUUIDs: clientUUIDs)))
+            let body = TransferAlert.batch(suggestion, clientUUIDs: clientUUIDs)
+            let made = try await api.send(API.createStallTransferBatch(body))
             for out in made {
                 transfers.removeAll { $0.id == out.id }
                 transfers.insert(out, at: 0)
             }
             problem = nil
             await load()
-            return true
+            return settle(made, products: body.lines.map(\.productId))
         } catch {
             problem = APIError.from(error)
             return false
@@ -756,7 +772,7 @@ public final class StockIssueModel {
     public let fixed: Bool
 
     private let api: APIClient
-    private var clientUUID = ClientUUID.make("open")
+    private var clientUUID = KeptUUID("open")
 
     /// The day opening: pick a worker and a stand (both may be preset from a link).
     public init(api: APIClient, worker: UUID? = nil, branch: UUID? = nil) {
@@ -909,16 +925,19 @@ public final class StockIssueModel {
         let kind = self.kind
         let total = self.total
         let body = IssueIn(
-            clientUuid: clientUUID, workerId: worker, branchId: stand, kind: kind,
+            clientUuid: clientUUID.uuid(for: [worker.uuidString, stand.uuidString]),
+            workerId: worker, branchId: stand, kind: kind,
             lines: OpeningStock.lines(quantities, order: products.map(\.productId)),
             startNewDay: startsNewDay)
         do {
             let out = try await api.send(API.issueStationStock(body))
             done = (workerName.isEmpty ? out.workerName : workerName, total, kind)
             quantities = [:]
-            clientUUID = ClientUUID.make("open")
+            clientUUID.renew()
             problem = nil
-            employees = try? await api.send(API.listStallEmployees())
+            // A failed refresh keeps the list: nil would make the next send look like the
+            // worker's first ("issued" twice instead of "received").
+            employees = (try? await api.send(API.listStallEmployees())) ?? employees
             lock = nil
             return out
         } catch {

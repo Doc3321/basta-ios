@@ -105,8 +105,9 @@ public protocol QueueStorage: Sendable {
     func wipe() throws
 }
 
-/// A file in Application Support written with complete file protection (unreadable while the
-/// phone is locked) and excluded from backups.
+/// A file in Application Support, excluded from backups and readable after the first unlock like its
+/// Keychain key: iOS may relaunch the app on a locked phone (stand presence), and a queue it can't
+/// read there must never look empty.
 public struct FileQueueStorage: QueueStorage {
     public let url: URL
 
@@ -125,7 +126,7 @@ public struct FileQueueStorage: QueueStorage {
 
     public func save(_ data: Data) throws {
         #if os(iOS)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         #else
         try data.write(to: url, options: [.atomic])
         #endif
@@ -168,27 +169,53 @@ public actor OfflineQueue {
     private let storage: any QueueStorage
     private let cipher: QueueCipher
     private var items: [QueuedWrite]
+    /// The stored queue was read. Until then nothing is written, so it's never overwritten.
+    private var loaded: Bool
     private var flushing = false
 
     public init(storage: any QueueStorage, cipher: QueueCipher) {
         self.storage = storage
         self.cipher = cipher
-        if let sealed = try? storage.load(), let plain = try? cipher.open(sealed),
-           let decoded = try? APICoding.decoder().decode([QueuedWrite].self, from: plain) {
-            items = decoded
-        } else {
-            items = []
-        }
+        let kept = Self.read(storage, cipher)
+        items = kept ?? []
+        loaded = kept != nil
     }
 
-    public var all: [QueuedWrite] { items }
-    public var pendingCount: Int { items.filter { $0.failure == nil }.count }
-    public var refused: [QueuedWrite] { items.filter { $0.failure != nil } }
+    /// What is stored; nil when the file is there but can't be read now (a locked phone). A file
+    /// sealed with another key is another session's: unreadable for good, so nothing.
+    private static func read(_ storage: any QueueStorage, _ cipher: QueueCipher) -> [QueuedWrite]? {
+        let sealed: Data?
+        do { sealed = try storage.load() } catch { return nil }
+        guard let sealed, let plain = try? cipher.open(sealed) else { return [] }
+        return (try? APICoding.decoder().decode([QueuedWrite].self, from: plain)) ?? []
+    }
 
-    /// Adds a write (a second enqueue with the same key is ignored, like the server would).
+    /// Reads the stored queue if it couldn't be read at launch.
+    private func ready() -> Bool {
+        if loaded { return true }
+        guard let kept = Self.read(storage, cipher) else { return false }
+        items = kept
+        loaded = true
+        return true
+    }
+
+    public var all: [QueuedWrite] {
+        _ = ready()
+        return items
+    }
+    public var pendingCount: Int { all.filter { $0.failure == nil }.count }
+    public var refused: [QueuedWrite] { all.filter { $0.failure != nil } }
+
+    /// Adds a write (a second enqueue with the same key is ignored, like the server would; one the
+    /// server refused is replaced, so a new photo for the same sale goes out).
     public func enqueue(_ write: QueuedWrite) throws {
-        guard !items.contains(where: { $0.id == write.id }) else { return }
-        items.append(write)
+        guard ready() else { throw CocoaError(.fileReadNoPermission) }
+        if let i = items.firstIndex(where: { $0.id == write.id }) {
+            guard items[i].failure != nil else { return }
+            items[i] = write
+        } else {
+            items.append(write)
+        }
         try persist()
     }
 
@@ -198,6 +225,10 @@ public actor OfflineQueue {
         var result = FlushResult()
         guard !flushing else {
             result.remaining = pendingCount
+            return result
+        }
+        guard ready() else {
+            result.stalled = true
             return result
         }
         flushing = true
@@ -245,6 +276,7 @@ public actor OfflineQueue {
 
     /// Drops one refused write after the person saw it.
     public func dismiss(_ id: String) throws {
+        guard ready() else { return }
         items.removeAll { $0.id == id }
         try persist()
     }
@@ -252,6 +284,7 @@ public actor OfflineQueue {
     /// Sign-out: nothing stays behind.
     public func clear() throws {
         items.removeAll()
+        loaded = true
         try storage.wipe()
     }
 

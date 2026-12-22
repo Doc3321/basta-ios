@@ -169,10 +169,11 @@ public struct ProfileUpdateIn: Codable, Sendable, Hashable {
 /// "החלפת סיסמה" (`POST /v1/auth/password`, 204; 422 when the current one is wrong).
 /// spec: PasswordChangeIn
 public struct AccountPasswordIn: Codable, Sendable, Hashable {
-    public let currentPassword: String
+    /// nil on an account without a password yet (a fresh check stands in for it).
+    public let currentPassword: String?
     public let newPassword: String
 
-    public init(currentPassword: String, newPassword: String) {
+    public init(currentPassword: String?, newPassword: String) {
         self.currentPassword = currentPassword
         self.newPassword = newPassword
     }

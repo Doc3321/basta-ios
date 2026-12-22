@@ -33,6 +33,7 @@ struct PortfolioSheet: View {
     @Environment(\.fmt) private var fmt
     @Environment(\.dismiss) private var dismiss
     @State private var switching: String?
+    @State private var outcome: AppModel.SwitchOutcome = .done
 
     var body: some View {
         let portfolio = app.scope?.portfolio
@@ -49,14 +50,15 @@ struct PortfolioSheet: View {
                     }
                 }
                 Section {
+                    SwitchProblem(outcome: outcome)
                     ForEach(app.session.businesses) { b in
                         let figures = portfolio?.portfolio?.businesses.first { $0.id == b.id }
                         Button {
                             Task {
                                 switching = b.slug
-                                await app.switchBusiness(b.slug)
+                                outcome = await app.switchBusiness(b.slug)
                                 switching = nil
-                                dismiss()
+                                if case .done = outcome { dismiss() }
                             }
                         } label: {
                             HStack(spacing: Space.s3) {
@@ -115,6 +117,25 @@ struct PortfolioSheet: View {
             .task { await portfolio?.load() }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// Why the business didn't change: sales still waiting on the phone, or the API's answer.
+struct SwitchProblem: View {
+    let outcome: AppModel.SwitchOutcome
+
+    var body: some View {
+        switch outcome {
+        case .done:
+            EmptyView()
+        case .unsent(let count):
+            Label("switcher.unsent \(count)", systemImage: "icloud.and.arrow.up")
+                .font(.subheadline)
+                .foregroundStyle(BrandColor.danger)
+                .fixedSize(horizontal: false, vertical: true)
+        case .failed(let error):
+            ProblemBanner(error: error)
+        }
     }
 }
 

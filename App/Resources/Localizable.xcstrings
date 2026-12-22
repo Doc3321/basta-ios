@@ -562,6 +562,431 @@
         }
       }
     },
+    "activeHours.badTimes": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעת הסגירה צריכה להיות אחרי שעת הפתיחה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing must be after opening"
+          }
+        }
+      }
+    },
+    "activeHours.banner": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא הוגדרו שעות פעילות, ולכן לא יוצאות הודעות SMS."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No business hours set, so no SMS go out."
+          }
+        }
+      }
+    },
+    "activeHours.bannerAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגדרת שעות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set hours"
+          }
+        }
+      }
+    },
+    "activeHours.day.0": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ראשון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunday"
+          }
+        }
+      }
+    },
+    "activeHours.day.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שני"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monday"
+          }
+        }
+      }
+    },
+    "activeHours.day.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שלישי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuesday"
+          }
+        }
+      }
+    },
+    "activeHours.day.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רביעי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wednesday"
+          }
+        }
+      }
+    },
+    "activeHours.day.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חמישי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thursday"
+          }
+        }
+      }
+    },
+    "activeHours.day.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שישי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friday"
+          }
+        }
+      }
+    },
+    "activeHours.day.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שבת"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturday"
+          }
+        }
+      }
+    },
+    "activeHours.from": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "activeHours.how %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הודעות SMS אוטומטיות (חוסר מלאי, התראות דחופות) יוצאות רק בימים ובשעות האלה, וגם עד %lld דקות לפני הפתיחה. קודי כניסה והזמנות לעובדים נשלחים תמיד."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic SMS (stock running out, urgent alerts) go out only on these days and hours, and up to %lld minutes before opening. Sign-in codes and staff invites always go out."
+          }
+        }
+      }
+    },
+    "activeHours.notSet": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עוד לא הוגדרו ימים ושעות פעילות, ולכן לא יוצאות הודעות SMS אוטומטיות. ההתראות עדיין מגיעות באפליקציה ובהתראות לטלפון."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No business days and hours yet, so no automatic SMS go out. Alerts still reach the app and phone notifications."
+          }
+        }
+      }
+    },
+    "activeHours.ownerOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רק הבעלים או מנהל של כל הדוכנים יכולים לשנות את השעות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the owner or a manager of every stand can change the hours."
+          }
+        }
+      }
+    },
+    "activeHours.preset.everyDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל יום"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        }
+      }
+    },
+    "activeHours.preset.fridayOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רק שישי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friday only"
+          }
+        }
+      }
+    },
+    "activeHours.preset.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נקה הכול"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all"
+          }
+        }
+      }
+    },
+    "activeHours.preset.weekdays": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ראשון עד שישי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunday to Friday"
+          }
+        }
+      }
+    },
+    "activeHours.presets": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בחירה מהירה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick choice"
+          }
+        }
+      }
+    },
+    "activeHours.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שעות הפעילות נשמרו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business hours saved"
+          }
+        }
+      }
+    },
+    "activeHours.stateOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העסק לא פעיל עכשיו: התראות SMS ימתינו לשעות הפעילות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The business isn't active now: SMS alerts wait for business hours."
+          }
+        }
+      }
+    },
+    "activeHours.stateOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העסק פעיל עכשיו: התראות SMS יוצאות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The business is active now: SMS alerts go out."
+          }
+        }
+      }
+    },
+    "activeHours.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתי העסק עובד. התראות SMS אוטומטיות יוצאות רק בזמנים האלה, כדי לא לשלם על הודעות מיותרות."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the business works. Automatic SMS alerts go out only at these times, so you don't pay for texts nobody needs."
+          }
+        }
+      }
+    },
+    "activeHours.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ימים ושעות פעילות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business days and hours"
+          }
+        }
+      }
+    },
+    "activeHours.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עד שעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until"
+          }
+        }
+      }
+    },
     "alert.markRead": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +1153,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unread"
+          }
+        }
+      }
+    },
+    "alerts.urgent.transfer.sentTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההעברה נשלחה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer sent"
+          }
+        }
+      }
+    },
+    "alerts.urgent.transfer.notDoneTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההעברה לא בוצעה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer was not done"
           }
         }
       }
@@ -1407,7 +1866,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transfer sent"
+            "value": "Transfer done"
           }
         }
       }
@@ -33790,6 +34249,57 @@
         }
       }
     },
+    "more.signOutUnsent.body %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld מכירות או צילומי קבלה עדיין ממתינים לחיבור. התנתקות תמחק אותם מהטלפון. כדאי להתחבר לאינטרנט ולנסות שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sales or receipt photos are still waiting for a connection. Signing out deletes them from this phone. Connect to the internet and try again first."
+          }
+        }
+      }
+    },
+    "more.signOutUnsent.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להתנתק ולמחוק אותן"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out and delete them"
+          }
+        }
+      }
+    },
+    "more.signOutUnsent.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש מכירות שעוד לא נשלחו"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some sales haven't been sent yet"
+          }
+        }
+      }
+    },
     "more.stand": {
       "extractionState": "manual",
       "localizations": {
@@ -44388,6 +44898,23 @@
         }
       }
     },
+    "problem.transfer-incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא כל ההעברה נרשמה. בדקו את המלאי ולחצו שוב על בוצע."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not all of the transfer was recorded. Check the stock and tap Done again."
+          }
+        }
+      }
+    },
     "problem.account-deletion-blocked": {
       "extractionState": "manual",
       "localizations": {
@@ -52496,6 +53023,74 @@
         }
       }
     },
+    "root.noBusiness.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון הזה כבר לא שייך לאף עסק פעיל (אולי הוסרת מהעסק או שהעסק הושעה). אפשר לנסות שוב, או להתנתק ולהיכנס עם חשבון אחר."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account no longer belongs to an active business (you may have been removed, or the business was suspended). Try again, or sign out and use another account."
+          }
+        }
+      }
+    },
+    "root.noBusiness.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לנסות שוב"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "root.noBusiness.signOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התנתקות"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
+    "root.noBusiness.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עסק פעיל בחשבון"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active business on this account"
+          }
+        }
+      }
+    },
     "rules.add": {
       "extractionState": "manual",
       "localizations": {
@@ -56259,6 +56854,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not in this stand's catalog"
+          }
+        }
+      }
+    },
+    "settings.password.set": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגדרת סיסמה"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a password"
+          }
+        }
+      }
+    },
+    "settings.password.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין עדיין סיסמה לחשבון. אפשר להגדיר אחת, ואז להיכנס גם עם אימייל וסיסמה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has no password yet. Set one to also sign in with email and password."
           }
         }
       }
@@ -71756,6 +72385,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "switcher.unsent %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש בטלפון %lld פעולות שעוד לא נשלחו, ולכן לא עברנו לעסק השני. בדקו שיש אינטרנט ונסו שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld actions on this phone have not been sent yet, so we did not switch business. Check the internet and try again."
           }
         }
       }

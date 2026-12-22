@@ -64,6 +64,7 @@ struct ControlCenterContent: View {
                     header(c)
                     if let closed = c.dayClosed { DayClosedBanner(closed: closed) }
                     dayButtons
+                    ActiveHoursBanner()
                     if let line = scope.factors.factors.flatMap({ WeatherLine.of($0, on: c.day) }) {
                         WeatherChip(line: line)
                     }

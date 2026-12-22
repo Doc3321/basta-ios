@@ -1,4 +1,5 @@
 import CoreLocation
+import EponaKit
 import ImageIO
 import SwiftUI
 import UIKit
@@ -92,7 +93,7 @@ enum PhotoEncoding {
 @MainActor
 final class LocationOnce: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
-    private var continuation: CheckedContinuation<CLLocation?, Never>?
+    private let wait = SharedWait<CLLocation>()
 
     override init() {
         super.init()
@@ -104,19 +105,12 @@ final class LocationOnce: NSObject, CLLocationManagerDelegate {
     func fix(timeout: Duration = .seconds(10)) async -> CLLocation? {
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
         if manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted { return nil }
-        return await withCheckedContinuation { cont in
-            continuation = cont
-            manager.requestLocation()
-            Task { [weak self] in
-                try? await Task.sleep(for: timeout)
-                self?.finish(nil)
-            }
-        }
+        // A second call while one is on its way shares its answer: no sale waits forever.
+        return await wait.value(timeout: timeout) { manager.requestLocation() }
     }
 
     private func finish(_ location: CLLocation?) {
-        continuation?.resume(returning: location)
-        continuation = nil
+        wait.finish(location)
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -132,7 +126,7 @@ final class LocationOnce: NSObject, CLLocationManagerDelegate {
         let status = manager.authorizationStatus
         Task { @MainActor in
             if status == .denied || status == .restricted { self.finish(nil) }
-            else if status == .authorizedWhenInUse || status == .authorizedAlways, self.continuation != nil { self.manager.requestLocation() }
+            else if status == .authorizedWhenInUse || status == .authorizedAlways, self.wait.isWaiting { self.manager.requestLocation() }
         }
     }
 }

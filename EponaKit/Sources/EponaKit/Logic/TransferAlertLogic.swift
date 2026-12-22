@@ -61,6 +61,23 @@ public enum TransferAlert {
             done: true)
     }
 
+    /// "בוצע" counts only when the API recorded every product as arrived.
+    public static func allArrived(_ made: [StandTransferOut], products: [UUID]) -> Bool {
+        let arrived = Set(made.filter { $0.status == .accepted }.map(\.productId))
+        return !products.isEmpty && products.allSatisfy { arrived.contains($0) }
+    }
+
+    /// New uuids for the products whose transfer had been closed (cancelled, undone, expired).
+    public static func renewed(_ made: [StandTransferOut]) -> [UUID: String] {
+        Dictionary(
+            made.filter { $0.status != .accepted }.map { ($0.productId, ClientUUID.make("stx")) },
+            uniquingKeysWith: { a, _ in a })
+    }
+
+    /// "לא כל ההעברה נרשמה": shown instead of a success.
+    public static let incomplete = APIError.problem(
+        Problem(type: "urn:epona:problem:transfer-incomplete", title: "", status: 409))
+
     /// A fresh client uuid per product of the suggestion.
     public static func clientUUIDs(_ s: StandTransferSuggestionOut) -> [UUID: String] {
         Dictionary(s.items.map { ($0.productId, ClientUUID.make("stx")) }, uniquingKeysWith: { a, _ in a })

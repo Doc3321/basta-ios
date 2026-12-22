@@ -7,19 +7,25 @@ import SwiftUI
 /// stand still holds it (`POST /v1/stall-ops/transfers/{id}/undo`).
 struct TransferHistoryView: View {
     @Environment(AppModel.self) private var app
+
+    var body: some View { TransferHistoryHost(api: app.api) }
+}
+
+private struct TransferHistoryHost: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
-    @State private var list: TransferHistoryListOut?
-    @State private var problem: Error?
-    @State private var busy = false
+    @State private var model: TransferHistoryModel
     @State private var confirming: TransferHistoryOut?
     @State private var undoneNotice = false
+
+    init(api: APIClient) { _model = State(initialValue: TransferHistoryModel(api: api)) }
 
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
         List {
-            if let problem {
-                ProblemBanner(error: APIError.from(problem)).listRowBackground(Color.clear)
+            if let problem = model.undoProblem ?? model.problem {
+                ProblemBanner(error: problem).listRowBackground(Color.clear)
             }
             if undoneNotice {
                 NoticeBanner(text: "control.transferHistory.undoneToast")
@@ -30,19 +36,19 @@ struct TransferHistoryView: View {
                     }
             }
             Section {
-                if let list {
+                if let list = model.list {
                     let rows = list.transfers ?? []
                     if rows.isEmpty {
                         Text("control.transferHistory.empty").foregroundStyle(BrandColor.inkMuted)
                     }
                     ForEach(rows) { row in
-                        TransferHistoryRow(row: row, busy: busy) { confirming = row }
+                        TransferHistoryRow(row: row, busy: model.busy) { confirming = row }
                     }
-                } else {
+                } else if model.problem == nil {
                     ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
                 }
             } header: {
-                if let list, let rows = list.transfers, !rows.isEmpty {
+                if let list = model.list, let rows = list.transfers, !rows.isEmpty {
                     Text("control.transferHistory.summary \(rows.count) \(list.movedUnits ?? 0)")
                 }
             } footer: {
@@ -52,10 +58,10 @@ struct TransferHistoryView: View {
         .scrollContentBackground(.hidden)
         .background(Backdrop())
         .navigationTitle(Text("control.transferHistory.title"))
-        .refreshable { await load() }
+        .refreshable { await model.load() }
         .task {
             while !Task.isCancelled {
-                await load()
+                await model.load()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -76,28 +82,11 @@ struct TransferHistoryView: View {
         }
     }
 
-    private func load() async {
-        do {
-            list = try await app.api.send(API.listTransferHistory())
-            problem = nil
-        } catch {
-            if list == nil { problem = error }
-        }
-    }
-
     private func undo(_ row: TransferHistoryOut) async {
-        busy = true
-        defer { busy = false }
-        do {
-            _ = try await app.api.send(API.undoStallTransfer(row.transfer.id))
-            problem = nil
-            undoneNotice = true
-            await load()
-            await app.scope?.control.load()
-        } catch {
-            problem = error
-            await load()
-        }
+        undoneNotice = false
+        guard await model.undo(row) else { return }
+        undoneNotice = true
+        await app.scope?.control.load()
     }
 }
 

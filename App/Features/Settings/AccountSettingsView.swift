@@ -26,6 +26,7 @@ struct AccountSettingsView: View {
     @Bindable var model: AccountSettingsModel
     @State private var confirmRemove = false
     @State private var switching: String?
+    @State private var switchOutcome: AppModel.SwitchOutcome = .done
 
     var body: some View {
         Form {
@@ -35,9 +36,7 @@ struct AccountSettingsView: View {
             }
             if let me = model.me {
                 profileSection(me)
-                if me.user.hasPassword != false {
-                    passwordSection
-                }
+                passwordSection
                 phoneSection(me)
                 twoFactorSection(me)
                 businessesSection(me)
@@ -50,6 +49,11 @@ struct AccountSettingsView: View {
         .background(Backdrop())
         .refreshable { await model.load() }
         .sensoryFeedback(.success, trigger: model.done)
+        .sheet(isPresented: Binding(
+            get: { model.verify?.asking == true }, set: { if !$0 { model.verify?.dismiss() } })
+        ) {
+            if let step = model.verify { ReverifySheet(step: step) }
+        }
         .confirmationDialog(Text("settings.signinPhone.removeTitle"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("settings.signinPhone.remove", role: .destructive) {
                 Task {
@@ -104,8 +108,12 @@ struct AccountSettingsView: View {
 
     private var passwordSection: some View {
         Section {
-            SecureField("settings.password.current", text: $model.currentPassword)
-                .textContentType(.password)
+            if model.hasPassword {
+                SecureField("settings.password.current", text: $model.currentPassword)
+                    .textContentType(.password)
+            } else {
+                Text("settings.password.none").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+            }
             SecureField("settings.password.new", text: $model.newPassword)
                 .textContentType(.newPassword)
             if model.newPasswordTooShort {
@@ -113,7 +121,7 @@ struct AccountSettingsView: View {
                     .font(.caption).foregroundStyle(BrandColor.danger)
             }
             if let problem = model.problem(.password) {
-                if problem.problem?.status == 422 {
+                if model.hasPassword, problem.problem?.status == 422 {
                     Label("settings.password.wrong", systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline).foregroundStyle(BrandColor.danger)
                 } else {
@@ -126,7 +134,8 @@ struct AccountSettingsView: View {
             Button {
                 Task { await model.changePassword() }
             } label: {
-                busyLabel("settings.password.change", busy: model.busy == .password)
+                busyLabel(model.hasPassword ? "settings.password.change" : "settings.password.set",
+                          busy: model.busy == .password)
             }
             .buttonStyle(.glass)
             .disabled(!model.canChangePassword || model.newPasswordTooShort)
@@ -258,6 +267,7 @@ struct AccountSettingsView: View {
 
     private func businessesSection(_ me: MeOut) -> some View {
         Section {
+            SwitchProblem(outcome: switchOutcome)
             ForEach(me.businesses) { b in
                 HStack(spacing: Space.s3) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -273,7 +283,7 @@ struct AccountSettingsView: View {
                         Button("settings.businesses.switch") {
                             Task {
                                 switching = b.slug
-                                await app.switchBusiness(b.slug)
+                                switchOutcome = await app.switchBusiness(b.slug)
                                 switching = nil
                                 await model.load()
                             }

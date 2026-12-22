@@ -466,6 +466,8 @@ struct ShiftSheet: View {
     @State private var amount = ""
     @State private var result: PosShiftOut?
     @State private var busy = false
+    /// An older error of the till is not this sheet's.
+    @State private var submitted = false
 
     var body: some View {
         NavigationStack {
@@ -508,6 +510,9 @@ struct ShiftSheet: View {
                         Text("shift.floatHint")
                     }
                 }
+                if submitted, result == nil, let problem = model.problem {
+                    ProblemBanner(error: problem).listRowBackground(Color.clear)
+                }
             }
             .navigationTitle(model.shiftOpen || result != nil ? Text("pos.clockOut") : Text("pos.clockIn"))
             .navigationBarTitleDisplayMode(.inline)
@@ -529,6 +534,7 @@ struct ShiftSheet: View {
 
     private func submit() {
         busy = true
+        submitted = true
         Task {
             if model.shiftOpen {
                 if let closed = await model.clockOut(countedAgorot: Money.parse(amount) ?? 0) {
@@ -538,7 +544,7 @@ struct ShiftSheet: View {
                 }
             } else {
                 await model.clockIn(floatAgorot: Money.parse(amount) ?? 0)
-                dismiss()
+                if model.problem == nil { dismiss() }
             }
             busy = false
         }

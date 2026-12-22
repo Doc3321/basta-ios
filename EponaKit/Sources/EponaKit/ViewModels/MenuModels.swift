@@ -539,7 +539,7 @@ public final class HandoverModel {
             problem = APIError.from(error)
         }
         if workers.isEmpty, let list = try? await api.send(API.listPosWorkers(branch: branch)) { workers = list }
-        if mode == .station, prefill == nil { await loadPrefill() }
+        if prefill == nil { await loadPrefill() }
         loaded = true
     }
 

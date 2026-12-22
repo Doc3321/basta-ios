@@ -88,6 +88,10 @@ final class AppModel {
     }
 
     private let queueRef: QueueRef
+    /// One automatic switch per missing business, so a refused switch never loops.
+    private var noBusinessRetried = false
+    /// A 401 is being handled: the others that follow it change nothing.
+    private var expiring = false
 
     private final class QueueRef {
         var queue: OfflineQueue?
@@ -123,29 +127,78 @@ final class AppModel {
     // MARK: session lifecycle
 
     func start() async {
+        noBusinessRetried = false
         await session.restore()
         await didChangeBusiness()
     }
 
     /// After sign-in, a business switch or a restore: theme, models, push.
     func didChangeBusiness() async {
+        await reclaimUnsent()
+        if session.phase == .signedIn, session.business == nil, !noBusinessRetried,
+           let first = session.businesses.first {
+            // The session's business is gone (a partner removed, a business suspended): open
+            // another of this person's businesses instead of waiting on the splash forever.
+            noBusinessRetried = true
+            await session.switchBusiness(slug: first.slug)
+        }
         guard session.phase == .signedIn, let business = session.business else {
             scope = nil
             return
         }
+        noBusinessRetried = false
         if scope?.businessID != business.id {
             // Another business: its stand (if any) is armed again when the station loads.
             presenceTracker.stop()
+            // Logos and photos are cached by path, and the paths repeat between businesses.
+            images.removeAllObjects()
             scope = BusinessScope(app: self, businessID: business.id)
         }
         let tenant = try? await api.send(API.getCurrentTenant())
+        if tenant != nil { session.markOnline() }
         theme.apply(tenant, environment: environment)
         if flags.businessAppPush { await push.refreshIfAuthorized() }
     }
 
-    func switchBusiness(_ slug: String) async {
+    enum SwitchOutcome {
+        case done
+        /// This many writes could not be sent yet: still in the business they belong to.
+        case unsent(Int)
+        case failed(APIError)
+    }
+
+    /// Moves to another business: sales waiting on the phone go out first (after the switch the
+    /// server would take them as the other business's), then the till's stand, worker and shift go.
+    @discardableResult
+    func switchBusiness(_ slug: String) async -> SwitchOutcome {
+        guard slug != session.business?.slug else { return .done }
+        let unsent = await BusinessSwitch.sendWaiting([queue, proofQueue], using: api)
+        await scope?.pos.flush()
+        await scope?.proofs.flush()
+        if unsent > 0 { return .unsent(unsent) }
         await session.switchBusiness(slug: slug)
+        if let problem = session.problem {
+            session.problem = nil
+            return .failed(problem)
+        }
+        store.remove(SecureKey.device)
         await didChangeBusiness()
+        return .done
+    }
+
+    /// Signed in again after a 401 that left unsent sales: the same person goes back to the
+    /// business they belong to; someone else never sends or sees them.
+    private func reclaimUnsent() async {
+        guard session.phase == .signedIn, let me = session.me, let owner = session.unsentOwner else { return }
+        if owner.user != me.user.id {
+            try? await queue.clear()
+            try? await proofQueue.clear()
+        } else if let back = session.businesses.first(where: { $0.id == owner.business }), back.id != session.business?.id {
+            await session.switchBusiness(slug: back.slug)
+            session.problem = nil
+        }
+        // Last: a second call meanwhile waits for the same answer instead of opening the till early.
+        session.forgetUnsentOwner()
     }
 
     func signOut() async {
@@ -155,10 +208,14 @@ final class AppModel {
     }
 
     private func handleUnauthorized() {
-        guard session.phase == .signedIn else { return }
+        guard session.phase == .signedIn, !expiring else { return }
+        expiring = true
         Task {
-            await session.expire()
+            let sales = await queue.all
+            let photos = await proofQueue.all
+            await session.expire(keepUnsent: !sales.isEmpty || !photos.isEmpty)
             resetAfterSignOut()
+            expiring = false
         }
     }
 
@@ -269,7 +326,7 @@ final class BusinessScope {
         chain = ChainTodayModel(api: api)
         alerts = AlertsModel(api: api)
         orders = OrdersBoardModel(api: api)
-        pos = PosModel(api: api, queue: app.queue, store: app.store, locale: locale)
+        pos = PosModel(api: api, queue: app.queue, store: app.store, locale: locale, business: businessID)
         ask = AskModel(api: api, locale: locale)
         forecast = ForecastModel(api: api, locale: locale)
         briefing = BriefingModel(api: api)

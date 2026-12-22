@@ -188,6 +188,7 @@ struct TransferAlertCard: View {
             onDone()
         } else {
             failed = model.problem
+            clientUUIDs.merge(model.renewedUUIDs) { _, new in new }
         }
     }
 }

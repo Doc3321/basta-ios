@@ -98,9 +98,15 @@ public final class PaymentProofModel {
     /// Sends what's waiting; photos that went up move from "queued" to "checking".
     public func flush() async {
         _ = await queue.flush(using: api)
-        let waiting = Set(await queue.all.map(\.id))
-        for (sale, badge) in badges where badge == .queued && !waiting.contains(Self.queueID(sale)) {
-            badges[sale] = .checking
+        let kept = await queue.all
+        for (sale, badge) in badges where badge == .queued {
+            let photo = kept.first { $0.id == Self.queueID(sale) }
+            if photo == nil {
+                badges[sale] = .checking
+            } else if photo?.failure != nil {
+                // The server won't take it: the till asks for another photo instead of "waiting".
+                badges[sale] = .refused
+            }
         }
         pending = await queue.pendingCount
     }

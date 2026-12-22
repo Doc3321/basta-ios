@@ -394,6 +394,9 @@ struct TransferSuggestionSheet: View {
             quantities: quantities, clientUUIDs: lineUUIDs, done: done) {
             app.rating.goodMoment(.transferApproved)
             dismiss()
+        } else if done {
+            lineUUIDs.merge(model.renewedUUIDs) { _, new in new }
+            if (suggestion.lines ?? []).isEmpty, let new = model.renewedUUIDs[suggestion.productId] { clientUUID = new }
         }
     }
 }

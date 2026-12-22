@@ -13,6 +13,8 @@ struct MoreView: View {
     var standMode = false
     @State private var till = false
     @State private var bell = false
+    /// Sales or receipt photos still waiting to sync: signing out would delete them.
+    @State private var unsent = 0
 
     var body: some View {
         let caps = app.session.capabilities
@@ -146,7 +148,27 @@ struct MoreView: View {
                 }
                 Section {
                     Button("more.signOut", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                        Task { await app.signOut() }
+                        Task {
+                            // Send what's waiting first; sign out only when nothing would be lost,
+                            // or after the person confirms losing it.
+                            if scope.pos.pending > 0 { await scope.pos.flush() }
+                            if scope.proofs.pending > 0 { await scope.proofs.flush() }
+                            let left = scope.pos.pending + scope.proofs.pending
+                            if left > 0 { unsent = left } else { await app.signOut() }
+                        }
+                    }
+                    .confirmationDialog(
+                        Text("more.signOutUnsent.title"),
+                        isPresented: Binding(get: { unsent > 0 }, set: { if !$0 { unsent = 0 } }),
+                        titleVisibility: .visible
+                    ) {
+                        Button("more.signOutUnsent.confirm", role: .destructive) {
+                            unsent = 0
+                            Task { await app.signOut() }
+                        }
+                        Button("action.cancel", role: .cancel) { unsent = 0 }
+                    } message: {
+                        Text("more.signOutUnsent.body \(unsent)")
                     }
                 }
             }

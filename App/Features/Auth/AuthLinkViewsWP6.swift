@@ -15,7 +15,8 @@ extension AppModel {
         case .auth(let link):
             authLink = link
         case .office(let path):
-            if session.phase == .signedIn { open(webPath: path) }
+            // Signed out (or still starting): it waits and opens right after the sign-in.
+            open(webPath: path)
         case .ignore:
             break
         }
