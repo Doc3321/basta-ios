@@ -89,6 +89,9 @@ struct TeamInviteLogicTests {
             seen.insert(AccentHash.hue(for: String(format: "6f1d1c1e-0000-4000-8000-%012ld", n)))
         }
         #expect(seen.count == AccentHue.allCases.count)
+        // The web's `personTint` gives the same answers (`tints.ts`).
+        #expect(AccentHash.hue(for: "a") == .sun)  // 97 % 5
+        #expect(AccentHash.hue(for: "ab") == .meadow)  // (97 * 31 + 98) % 5
     }
 }
 

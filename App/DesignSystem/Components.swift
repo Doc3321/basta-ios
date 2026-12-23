@@ -245,6 +245,15 @@ enum ProblemCopy {
         "google-email-invalid": "problem.google-email-invalid",
         "branch-inactive": "problem.branch-inactive",
         "competition-over": "problem.competition-over",
+        // Appointments.
+        "slot-taken": "problem.slot-taken",
+        "staff-not-for-type": "problem.staff-not-for-type",
+        "appointment-not-booked": "problem.appointment-not-booked",
+        "appointment-paid": "problem.appointment-paid",
+        "appointment-not-paid": "problem.appointment-not-paid",
+        "barber-exists": "problem.barber-exists",
+        "barber-has-appointments": "problem.barber-has-appointments",
+        "bad-phone": "problem.bad-phone",
         // The stand control center.
         "transfer-short": "problem.transfer-short",
         "transfer-incomplete": "problem.transfer-incomplete",

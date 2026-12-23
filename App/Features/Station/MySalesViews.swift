@@ -263,7 +263,7 @@ struct MySalesLink: View {
             MySalesView()
         } label: {
             HStack(spacing: Space.s3) {
-                AccentChip(symbol: "list.bullet.rectangle", color: AccentHue.teal.color, size: 36)
+                AccentChip(symbol: "list.bullet.rectangle", color: AccentHue.meadow.color, size: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("sale.mine.title").font(.headline).foregroundStyle(BrandColor.ink)
                     Text("sale.mine.linkDetail").font(.caption).foregroundStyle(BrandColor.inkMuted)

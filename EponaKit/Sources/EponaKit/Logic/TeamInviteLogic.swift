@@ -238,10 +238,19 @@ public enum TeamInviteRules {
 
 // MARK: avatar colours
 
-/// A small decorative palette (brand tokens only; the app maps each to a colour). Never the
-/// stock-status colours, never red.
+/// The web's accent tints (`components/control/tints.ts::TINTS`, in its order; the app maps each
+/// to the same `tint-*` tokens). Never the stock-status colours, never red.
 public enum AccentHue: Int, CaseIterable, Sendable, Hashable {
-    case meadow, sky, teal, plum
+    /// Growth, sales and money.
+    case meadow
+    /// People, stands and information.
+    case sky
+    /// The forecast, highlights and cash.
+    case sun
+    /// Products and flowers.
+    case rose
+    /// Transfers, roles and settings.
+    case lilac
 }
 
 public enum AccentHash {
@@ -265,8 +274,11 @@ public enum AccentHash {
         hue(for: id.uuidString)
     }
 
+    /// The web's `personTint`: the same person has the same colour on both.
     public static func hue(for key: String) -> AccentHue {
         let all = AccentHue.allCases
-        return all[index(for: key, count: all.count)]
+        var h: UInt32 = 0
+        for unit in key.lowercased().utf16 { h = h &* 31 &+ UInt32(unit) }
+        return all[Int(h % UInt32(all.count))]
     }
 }

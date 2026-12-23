@@ -60,6 +60,8 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case briefing
     /// `/station`: an employee's own station.
     case station
+    /// `/appointments`, `/barber`: the calendar tab (a booking made, moved or cancelled).
+    case calendar
     /// `/ops/requests?open=<ticket id>`: the managers' requests inbox ("בקשות"), that request open.
     case requests(open: UUID?)
     /// `/station/requests?open=<ticket id>`: the employee's own requests, that request open.
@@ -108,7 +110,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
 
     public var presentation: Presentation {
         switch self {
-        case .controlCenter, .station, .opsHub, .transferAlert, .sell, .orders, .stockHub: .tab
+        case .controlCenter, .station, .calendar, .opsHub, .transferAlert, .sell, .orders, .stockHub: .tab
         case .notifications: .none
         default: .push
         }
@@ -169,6 +171,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["forecast"], ["insights"]: return .forecast
         case ["insights", "briefing"]: return .briefing
         case ["station"]: return .station
+        case ["appointments"], ["barber"]: return .calendar
         case ["ops", "requests"]: return .requests(open: query["open"].flatMap(UUID.init(uuidString:)))
         case ["station", "requests"]:
             return .stationRequests(open: query["open"].flatMap(UUID.init(uuidString:)))

@@ -14,6 +14,8 @@ struct MainTabView: View {
     @State private var tab: AppTab = .more
     /// The stand layout, remembered per business so the right bar shows at launch.
     @State private var standMode: Bool
+    /// A barbershop's layout, remembered the same way.
+    @State private var salonMode: Bool
     /// A push's screen that isn't a tab, shown over the tabs with its own navigation.
     @State private var routeSheet: DeepLink?
     @State private var followed = false
@@ -21,13 +23,18 @@ struct MainTabView: View {
     init(scope: BusinessScope) {
         self.scope = scope
         _standMode = State(initialValue: StandLayoutMemory.get(scope.businessID))
+        _salonMode = State(initialValue: StandLayoutMemory.salon(scope.businessID))
     }
 
     var body: some View {
         let caps = app.session.capabilities
-        let stand = standMode && caps.standLayoutEligible
+        let salon = salonMode && caps.calendars
+        let stand = !salon && standMode && caps.standLayoutEligible
         Group {
-            if stand {
+            if caps.calendarOnly || salon {
+                calendarTabs
+                    .tabBarMinimizeBehavior(.onScrollDown)
+            } else if stand {
                 // No bottom accessory here: the stand layout's own sale tab shows the shift, and a
                 // floating pill over the control center hid the alerts under it.
                 standTabs(caps)
@@ -43,12 +50,12 @@ struct MainTabView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             // The big red alert (unread critical alerts, and the bell's transfer suggestions as
             // the smart transfer card), above the content of every tab.
-            if !StoreShots.active {
+            if !StoreShots.active, !caps.calendarOnly {
                 UrgentAlertsBanner(model: scope.urgent, inbox: scope.inbox)
             }
         }
         .onAppear {
-            let tabs = stand ? caps.standTabs : caps.tabs
+            let tabs = salon ? [.calendar, .more] : stand ? caps.standTabs : caps.tabs
             // A link that waited for the sign-in already chose the tab.
             if !followed { tab = tabs.first ?? .more }
             // App Store screenshots (`scripts/app-store-screenshots.sh`): `-EponaTab sale` opens
@@ -62,7 +69,7 @@ struct MainTabView: View {
             guard let route else { return }
             app.pendingRoute = nil
             followed = true
-            follow(route, tabs: stand ? caps.standTabs : caps.tabs)
+            follow(route, tabs: salon ? [.calendar, .more] : stand ? caps.standTabs : caps.tabs)
         }
         .sheet(item: $routeSheet) { route in
             NavigationStack {
@@ -88,11 +95,17 @@ struct MainTabView: View {
         }
         .task {
             // Which layout: the chain's channels (stand-only businesses get the stand bar).
-            if caps.standLayoutEligible, scope.chain.today == nil { await scope.chain.load() }
+            if !salonMode, caps.standLayoutEligible, scope.chain.today == nil { await scope.chain.load() }
         }
         .task {
             // Which Business entries the business switched on (More), once per business.
             await scope.hub.load()
+            guard scope.hub.features != nil else { return }
+            let next = caps.salonLayout(scope.hub.features)
+            guard next != salonMode else { return }
+            salonMode = next
+            StandLayoutMemory.setSalon(next, for: scope.businessID)
+            tab = next ? .calendar : (stand ? caps.standTabs : caps.tabs).first ?? .more
         }
         .task(id: app.session.offline) {
             // Started without a network: the offline look goes by itself when it's back.
@@ -100,15 +113,15 @@ struct MainTabView: View {
         }
         .task {
             // The bell's unread count, every minute while the app is open.
-            await scope.inbox.watchUnread()
+            if !caps.calendarOnly { await scope.inbox.watchUnread() }
         }
         .task(id: scenePhase == .active) {
             // The big red alert, every 30 s while the app is in front.
-            if scenePhase == .active { await scope.urgent.watch() }
+            if scenePhase == .active, !caps.calendarOnly { await scope.urgent.watch() }
         }
         .task {
             // Badges for managers: pending supply requests and photos to review.
-            if caps.stallManager {
+            if caps.stallManager, !salonMode {
                 if caps.reviewProofs { await scope.ops.loadProofs() }
                 if caps.ops { await scope.ops.loadBoard() }
             }
@@ -126,6 +139,8 @@ struct MainTabView: View {
             if tabs.contains(.today) { tab = .today } else { routeSheet = .notifications }
         case .station:
             if tabs.contains(.station) { tab = .station } else { routeSheet = .notifications }
+        case .calendar:
+            if tabs.contains(.calendar) { tab = .calendar } else { routeSheet = .notifications }
         case .opsHub:
             if tabs.contains(.ops) { tab = .ops } else { routeSheet = .notifications }
         case .sell:
@@ -139,6 +154,20 @@ struct MainTabView: View {
             Task { await scope.urgent.focus(from: from, to: to) }
         default:
             routeSheet = route
+        }
+    }
+
+    // MARK: a barbershop, and a barber
+
+    private var calendarTabs: some View {
+        TabView(selection: $tab) {
+            Tab("tab.calendar", systemImage: "calendar", value: AppTab.calendar) {
+                AppointmentsView()
+            }
+            Tab("tab.more", systemImage: "ellipsis", value: AppTab.more) {
+                MoreView(scope: scope, salon: true)
+            }
+            .badge(scope.inbox.unread)
         }
     }
 
@@ -251,6 +280,14 @@ enum StandLayoutMemory {
 
     static func get(_ business: UUID) -> Bool {
         UserDefaults.standard.bool(forKey: key(business))
+    }
+
+    static func salon(_ business: UUID) -> Bool {
+        UserDefaults.standard.bool(forKey: "layout.salon.\(business.uuidString)")
+    }
+
+    static func setSalon(_ on: Bool, for business: UUID) {
+        UserDefaults.standard.set(on, forKey: "layout.salon.\(business.uuidString)")
     }
 
     static func set(_ on: Bool, for business: UUID) {

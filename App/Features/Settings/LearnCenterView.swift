@@ -30,7 +30,7 @@ struct LearnCenterView: View {
         List {
             Section {
                 HStack(alignment: .top, spacing: Space.s3) {
-                    AccentChip(symbol: "graduationcap", color: AccentHue.meadow.color, size: 44)
+                    AccentChip(symbol: "graduationcap", color: AccentHue.sun.color, size: 44)
                     VStack(alignment: .leading, spacing: Space.s1) {
                         Text("more.learn.subtitle").font(.subheadline).foregroundStyle(BrandColor.ink)
                         Text("more.learn.progress \(model.doneCount) \(LearnCatalog.topics.count)")

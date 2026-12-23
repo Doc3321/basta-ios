@@ -62,7 +62,7 @@ struct StandTransfersView: View {
                 }
             } header: {
                 ChipSectionHeader(title: "control.standTransfers.suggested", symbol: "lightbulb",
-                                  color: AccentHue.plum.color)
+                                  color: AccentHue.lilac.color)
             }
             Section {
                 let pending = model.pendingTransfers
@@ -80,7 +80,7 @@ struct StandTransfersView: View {
                 }
             } header: {
                 ChipSectionHeader(title: "control.standTransfers.onTheWay", symbol: "shippingbox",
-                                  color: AccentHue.plum.color)
+                                  color: AccentHue.lilac.color)
             } footer: {
                 Text("control.standTransfers.arrivedHint")
             }

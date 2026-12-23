@@ -1,24 +1,38 @@
 import EponaKit
 import SwiftUI
 
-// A little colour on the stand screens, with restraint: decorative accents are brand tokens only
-// (meadow, info, and two even mixes of them with another token), shown as soft tints
-// (`opacity(0.12)`–`0.16` backgrounds) with the full colour for icons. Green / orange / red stay
-// reserved for stock status and exceptions (`StockStatus`, `Tone`); red is never decorative.
-// Each token has its own dark value, so tints and icons stay readable in dark mode.
+// The stand screens' colour, the same as the web's (`.tint--<hue>` in `stand-screens.css`): five
+// tints from the `tint-*` tokens, each a soft background with its own readable ink. Green / orange /
+// red stay reserved for stock status and exceptions (`StockStatus`, `Tone`); red is never decorative.
+// Each token has its own dark value.
 
 extension AccentHue {
+    /// Icons and text on the tint.
     var color: Color {
         switch self {
-        case .meadow: BrandColor.meadow
-        case .sky: BrandColor.info
-        case .teal: BrandColor.meadow.mix(with: BrandColor.info, by: 0.5)
-        case .plum: BrandColor.info.mix(with: BrandColor.gallopInk, by: 0.4)
+        case .meadow: BrandColor.tintMeadowInk
+        case .sky: BrandColor.tintSkyInk
+        case .sun: BrandColor.tintSunInk
+        case .rose: BrandColor.tintRoseInk
+        case .lilac: BrandColor.tintLilacInk
         }
     }
 
     /// The soft background of a chip or tile in this hue.
-    var soft: Color { color.opacity(0.14) }
+    var soft: Color {
+        switch self {
+        case .meadow: BrandColor.tintMeadow
+        case .sky: BrandColor.tintSky
+        case .sun: BrandColor.tintSun
+        case .rose: BrandColor.tintRose
+        case .lilac: BrandColor.tintLilac
+        }
+    }
+
+    /// The background that goes with an ink: a hue's own tint, else the colour itself, thinned.
+    static func background(for ink: Color) -> Color {
+        allCases.first { $0.color == ink }?.soft ?? ink.opacity(0.14)
+    }
 }
 
 /// An SF Symbol in a small rounded square of its colour's tint ("icon chip").
@@ -32,7 +46,7 @@ struct AccentChip: View {
             .font(.system(size: size * 0.47, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: size, height: size)
-            .background(color.opacity(0.14), in: .rect(cornerRadius: size * 0.3))
+            .background(AccentHue.background(for: color), in: .rect(cornerRadius: size * 0.3))
             .accessibilityHidden(true)
     }
 }

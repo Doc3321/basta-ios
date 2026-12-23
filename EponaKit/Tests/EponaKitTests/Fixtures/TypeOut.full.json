@@ -1,0 +1,16 @@
+{
+ "buffer_min": 1,
+ "client_bookable": true,
+ "description": "text",
+ "duration_min": 1,
+ "id": "6f1d1c1e-0000-4000-8000-000000000001",
+ "location": "text",
+ "name": "text",
+ "online": true,
+ "price_agorot": 1,
+ "reminder_day_before": true,
+ "reminder_hours_before": 1,
+ "staff_ids": [
+  "6f1d1c1e-0000-4000-8000-000000000001"
+ ]
+}

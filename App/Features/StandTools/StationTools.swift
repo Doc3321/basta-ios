@@ -15,7 +15,7 @@ struct StationPreordersCard: View {
         if !model.preorders.isEmpty {
             Card {
                 HStack(spacing: Space.s2) {
-                    AccentChip(symbol: "bag.fill", color: AccentHue.plum.color, size: 32)
+                    AccentChip(symbol: "bag.fill", color: AccentHue.rose.color, size: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("preorders.station.title").font(.headline).foregroundStyle(BrandColor.ink)
                         Text("preorders.station.waiting \(model.preordersWaiting)")

@@ -89,15 +89,15 @@ struct WorkerFace: View {
     /// The worker's id, for their colour; meadow without one.
     var id: UUID? = nil
 
-    private var hue: Color { id.map { AccentHash.hue(for: $0).color } ?? BrandColor.meadow }
+    private var hue: AccentHue { id.map { AccentHash.hue(for: $0) } ?? .meadow }
 
     var body: some View {
         ZStack {
             Circle().fill(BrandColor.surfaceRaised)
-            Circle().fill(hue.opacity(0.16))
+            Circle().fill(hue.soft)
             Text(Self.initials(name))
                 .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-                .foregroundStyle(hue)
+                .foregroundStyle(hue.color)
             if let photo {
                 SignedThumb(path: photo, size: size, circle: true)
             }
@@ -143,7 +143,7 @@ struct ProductThumb: View {
         ZStack {
             if let tint {
                 RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceRaised)
-                RoundedRectangle(cornerRadius: Radius.md).fill(tint.opacity(0.14))
+                RoundedRectangle(cornerRadius: Radius.md).fill(AccentHue.background(for: tint))
             } else {
                 RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.meadowSoft)
             }

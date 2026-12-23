@@ -856,8 +856,8 @@ struct PayMethodButtons: View {
         switch m {
         case .cash: AccentHue.meadow.color
         case .bit: AccentHue.sky.color
-        case .paybox: AccentHue.plum.color
-        case .card: AccentHue.teal.color
+        case .paybox: AccentHue.lilac.color
+        case .card: BrandColor.inkMuted
         }
     }
 }

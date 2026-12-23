@@ -1,0 +1,19 @@
+{
+ "end": "2026-10-04",
+ "revenue_agorot": 1,
+ "staff": [
+  {
+   "by_method": {
+    "cash": 1
+   },
+   "done": 1,
+   "name": "text",
+   "no_show": 1,
+   "paid": 1,
+   "revenue_agorot": 1,
+   "unpaid": 1,
+   "user_id": "6f1d1c1e-0000-4000-8000-000000000001"
+  }
+ ],
+ "start": "2026-10-04"
+}

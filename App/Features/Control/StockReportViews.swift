@@ -184,7 +184,7 @@ struct StockReportsActionRow: View {
 
     var body: some View {
         StockActionRow(title: "stock.reports.title", detail: "stock.reports.detail", symbol: "checklist",
-                       color: AccentHue.teal.color, badge: model?.pendingCount ?? 0)
+                       color: AccentHue.rose.color, badge: model?.pendingCount ?? 0)
             .task {
                 if model == nil { model = StockReportsModel(api: app.api) }
                 while !Task.isCancelled {

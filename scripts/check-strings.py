@@ -41,6 +41,8 @@ AREAS = {
     "shifts",
     # The AI helper on the home screens, the team feed.
     "copilot", "team",
+    # Appointments, the barbers and what each brought in.
+    "appointments", "barbers", "revenue",
     # The app's own rating ask.
     "rating",
     # The shop's back office: products, the shop's setup.

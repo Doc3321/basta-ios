@@ -13,7 +13,6 @@ import SwiftUI
 /// (`GET /v1/stall-ops/control`). Green / orange / red only for stock and exceptions.
 struct ControlCenterContent: View {
     @Environment(AppModel.self) private var app
-    @Environment(Theme.self) private var theme
     @Environment(\.fmt) private var fmt
     @Bindable var model: ControlCenterModel
     let scope: BusinessScope
@@ -68,10 +67,13 @@ struct ControlCenterContent: View {
                     if let line = scope.factors.factors.flatMap({ WeatherLine.of($0, on: c.day) }) {
                         WeatherChip(line: line)
                     }
-                    actions(c, proxy: proxy)
-                    forecast(c)
+                    // The web's order: money in, by method, the day's numbers, the stands, then what
+                    // needs a hand now.
+                    hero(c)
+                    methods(c)
                     moneyTiles(c)
                     stands(c)
+                    actions(c, proxy: proxy)
                     if !c.pendingTransfers.isEmpty {
                         pending(c).id("pending")
                     }
@@ -85,6 +87,7 @@ struct ControlCenterContent: View {
                     CopilotCard { Task { await model.load() } }
                     DisclosureGroup(isExpanded: $moreOpen) {
                         VStack(alignment: .leading, spacing: Space.s4) {
+                            forecast(c)
                             moreTiles(c)
                             map(c)
                             recentAlerts
@@ -183,7 +186,7 @@ struct ControlCenterContent: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: Space.s1) {
                 HStack(spacing: Space.s2) {
-                    AccentChip(symbol: "chart.line.uptrend.xyaxis", color: theme.accent, size: 28)
+                    AccentChip(symbol: "chart.line.uptrend.xyaxis", color: AccentHue.sun.color, size: 28)
                     Text("control.forecast")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(BrandColor.ink)
@@ -213,36 +216,126 @@ struct ControlCenterContent: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
-            RoundedRectangle(cornerRadius: Radius.lg).fill(LinearGradient(
-                colors: [theme.accent.opacity(0.18), theme.accent.opacity(0.04)],
-                startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: Radius.lg).fill(AccentHue.sun.soft.opacity(0.45))
         }
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(theme.accent.opacity(0.22), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(AccentHue.sun.color.opacity(0.18), lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
     // MARK: the numbers
 
-    /// The money row (expected · actual); then, folded, recorded · bunches left / top stand · on
-    /// shift. Equal heights per row (`Grid`), one big
-    /// number, a label, a muted line; each tile its own soft tint and icon chip.
+    /// "הכנסה בפועל היום": the big number on the brand gradient (meadow into sky, `.cc-fc`).
+    private func hero(_ c: ControlOut) -> some View {
+        VStack(spacing: Space.s2) {
+            Text("control.actualToday")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(BrandColor.ink)
+            Text(verbatim: fmt.money(ControlMoney.whole(model.actualAgorot)))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(BrandColor.ink)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if c.heldAgorot > 0 {
+                Label {
+                    Text("control.heldShort \(fmt.money(ControlMoney.whole(c.heldAgorot)))")
+                } icon: {
+                    Image(systemName: "clock")
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+        .padding(.vertical, Space.s6)
+        .padding(.horizontal, Space.s4)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
+            RoundedRectangle(cornerRadius: Radius.lg).fill(LinearGradient(
+                colors: [AccentHue.meadow.soft, AccentHue.sky.soft.opacity(0.7)],
+                startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(AccentHue.meadow.color.opacity(0.18), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Cash, Bit and PayBox side by side: confirmed money, what waits for its photo check under it.
+    @ViewBuilder
+    private func methods(_ c: ControlOut) -> some View {
+        if let confirmed = c.confirmedByMethod {
+            HStack(alignment: .top, spacing: Space.s2) {
+                ForEach(["cash", "bit", "paybox"], id: \.self) { method in
+                    let held = c.heldByMethod?[method] ?? 0
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        PaymentMark(method: method, compact: true)
+                        Text(verbatim: fmt.money(ControlMoney.whole(confirmed[method] ?? 0)))
+                            .font(.headline)
+                            .monospacedDigit()
+                            .foregroundStyle(BrandColor.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        if held > 0 {
+                            Label {
+                                Text(verbatim: fmt.money(ControlMoney.whole(held)))
+                            } icon: {
+                                Image(systemName: "clock")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(BrandColor.inkMuted)
+                            .accessibilityLabel(Text("control.heldShort \(fmt.money(ControlMoney.whole(held)))"))
+                        }
+                    }
+                    .padding(Space.s3)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The four tiles in the web's colours: expected (meadow) · value left (lilac), active stands
+    /// (sky) · people at work (sun). Equal heights per row (`Grid`).
     private func moneyTiles(_ c: ControlOut) -> some View {
         let unit = c.thresholds.unit(locale: locale)
+        let units = c.allocatedUnits ?? 0
+        let active = c.standsActive ?? 0
         return Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-            // Expected from the stock beside the actual sales: two numbers, never one.
             GridRow {
                 StatTile(
                     value: fmt.money(ControlMoney.whole(model.expectedAgorot)),
                     label: Text("control.expected"),
-                    detail: Text("control.expectedSub \(c.allocatedUnits ?? 0) \(unit)"),
-                    accent: AccentHue.teal.color, symbol: "tag")
+                    detail: units > 0 ? Text("control.expectedSub \(units) \(unit)") : Text("control.expectedNone"),
+                    hue: .meadow, symbol: "target")
+                Button {
+                    showLeft = true
+                } label: {
+                    StatTile(
+                        value: fmt.money(ControlMoney.whole(c.remainingValueAgorot ?? 0)),
+                        label: Text("control.remaining"),
+                        detail: Text("control.remainingTap"),
+                        hue: .lilac, symbol: "wallet.bifold")
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("control.remainingTap"))
+            }
+            GridRow {
                 StatTile(
-                    value: fmt.money(ControlMoney.whole(model.actualAgorot)),
-                    label: Text("control.actual"),
-                    detail: c.heldAgorot > 0
-                        ? Text("control.heldShort \(fmt.money(ControlMoney.whole(c.heldAgorot)))")
-                        : (c.revenueProgressPct.map { Text("control.actualOf \($0)") } ?? Text("control.salesCount \(c.salesCount)")),
-                    accent: AccentHue.meadow.color, symbol: "banknote")
+                    value: Bidi.ltr("\(active) / \(c.standsTotal ?? c.stands.count)"),
+                    label: Text("control.standsActive"),
+                    detail: active > 0 ? Text("control.standsActiveSub") : Text("control.standsActiveNone"),
+                    hue: .sky, symbol: "storefront")
+                Button { path = .employees } label: {
+                    StatTile(
+                        value: String(c.workersActive),
+                        label: Text("control.active"),
+                        detail: Text("control.activeDetail"),
+                        hue: .sun, symbol: "person.2")
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -257,22 +350,16 @@ struct ControlCenterContent: View {
                     .gridCellColumns(2)
             }
             GridRow {
-                Button {
-                    showLeft = true
-                } label: {
-                    StatTile(
-                        value: fmt.money(ControlMoney.whole(c.remainingValueAgorot ?? 0)),
-                        label: Text("control.remaining"),
-                        detail: Text("control.remainingTap"),
-                        accent: AccentHue.plum.color, symbol: "shippingbox.circle")
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("control.remainingTap"))
                 StatTile(
                     value: String(c.bunchesLeft),
                     label: Text("control.leftLabel \(unit)"),
                     detail: c.bunchesSupplied > 0 ? Text("control.ofSupplied \(c.bunchesSupplied)") : Text("control.status.none"),
-                    accent: AccentHue.teal.color, symbol: "shippingbox")
+                    hue: .rose, symbol: "camera.macro")
+                StatTile(
+                    value: c.topStand.map { fmt.money(ControlMoney.whole($0.salesAgorot)) } ?? "—",
+                    label: c.topStand.map { Text(verbatim: $0.name) } ?? Text("control.topNone"),
+                    detail: Text("control.top"),
+                    hue: .meadow, symbol: "trophy")
             }
             if let groups = c.inventory?.byUnit, groups.count > 1 {
                 // Strawberry boxes and bunches apart: one line per counting word.
@@ -298,22 +385,6 @@ struct ControlCenterContent: View {
                 }
                 .buttonStyle(.glass)
                 .gridCellColumns(2)
-            }
-            GridRow {
-                StatTile(
-                    value: c.topStand.map { fmt.money(ControlMoney.whole($0.salesAgorot)) } ?? "—",
-                    label: c.topStand.map { Text(verbatim: $0.name) } ?? Text("control.topNone"),
-                    detail: Text("control.top"),
-                    accent: AccentHue.plum.color, symbol: "trophy")
-                Button { path = .employees } label: {
-                    StatTile(
-                        value: Bidi.ltr("\(c.workersActive)/\(c.workersTotal)"),
-                        label: Text("control.active"),
-                        detail: Text("control.activeDetail"),
-                        chevron: true,
-                        accent: AccentHue.sky.color, symbol: "person.2")
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -584,14 +655,14 @@ struct StatTile: View {
     let label: Text
     let detail: Text
     var chevron = false
-    /// A soft tint of this colour behind the tile, and its icon chip (the control center's four).
-    var accent: Color? = nil
+    /// The tile's tint and its icon chip (the web's `.cc-tile2--tinted`).
+    var hue: AccentHue? = nil
     var symbol: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             if let symbol {
-                AccentChip(symbol: symbol, color: accent ?? BrandColor.meadow, size: 30)
+                AccentChip(symbol: symbol, color: (hue ?? .meadow).color, size: 32)
                     .padding(.bottom, Space.s1)
             }
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
@@ -625,11 +696,11 @@ struct StatTile: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background {
             RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
-            if let accent {
-                RoundedRectangle(cornerRadius: Radius.lg).fill(accent.opacity(0.09))
+            if let hue {
+                RoundedRectangle(cornerRadius: Radius.lg).fill(hue.soft.opacity(0.45))
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(accent.map { $0.opacity(0.2) } ?? BrandColor.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(hue.map { $0.color.opacity(0.16) } ?? BrandColor.line, lineWidth: 1))
         .contentShape(.rect(cornerRadius: Radius.lg))
         .accessibilityElement(children: .combine)
     }
@@ -793,16 +864,15 @@ struct ControlActionRow: View {
         }
     }
 
-    /// A decorative colour per kind (never the status colours): moves blue, stock green,
-    /// money teal, checks plum.
+    /// A decorative colour per kind, as on the web (`tints.ts::actionTint`). A proof is a problem.
     private var kindColor: Color {
         switch action.kind {
-        case .transfer, .transferWaiting: AccentHue.sky.color
-        case .restock, .unopened: AccentHue.meadow.color
-        case .cash, .discount: AccentHue.teal.color
-        case .proof, .presence, .away: AccentHue.plum.color
-        case .stockoutSoon: AccentHue.meadow.color
-        case .rush, .slowdown: AccentHue.sky.color
+        case .transfer, .transferWaiting: AccentHue.lilac.color
+        case .presence, .away, .unopened, .slowdown: AccentHue.sky.color
+        case .restock, .stockoutSoon: AccentHue.rose.color
+        case .rush, .discount: AccentHue.sun.color
+        case .cash: AccentHue.meadow.color
+        case .proof: BrandColor.danger
         case .unknown: BrandColor.inkMuted
         }
     }

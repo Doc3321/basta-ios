@@ -456,6 +456,8 @@ public struct ControlOut: Codable, Sendable, Hashable {
     public let asOf: Date
     public let bunchesLeft: Int
     public let bunchesSupplied: Int
+    /// Today's money by method: confirmed adds up to `actualAgorot`, held to `heldAgorot`.
+    public var confirmedByMethod: [String: Int]? = nil
     public let day: LocalDate
     /// Set once today is closed with End of Day: every figure is a fresh day's (zero, empty).
     public let dayClosed: DayClosedOut?
@@ -476,6 +478,7 @@ public struct ControlOut: Codable, Sendable, Hashable {
     /// stock at list prices) or "none".
     public let forecastBasis: String?
     public let heldAgorot: Int
+    public var heldByMethod: [String: Int]? = nil
     /// Today's units reconciled, `byUnit` apart per counting word (bunches, strawberry boxes).
     public let inventory: InventoryOut?
     public let pendingTransfers: [StandTransferOut]
@@ -489,6 +492,9 @@ public struct ControlOut: Codable, Sendable, Hashable {
     /// "מה נמכר היום" per product: units sold today × list price (the sold tile's sheet).
     public let soldLines: [ExpectedLineOut]?
     public let stands: [ControlStandOut]
+    /// Stands with an employee at work now, of all of them.
+    public var standsActive: Int? = nil
+    public var standsTotal: Int? = nil
     public let suggestions: [StandTransferSuggestionOut]
     public let thresholds: StockThresholdsOut
     public let till: ControlTillOut
@@ -503,6 +509,7 @@ public struct ControlOut: Codable, Sendable, Hashable {
         case asOf = "as_of"
         case bunchesLeft = "bunches_left"
         case bunchesSupplied = "bunches_supplied"
+        case confirmedByMethod = "confirmed_by_method"
         case day
         case dayClosed = "day_closed"
         case demoLoaded = "demo_loaded"
@@ -515,6 +522,7 @@ public struct ControlOut: Codable, Sendable, Hashable {
         case forecastAgorot = "forecast_agorot"
         case forecastBasis = "forecast_basis"
         case heldAgorot = "held_agorot"
+        case heldByMethod = "held_by_method"
         case inventory
         case pendingTransfers = "pending_transfers"
         case recordedAgorot = "recorded_agorot"
@@ -525,6 +533,8 @@ public struct ControlOut: Codable, Sendable, Hashable {
         case scoped
         case soldLines = "sold_lines"
         case stands, suggestions, thresholds, till
+        case standsActive = "stands_active"
+        case standsTotal = "stands_total"
         case topStand = "top_stand"
         case workersActive = "workers_active"
         case workersTotal = "workers_total"

@@ -120,23 +120,23 @@ struct StockHubView: View {
             if caps.supply {
                 NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
                     StockActionRow(title: "control.openDay", detail: "control.stock.openDayDetail", symbol: "sunrise",
-                                   color: AccentHue.meadow.color)
+                                   color: AccentHue.sun.color)
                 }
                 NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
                     StockActionRow(title: "control.employee.addStock", detail: "control.stock.addDetail", symbol: "plus.square.on.square",
-                                   color: AccentHue.teal.color)
+                                   color: AccentHue.meadow.color)
                 }
             }
             if caps.supply {
                 NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
                     StockActionRow(title: "control.manual.open", detail: "control.manual.openDetail",
-                                   symbol: "arrow.triangle.swap", color: AccentHue.meadow.color)
+                                   symbol: "arrow.triangle.swap", color: AccentHue.lilac.color)
                 }
             }
             if caps.ops || caps.supply {
                 NavigationLink(value: ControlRoute.transfers) {
                     StockActionRow(title: "control.transfersTitle", detail: "control.stock.transfersDetail",
-                                   symbol: "arrow.left.arrow.right", color: AccentHue.sky.color,
+                                   symbol: "arrow.left.arrow.right", color: AccentHue.lilac.color,
                                    badge: control.control?.pendingTransfers.count ?? 0)
                 }
             }
@@ -147,7 +147,7 @@ struct StockHubView: View {
             if caps.manageShop {
                 Button { newProduct = true } label: {
                     StockActionRow(title: "control.product.new", detail: "control.stock.productDetail", symbol: "plus.circle",
-                                   color: AccentHue.plum.color)
+                                   color: AccentHue.rose.color)
                 }
                 .buttonStyle(.plain)
                 NavigationLink {
@@ -160,12 +160,12 @@ struct StockHubView: View {
                     ProductCategoriesScreen()
                 } label: {
                     StockActionRow(title: "control.categories.title", detail: "control.categories.detail", symbol: "tag",
-                                   color: AccentHue.teal.color)
+                                   color: AccentHue.rose.color)
                 }
             }
         } header: {
             if caps.supply || caps.ops || caps.manageShop {
-                ChipSectionHeader(title: "control.stock.actions", symbol: "bolt", color: AccentHue.meadow.color)
+                ChipSectionHeader(title: "control.stock.actions", symbol: "bolt", color: AccentHue.sun.color)
             }
         }
     }
@@ -240,7 +240,7 @@ struct StockHubView: View {
                 }
             }
         } header: {
-            ChipSectionHeader(title: "control.stock.products", symbol: "tag", color: AccentHue.teal.color)
+            ChipSectionHeader(title: "control.stock.products", symbol: "tag", color: AccentHue.rose.color)
         } footer: {
             if caps.manageShop, products.withoutPhoto > 0 {
                 Text("control.stock.withoutPhoto \(products.withoutPhoto)")

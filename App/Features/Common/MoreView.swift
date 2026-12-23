@@ -11,6 +11,8 @@ struct MoreView: View {
     let scope: BusinessScope
     /// The stand layout: the managers' stall screens and insights live here (not in the bar).
     var standMode = false
+    /// A barbershop (or a barber): the barbers and revenue, none of the stands' screens.
+    var salon = false
     @State private var till = false
     @State private var bell = false
     /// Sales or receipt photos still waiting to sync: signing out would delete them.
@@ -20,7 +22,7 @@ struct MoreView: View {
         let caps = app.session.capabilities
         NavigationStack {
             List {
-                Section {
+                if !caps.calendarOnly { Section {
                     Button {
                         bell = true
                     } label: {
@@ -38,9 +40,19 @@ struct MoreView: View {
                             }
                         }
                     }
-                    if caps.chain {
+                    if caps.chain, !salon {
                         NavigationLink(value: Route.stands) { Label("more.stands", systemImage: "map") }
                         NavigationLink(value: Route.alerts) { Label("chain.alerts", systemImage: "exclamationmark.bubble") }
+                    }
+                } }
+                if salon, caps.manageStaff || caps.payments {
+                    Section("barbers.section") {
+                        if caps.manageStaff {
+                            NavigationLink { BarbersView() } label: { Label("barbers.title", systemImage: "person.2") }
+                        }
+                        if caps.calendars, caps.payments {
+                            NavigationLink { StaffRevenueView() } label: { Label("revenue.title", systemImage: "banknote") }
+                        }
                     }
                 }
                 // "יום עבודה": the day's operations where an owner looks for them, like the web's
@@ -103,12 +115,12 @@ struct MoreView: View {
                 // The team: "קהילת הצוות" (everyone's feed), "משמרות" (the stands' week of shifts:
                 // `ops:read` to look, `ops:manage` to plan) and "שותפים" (the business's owners and
                 // partner invites, owners only).
-                if !caps.employee {
+                if !caps.employee, !caps.calendarOnly {
                     Section("more.team") {
                         NavigationLink(value: Route.team) {
                             Label("team.title", systemImage: "person.3")
                         }
-                        if caps.ops {
+                        if caps.ops, !salon {
                             NavigationLink(value: Route.shifts) {
                                 Label("shifts.title", systemImage: "calendar.badge.clock")
                             }
@@ -120,20 +132,20 @@ struct MoreView: View {
                         }
                     }
                 }
-                HubSections(scope: scope)
-                if !standMode, caps.overflow.contains(.pos) {
+                if !caps.calendarOnly { HubSections(scope: scope) }
+                if !standMode, !salon, caps.overflow.contains(.pos) {
                     Section {
                         Button { till = true } label: { Label("more.till", systemImage: "cart") }
                     }
                 }
                 // Branch totals (`/v1/pos/summary`) are for managers; employees have their own tab.
-                if caps.sell && !caps.employee {
+                if caps.sell && !caps.employee && !salon {
                     Section("more.stand") {
                         NavigationLink(value: Route.sales) { Label("pos.mySales", systemImage: "list.bullet.rectangle") }
                     }
                 }
                 // "עזרה": the learning center (the web's /learn), for everyone but stand employees.
-                if !caps.employee {
+                if !caps.employee, !salon {
                     Section("more.help") {
                         NavigationLink {
                             LearnCenterScreen()
@@ -175,7 +187,7 @@ struct MoreView: View {
             .navigationTitle(Text("tab.more"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() }
-                ToolbarItem(placement: .topBarTrailing) { BellButton() }
+                if !caps.calendarOnly { ToolbarItem(placement: .topBarTrailing) { BellButton() } }
             }
             .navigationDestination(for: ControlRoute.self) { route in
                 ControlDestination(route: route, scope: scope)

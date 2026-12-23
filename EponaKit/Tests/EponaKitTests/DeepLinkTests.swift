@@ -19,6 +19,12 @@ struct DeepLinkTests {
         #expect(DeepLink.route(forWebPath: "/chain").presentation == .tab)
     }
 
+    @Test func appointments() {
+        #expect(DeepLink.route(forWebPath: "/appointments") == .calendar)
+        #expect(DeepLink.route(forWebPath: "/barber") == .calendar)
+        #expect(DeepLink.route(forWebPath: "/appointments").presentation == .tab)
+    }
+
     @Test func employeesByID() {
         let lower = worker.uuidString.lowercased()
         #expect(DeepLink.route(forWebPath: "/ops/employees/\(lower)") == .employee(worker))

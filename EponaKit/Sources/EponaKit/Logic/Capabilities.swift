@@ -35,6 +35,18 @@ public struct Capabilities: Sendable, Hashable {
     public var employee: Bool {
         permissions.contains("station:self") && !chain && !shop && !ops && !permissions.contains("finance:read")
     }
+    /// A barber (`booking:self`, `permissions.CALENDAR_ONLY` on the API): their own calendar only.
+    public var calendarOnly: Bool { permissions.contains("booking:self") && !permissions.contains("booking:read") }
+    /// Every calendar (`booking:read`).
+    public var calendars: Bool { permissions.contains("booking:read") }
+
+    /// A business that works by appointments and sells at no stand (a barbershop): the calendar
+    /// first, none of the stands' screens. From its switched-on features (`/v1/app-features`).
+    public func salonLayout(_ features: Set<String>?) -> Bool {
+        guard calendars, !employee, let features else { return false }
+        return features.contains("appointments") && features.isDisjoint(with: ["pos", "chain", "shop"])
+    }
+
     /// The live employee board and the close review (`ops:read`; deciding needs `ops:manage`).
     public var ops: Bool { permissions.contains("ops:read") }
     public var manageOps: Bool { permissions.contains("ops:manage") }
@@ -58,6 +70,7 @@ public struct Capabilities: Sendable, Hashable {
 
     /// Managers and owners land on the control center; sellers on the till.
     public var home: Home {
+        if calendarOnly { return .calendar }
         if employee { return .station }
         if chain { return .chain }
         if shop { return .orders }
@@ -65,10 +78,11 @@ public struct Capabilities: Sendable, Hashable {
         return .none
     }
 
-    public enum Home: Sendable { case chain, orders, pos, station, none }
+    public enum Home: Sendable { case chain, orders, pos, station, calendar, none }
 
     /// Every tab this person could have, in order.
     private var candidates: [AppTab] {
+        if calendarOnly { return [.calendar] }
         if employee { return [.station] + (sell ? [.pos] : []) + [.me] }
         var out: [AppTab] = []
         if chain { out.append(.today) }
@@ -123,4 +137,6 @@ public enum AppTab: String, Sendable, Hashable, CaseIterable {
     case today, ops, orders, pos, insights, station, me, more
     /// The stand layout's own tabs.
     case employees, sale, stock
+    /// "תורים": a barber's only tab, and a barbershop's first.
+    case calendar
 }

@@ -245,27 +245,27 @@ struct StandSupplyView: View {
                 }
             } label: {
                 StockActionRow(title: "control.standSupply.addStock", detail: "control.standSupply.addDetail",
-                               symbol: "plus.square.on.square", color: AccentHue.teal.color)
+                               symbol: "plus.square.on.square", color: AccentHue.rose.color)
             }
             .buttonStyle(.plain)
             Button { openDay = OpenDayTarget(worker: nil) } label: {
                 StockActionRow(title: "control.openDay", detail: "control.standSupply.openDayDetail",
-                               symbol: "sunrise", color: AccentHue.meadow.color)
+                               symbol: "sunrise", color: AccentHue.sun.color)
             }
             .buttonStyle(.plain)
             NavigationLink(value: ControlRoute.manualTransfer(from: d.branchId, to: nil)) {
                 StockActionRow(title: "control.manual.openNow", detail: "control.manual.openDetail",
-                               symbol: "arrow.triangle.swap", color: AccentHue.meadow.color)
+                               symbol: "arrow.triangle.swap", color: AccentHue.sky.color)
             }
             .buttonStyle(.plain)
             Button { sheet = .move(nil) } label: {
                 StockActionRow(title: "control.standSupply.move", detail: "control.standSupply.moveDetail",
-                               symbol: "arrow.left.arrow.right", color: AccentHue.sky.color)
+                               symbol: "arrow.left.arrow.right", color: AccentHue.lilac.color)
             }
             .buttonStyle(.plain)
             Button { sheet = .adjust(.waste, nil) } label: {
                 StockActionRow(title: "control.standSupply.waste", detail: "control.standSupply.wasteDetail",
-                               symbol: "trash", color: AccentHue.plum.color)
+                               symbol: "trash", color: AccentHue.rose.color)
             }
             .buttonStyle(.plain)
             Button { sheet = .adjust(.returned, nil) } label: {
@@ -274,7 +274,7 @@ struct StandSupplyView: View {
             }
             .buttonStyle(.plain)
         } header: {
-            ChipSectionHeader(title: "control.stock.actions", symbol: "bolt", color: AccentHue.meadow.color)
+            ChipSectionHeader(title: "control.stock.actions", symbol: "bolt", color: AccentHue.sun.color)
         }
     }
 
@@ -334,7 +334,7 @@ struct StandSupplyView: View {
                 }
             }
         } header: {
-            ChipSectionHeader(title: "control.standSupply.products", symbol: "tag", color: AccentHue.teal.color)
+            ChipSectionHeader(title: "control.standSupply.products", symbol: "tag", color: AccentHue.rose.color)
         } footer: {
             Text("control.standSupply.thresholdsInfo \(d.thresholds.greenPct) \(d.thresholds.redPct)")
         }
@@ -434,7 +434,7 @@ struct StandSupplyView: View {
         } header: {
             ChipSectionHeader(
                 title: here.isEmpty ? LocalizedStringKey("control.standWorkers.titleEmpty") : "control.standWorkers.title \(here.count)",
-                symbol: "person.3", color: AccentHue.meadow.color
+                symbol: "person.3", color: AccentHue.sky.color
             ) {
                 Button { sheet = .assignWorker } label: {
                     Label("control.standWorkers.add", systemImage: "person.badge.plus")
@@ -469,7 +469,7 @@ struct StandSupplyView: View {
             ForEach(d.suggestions) { s in
                 Button { sheet = .suggestion(s) } label: {
                     HStack(alignment: .top, spacing: Space.s3) {
-                        AccentChip(symbol: "lightbulb", color: AccentHue.plum.color, size: 36)
+                        AccentChip(symbol: "lightbulb", color: AccentHue.sun.color, size: 36)
                         VStack(alignment: .leading, spacing: Space.s1) {
                             SmartTransferTags(suggestion: s)
                             Text(s.sentence(locale: locale)).font(.subheadline).foregroundStyle(BrandColor.ink)
@@ -481,7 +481,7 @@ struct StandSupplyView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            ChipSectionHeader(title: "control.standSupply.suggestions", symbol: "lightbulb", color: AccentHue.plum.color)
+            ChipSectionHeader(title: "control.standSupply.suggestions", symbol: "lightbulb", color: AccentHue.sun.color)
         }
     }
 
@@ -501,7 +501,7 @@ struct StandSupplyView: View {
             }
         } header: {
             ChipSectionHeader(title: "control.standSupply.transfers", symbol: "arrow.left.arrow.right",
-                              color: AccentHue.plum.color)
+                              color: AccentHue.lilac.color)
         }
     }
 
@@ -583,7 +583,7 @@ struct StandSupplyView: View {
                 .padding(.vertical, Space.s1)
             }
         } header: {
-            ChipSectionHeader(title: "control.standSupply.requests", symbol: "shippingbox", color: AccentHue.meadow.color)
+            ChipSectionHeader(title: "control.standSupply.requests", symbol: "shippingbox", color: AccentHue.lilac.color)
         }
     }
 
@@ -621,7 +621,7 @@ struct StandSupplyView: View {
             }
         } header: {
             ChipSectionHeader(title: "control.standSupply.movements", symbol: "clock.arrow.circlepath",
-                              color: AccentHue.plum.color)
+                              color: AccentHue.lilac.color)
         }
     }
 }
