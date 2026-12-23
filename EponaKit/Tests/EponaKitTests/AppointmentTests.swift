@@ -113,12 +113,24 @@ struct AppointmentTests {
     @Test func tabsForABarberAndABarbershop() {
         let barber = Capabilities(permissions: ["booking:self"], role: "staff")
         #expect(barber.calendarOnly && barber.tabs == [.calendar, .more] && barber.home == .calendar)
-        #expect(!barber.salonLayout(["appointments"]))
+        #expect(!barber.salonLayout(type: "hair"))
         let owner = Capabilities(permissions: ["booking:read", "booking:self", "chain:read", "pos:sell"], role: "owner")
-        #expect(!owner.calendarOnly)
-        #expect(owner.salonLayout(["appointments", "payments"]))
-        #expect(!owner.salonLayout(["appointments", "pos"]))  // stands that also take appointments
-        #expect(!owner.salonLayout(["pos", "chain"]) && !owner.salonLayout(nil))
+        #expect(!owner.calendarOnly && owner.salonLayout(type: "hair"))
+        // Every other business keeps the stands' layout, whatever it has switched on.
+        for type in ["flower_shop", "market_stall", "coach", "clinic", "nails", "other", nil] as [String?] {
+            #expect(!owner.salonLayout(type: type))
+        }
+    }
+
+    @Test func theTypeComesFromTheServer() async {
+        let t = MockTransport()
+        t.on("GET", "/v1/onboarding", .json(200, #"{"business_type":{"key":"coach"}}"#), problem(500, "x"))
+        let hub = BusinessHubModel(api: makeClient(t))
+        #expect(await hub.loadType())
+        #expect(hub.type == "coach")
+        // A failure says so, so the layout on screen stays.
+        #expect(await hub.loadType() == false)
+        #expect(hub.type == "coach")
     }
 
     @Test func periodsAndTimes() {

@@ -1,0 +1,35 @@
+{
+ "business_type": {
+  "category": "text",
+  "description_en": "text",
+  "description_he": "text",
+  "features": [
+   "text"
+  ],
+  "icon": "text",
+  "key": "text",
+  "keywords": [
+   "text"
+  ],
+  "name_en": "text",
+  "name_he": "text",
+  "source": "seed",
+  "unique_tables": [
+   "text"
+  ]
+ },
+ "demo_kind": "coaching",
+ "demo_loaded": true,
+ "dismissed": true,
+ "progress": 1,
+ "seen": [
+  "text"
+ ],
+ "steps": [
+  {
+   "done": true,
+   "feature": "text",
+   "key": "text"
+  }
+ ]
+}

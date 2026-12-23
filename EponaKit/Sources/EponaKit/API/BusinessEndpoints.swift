@@ -38,6 +38,8 @@ extension APIClient {
 extension API {
     // MARK: the business's features (`hub/router.py`)
 
+    /// The business's type, for its layout.
+    public static func getOnboarding() -> Endpoint<OnboardingOut> { .init(.get, "/v1/onboarding") }
     public static func listAppFeatures() -> Endpoint<[FeatureOut]> { .init(.get, "/v1/app-features") }
 
     // MARK: the bell (`ops_rules/router.py`)

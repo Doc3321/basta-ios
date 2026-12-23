@@ -100,12 +100,16 @@ struct MainTabView: View {
         .task {
             // Which Business entries the business switched on (More), once per business.
             await scope.hub.load()
-            guard scope.hub.features != nil else { return }
-            let next = caps.salonLayout(scope.hub.features)
+        }
+        .task {
+            // A barbershop gets its calendar layout, every other type the stands' (by its type).
+            guard caps.calendars, !caps.employee, await scope.hub.loadType() else { return }
+            let next = caps.salonLayout(type: scope.hub.type)
             guard next != salonMode else { return }
             salonMode = next
             StandLayoutMemory.setSalon(next, for: scope.businessID)
-            tab = next ? .calendar : (stand ? caps.standTabs : caps.tabs).first ?? .more
+            tab = next ? .calendar : (standMode && caps.standLayoutEligible ? caps.standTabs : caps.tabs).first ?? .more
+            if !next, caps.standLayoutEligible, scope.chain.today == nil { await scope.chain.load() }
         }
         .task(id: app.session.offline) {
             // Started without a network: the offline look goes by itself when it's back.
@@ -283,11 +287,11 @@ enum StandLayoutMemory {
     }
 
     static func salon(_ business: UUID) -> Bool {
-        UserDefaults.standard.bool(forKey: "layout.salon.\(business.uuidString)")
+        UserDefaults.standard.bool(forKey: "layout.hair.\(business.uuidString)")
     }
 
     static func setSalon(_ on: Bool, for business: UUID) {
-        UserDefaults.standard.set(on, forKey: "layout.salon.\(business.uuidString)")
+        UserDefaults.standard.set(on, forKey: "layout.hair.\(business.uuidString)")
     }
 
     static func set(_ on: Bool, for business: UUID) {

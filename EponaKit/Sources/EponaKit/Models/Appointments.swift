@@ -298,3 +298,21 @@ public struct RevenueOut: Codable, Sendable, Hashable {
         case revenueAgorot = "revenue_agorot"
     }
 }
+
+/// What kind of business it is ("hair", "flower_shop", "coach"...).
+/// spec: BusinessTypeOut
+public struct BusinessTypeOut: Codable, Sendable, Hashable {
+    public let key: String
+
+    enum CodingKeys: String, CodingKey, CaseIterable { case key }
+}
+
+/// Only the business's type is read here.
+/// spec: OnboardingOut
+public struct OnboardingOut: Codable, Sendable, Hashable {
+    public let businessType: BusinessTypeOut?
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case businessType = "business_type"
+    }
+}

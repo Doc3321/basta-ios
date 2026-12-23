@@ -39,6 +39,8 @@ struct SpecConformanceTests {
         Entry("SwitchBusinessIn", SwitchBusinessIn.CodingKeys.self, SwitchBusinessIn.self),
         Entry("TenantPublic", TenantPublic.CodingKeys.self, TenantPublic.self),
         // Appointments.
+        Entry("BusinessTypeOut", BusinessTypeOut.CodingKeys.self, BusinessTypeOut.self),
+        Entry("OnboardingOut", OnboardingOut.CodingKeys.self, OnboardingOut.self),
         Entry("CalendarItem", CalendarItemOut.CodingKeys.self, CalendarItemOut.self),
         Entry("StaffCalendar", StaffCalendarOut.CodingKeys.self, StaffCalendarOut.self),
         Entry("TypeOut", AppointmentTypeOut.CodingKeys.self, AppointmentTypeOut.self),

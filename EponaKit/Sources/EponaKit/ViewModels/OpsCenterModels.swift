@@ -31,6 +31,8 @@ public enum FileStore {
 @Observable
 public final class BusinessHubModel {
     public private(set) var features: Set<String>?
+    /// The business's type ("hair"...); nil until `loadType` read it.
+    public private(set) var type: String?
     private let api: APIClient
 
     public init(api: APIClient) { self.api = api }
@@ -39,6 +41,13 @@ public final class BusinessHubModel {
         if let list = try? await api.send(API.listAppFeatures()) {
             features = BusinessHub.enabledKeys(list)
         }
+    }
+
+    /// True once the server answered. A failure leaves the layout as it is.
+    public func loadType() async -> Bool {
+        guard let out = try? await api.send(API.getOnboarding()) else { return false }
+        type = out.businessType?.key
+        return true
     }
 
     public func sections(_ caps: Capabilities) -> [HubGroup] {

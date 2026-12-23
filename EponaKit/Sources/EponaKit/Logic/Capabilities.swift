@@ -40,11 +40,11 @@ public struct Capabilities: Sendable, Hashable {
     /// Every calendar (`booking:read`).
     public var calendars: Bool { permissions.contains("booking:read") }
 
-    /// A business that works by appointments and sells at no stand (a barbershop): the calendar
-    /// first, none of the stands' screens. From its switched-on features (`/v1/app-features`).
-    public func salonLayout(_ features: Set<String>?) -> Bool {
-        guard calendars, !employee, let features else { return false }
-        return features.contains("appointments") && features.isDisjoint(with: ["pos", "chain", "shop"])
+    /// A barbershop's own layout: the calendar first, none of the stands' screens. By the type the
+    /// owner chose, never guessed from the switched-on features: every business can take
+    /// appointments, and all the other types keep the stands' layout.
+    public func salonLayout(type: String?) -> Bool {
+        calendars && !employee && type == "hair"
     }
 
     /// The live employee board and the close review (`ops:read`; deciding needs `ops:manage`).
