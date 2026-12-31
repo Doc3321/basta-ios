@@ -12,13 +12,16 @@ struct DemoChip: View {
 
     var body: some View {
         Button { open = true } label: {
-            Label("chain.demo.chip", systemImage: "flask")
-                .font(.footnote.weight(.semibold))
+            Label("chain.demo.chip", icon: "flask")
+                .font(.sansSemibold(13, relativeTo: .caption))
+                .foregroundStyle(BrandColor.inkMuted)
                 .padding(.horizontal, Space.s3)
-                .padding(.vertical, Space.s2)
+                .frame(minHeight: 32)
+                .background(BrandColor.surfaceSunken, in: .capsule)
+                .overlay(Capsule().strokeBorder(BrandColor.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                .contentShape(Rectangle().inset(by: -6))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(BrandColor.hay.opacity(0.5)).interactive(), in: .capsule)
         .accessibilityHint(Text("chain.demo.sheetBody"))
         .sheet(isPresented: $open) {
             DemoChipSheet(model: DemoChainModel(api: app.api), onChanged: onChanged)
@@ -57,6 +60,7 @@ private struct DemoChipSheet: View {
                 }
                 .disabled(model.busy != nil)
             }
+            .siteGround()
             .navigationTitle(Text("chain.demo.sheetTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -17,7 +17,7 @@ struct PresenceSettingsSection: View {
                     NavigationLink {
                         BrandingScreen()
                     } label: {
-                        Label("settings.branding.title", systemImage: "paintpalette")
+                        Label("settings.branding.title", icon: "paintpalette")
                     }
                 }
                 if access.whatsapp {
@@ -31,7 +31,7 @@ struct PresenceSettingsSection: View {
                     NavigationLink {
                         AppBuilderScreen()
                     } label: {
-                        Label("settings.appBuilder.title", systemImage: "square.grid.2x2")
+                        Label("settings.appBuilder.title", icon: "square.grid.2x2")
                     }
                 }
             } header: {

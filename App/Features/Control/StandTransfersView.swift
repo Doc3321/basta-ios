@@ -10,21 +10,18 @@ import SwiftUI
 struct StandTransfersView: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: ControlCenterModel
-    @State private var open: StandTransferSuggestionOut?
+    @State fileprivate var open: StandTransferSuggestionOut?
     /// Suggestions marked done here, kept on screen with their result until closed.
-    @State private var kept: [StandTransferSuggestionOut] = []
+    @State fileprivate var kept: [StandTransferSuggestionOut] = []
 
     private var locale: String { AppLocale.current.rawValue }
-    private var canAct: Bool { app.session.capabilities.supply }
+    fileprivate var canAct: Bool { app.session.capabilities.supply }
 
     var body: some View {
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem).listRowBackground(Color.clear)
-            }
+        SitePage(title: Text("control.transfersTitle"), subtitle: "ws.transfers.subtitle") {
+            if let problem = model.problem { ProblemBanner(error: problem) }
             if let notice = model.notice {
                 NoticeBanner(text: ControlCopy.notice(notice))
-                    .listRowBackground(Color.clear)
                     .task(id: notice) {
                         try? await Task.sleep(for: .seconds(4))
                         model.notice = nil
@@ -33,80 +30,14 @@ struct StandTransfersView: View {
             if canAct {
                 // "העברת זרים": move bunches between stands now (both stands update at once).
                 NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
-                    Label("control.manual.open", systemImage: "arrow.left.arrow.right")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    Label("control.manual.open", icon: "arrow.left.arrow.right").frame(minHeight: 48)
                 }
-                .listRowBackground(BrandColor.meadowSoft)
+                .buttonStyle(.brandPrimary)
             }
-            Section {
-                let suggestions = model.control?.suggestions ?? []
-                // Cards being marked done stay (with their result) after the reload drops them.
-                let shown = suggestions + kept.filter { k in !suggestions.contains { $0.id == k.id } }
-                if model.control == nil {
-                    ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
-                } else if shown.isEmpty {
-                    Text("control.standTransfers.noSuggestions").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(shown) { s in
-                    // The transfer alert card: "בוצע" right here, "פתח" for the full sheet
-                    // (quantities, send for the receiving stand to confirm, ignore).
-                    TransferAlertCard(
-                        suggestion: s, model: model, canAct: canAct,
-                        onOpen: { open = s },
-                        onSend: { if !kept.contains(s) { kept.append(s) } },
-                        onDone: { Task { await model.loadTransfers() } },
-                        onClose: kept.contains(s) ? { kept.removeAll { $0 == s } } : nil)
-                    .listRowInsets(EdgeInsets(top: Space.s2, leading: 0, bottom: Space.s2, trailing: 0))
-                    .listRowBackground(Color.clear)
-                }
-            } header: {
-                ChipSectionHeader(title: "control.standTransfers.suggested", symbol: "lightbulb",
-                                  color: AccentHue.lilac.color)
-            }
-            Section {
-                let pending = model.pendingTransfers
-                if pending.isEmpty {
-                    Text("control.standTransfers.noneWaiting").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(pending) { t in
-                    OnTheWayTransferCard(transfer: t, canAct: canAct, busy: model.busy) {
-                        Task { await model.complete(t) }
-                    } cancel: {
-                        Task { await model.cancel(t) }
-                    }
-                    .listRowInsets(EdgeInsets(top: Space.s1, leading: 0, bottom: Space.s1, trailing: 0))
-                    .listRowBackground(Color.clear)
-                }
-            } header: {
-                ChipSectionHeader(title: "control.standTransfers.onTheWay", symbol: "shippingbox",
-                                  color: AccentHue.lilac.color)
-            } footer: {
-                Text("control.standTransfers.arrivedHint")
-            }
-            Section {
-                let done = model.arrivedTransfers
-                if done.isEmpty {
-                    Text("control.standTransfers.noneDone").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(done) { t in
-                    ArrivedTransferRow(transfer: t, canUndo: canAct && t.batch != nil && t.status == .accepted,
-                                       busy: model.busy) {
-                        Task { await model.undoManual(t) }
-                    }
-                }
-                // "היסטוריית העברות": every transfer of today, undo one tapped by mistake.
-                NavigationLink(value: ControlRoute.transferHistory) {
-                    Label("control.transferHistory.open", systemImage: "clock.arrow.circlepath")
-                        .frame(minHeight: 44)
-                }
-            } header: {
-                Text("control.standTransfers.doneToday")
-            }
+            suggestions
+            onTheWay
+            arrived
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.transfersTitle"))
         .refreshable {
             await model.load()
             await model.loadTransfers()
@@ -124,6 +55,77 @@ struct StandTransfersView: View {
     }
 }
 
+private extension StandTransfersView {
+    var suggestions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ChipSectionHeader(title: "control.standTransfers.suggested", symbol: "lightbulb", color: AccentHue.sun.color)
+                .font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+            let live = model.control?.suggestions ?? []
+            // Cards being marked done stay (with their result) after the reload drops them.
+            let shown = live + kept.filter { k in !live.contains { $0.id == k.id } }
+            if model.control == nil {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 60)
+            } else if shown.isEmpty {
+                calm("control.standTransfers.noSuggestions")
+            }
+            ForEach(shown) { s in
+                // The transfer alert card: "בוצע" right here, "פתח" for the full sheet
+                // (quantities, send for the receiving stand to confirm, ignore).
+                TransferAlertCard(
+                    suggestion: s, model: model, canAct: canAct,
+                    onOpen: { open = s },
+                    onSend: { if !kept.contains(s) { kept.append(s) } },
+                    onDone: { Task { await model.loadTransfers() } },
+                    onClose: kept.contains(s) ? { kept.removeAll { $0 == s } } : nil)
+            }
+        }
+        .brandSection()
+    }
+
+    var onTheWay: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            let pending = model.pendingTransfers
+            ChipSectionHeader(title: "control.standTransfers.onTheWay", symbol: "shippingbox", color: AccentHue.lilac.color) {
+                if !pending.isEmpty { ToneBadge(text: Text(verbatim: String(pending.count)), tone: .warning) }
+            }
+            .font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+            if pending.isEmpty { calm("control.standTransfers.noneWaiting") }
+            ForEach(pending) { t in
+                OnTheWayTransferCard(transfer: t, canAct: canAct, busy: model.busy) {
+                    Task { await model.complete(t) }
+                } cancel: {
+                    Task { await model.cancel(t) }
+                }
+            }
+            Text("control.standTransfers.arrivedHint").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+        }
+        .brandSection()
+    }
+
+    var arrived: some View {
+        SiteCard(title: "control.standTransfers.doneToday") {
+            // "היסטוריית העברות": every transfer of today, undo one tapped by mistake.
+            NavigationLink(value: ControlRoute.transferHistory) {
+                Label("control.transferHistory.open", icon: "clock.arrow.circlepath")
+                    .font(.sansSemibold(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.meadowStrong)
+                    .frame(minHeight: 44)
+            }
+            let done = model.arrivedTransfers
+            if done.isEmpty { calm("control.standTransfers.noneDone") }
+            ForEach(done) { t in
+                ArrivedTransferRow(transfer: t, canUndo: canAct && t.batch != nil && t.status == .accepted, busy: model.busy) {
+                    Task { await model.undoManual(t) }
+                }
+                BrandColor.line.frame(height: 1)
+            }
+        }
+    }
+
+    func calm(_ words: LocalizedStringKey) -> some View {
+        Text(words).font(.sans(16)).foregroundStyle(BrandColor.inkMuted).frame(minHeight: 44)
+    }
+}
+
 /// A transfer on its way: what moves from where to where, when it was approved, and for
 /// `supply:manage` "אישור שהגיע" and "ביטול".
 struct OnTheWayTransferCard: View {
@@ -137,9 +139,8 @@ struct OnTheWayTransferCard: View {
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        Card {
+        VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .top, spacing: Space.s3) {
-                ProductThumb(name: transfer.product(locale: locale), path: transfer.photoUrl, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("control.pendingLine \(transfer.quantity) \(transfer.product(locale: locale)) \(Place.name(.from, transfer.fromName, locale: locale)) \(Place.name(.to, transfer.toName, locale: locale))")
                         .font(.subheadline.weight(.semibold))
@@ -153,18 +154,20 @@ struct OnTheWayTransferCard: View {
             if canAct {
                 HStack(spacing: Space.s2) {
                     Button(action: complete) {
-                        Label("control.standTransfers.arrived", systemImage: "checkmark.circle")
+                        Label("control.standTransfers.arrived", icon: "checkmark.circle")
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     Button(role: .destructive, action: cancel) {
-                        Text("control.transfer.cancel").frame(maxWidth: .infinity, minHeight: 44)
+                        Text("control.transfer.cancel").frame(minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .disabled(busy)
             }
         }
+        .padding(Space.s3)
+        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
     }
 }
 
@@ -195,11 +198,11 @@ struct ArrivedTransferRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if canUndo {
                 Button(action: undo) {
-                    Label("control.manual.undoRow", systemImage: "arrow.uturn.backward")
+                    Label("control.manual.undoRow", icon: "arrow.uturn.backward")
                         .labelStyle(.iconOnly)
                         .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(busy)
             }
             if let at = transfer.decidedAt {
@@ -252,10 +255,7 @@ struct TransferLineRow: View {
 
     private func eta(_ minutes: Int?) -> Text {
         guard let minutes, minutes > 0 else { return Text("control.transfer.lasts") }
-        switch RunsOut.of(minutes: minutes) {
-        case .minutes(let m): return Text("control.pace.minutes \(m)")
-        case .hours(let h): return Text("control.pace.hours \(h)")
-        }
+        return RunsOut.of(minutes: minutes).sentence
     }
 }
 
@@ -291,7 +291,7 @@ struct TransferSuggestionSheet: View {
                         Label {
                             Text("control.transfer.source \(suggestion.fromName) \(sold) \(left)")
                         } icon: {
-                            Image(systemName: "storefront")
+                            BrandIcon("storefront")
                         }
                         .font(.footnote)
                         .foregroundStyle(BrandColor.inkMuted)
@@ -340,19 +340,19 @@ struct TransferSuggestionSheet: View {
                         Button {
                             Task { await approve(done: true) }
                         } label: {
-                            Label("control.transfer.done", systemImage: "checkmark.circle")
+                            Label("control.transfer.done", icon: "checkmark.circle")
                                 .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .disabled(model.busy)
                         .listRowBackground(Color.clear)
                         Button {
                             Task { await approve(done: false) }
                         } label: {
-                            Label("control.transfer.confirm", systemImage: "arrow.left.arrow.right")
+                            Label("control.transfer.confirm", icon: "arrow.left.arrow.right")
                                 .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(model.busy)
                         .listRowBackground(Color.clear)
                         Button {
@@ -362,7 +362,7 @@ struct TransferSuggestionSheet: View {
                         } label: {
                             Text("control.transfer.ignore").frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(model.busy)
                         .listRowBackground(Color.clear)
                     } footer: {
@@ -370,6 +370,7 @@ struct TransferSuggestionSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.transfer.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

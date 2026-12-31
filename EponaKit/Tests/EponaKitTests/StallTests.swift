@@ -322,6 +322,72 @@ struct StationModelTests {
         #expect((body["expenses"] as? [[String: Any]])?.first?["category"] as? String == "קפה")
     }
 
+    /// Nothing typed for Bit, PayBox or card is "as recorded", never a missing day's Bit.
+    @Test func blankMethodsCloseAsRecorded() async throws {
+        let station = try APICoding.decoder().decode(StationOut.self, from: Data(StallSample.station.utf8))
+        let t = MockTransport()
+        t.on("POST", "/v1/station/close", .json(200, StallSample.close(missing: 0, cashGap: 0)))
+        let close = CloseDayModel(station: station, api: makeClient(t), queue: queue(), locale: .he)
+        #expect(close.cashUntyped)
+        close.reported[.cash] = close.expected[.cash]
+        #expect(!close.cashUntyped)
+        #expect(close.gaps.values.allSatisfy { $0 == 0 })
+        await close.submit()
+        let body = json(try #require(t.requests(to: "/v1/station/close").first))
+        let reported = try #require(body["reported"] as? [String: Any])
+        #expect(reported["bit"] as? Int == close.expected[.bit])
+        #expect(reported["cash"] as? Int == close.expected[.cash])
+    }
+
+    /// Sales kept on the phone go out before the close; while one can't, the close waits behind it.
+    @Test func theCloseNeverOvertakesAWaitingSale() async throws {
+        let station = try APICoding.decoder().decode(StationOut.self, from: Data(StallSample.station.utf8))
+        let t = MockTransport()
+        t.on("POST", "/v1/pos/sales", problem(503, "busy"), .json(201, "{}"))
+        t.on("POST", "/v1/station/close", .json(200, StallSample.close(missing: 0, cashGap: 0)))
+        let q = queue()
+        try await q.enqueue(QueuedWrite(id: "sale-1", kind: .sale, method: .post, path: "/v1/pos/sales", body: Data("{}".utf8)))
+        let close = CloseDayModel(station: station, api: makeClient(t), queue: q, locale: .he)
+        await close.submit()
+        #expect(close.phase == .queued)
+        #expect(t.requests(to: "/v1/station/close").isEmpty)
+        #expect(await q.all.map(\.kind) == [.sale, .close])
+
+        _ = await q.flush(using: makeClient(t))
+        #expect(await q.all.isEmpty)
+        #expect(t.requests(to: "/v1/station/close").count == 1)
+    }
+
+    /// A close kept offline: refused later → back to the form with the reason; sent → its result.
+    @Test func aWaitingCloseNeverStaysStuck() async throws {
+        let station = try APICoding.decoder().decode(StationOut.self, from: Data(StallSample.station.utf8))
+        let t = MockTransport()
+        t.on("POST", "/v1/station/close", problem(409, "stand-day-closed"))
+        let q = queue()
+        let close = CloseDayModel(station: station, api: makeClient(t), queue: q, locale: .he)
+        close.reported[.cash] = 12_300
+        t.setOffline(true)
+        await close.submit()
+        #expect(close.phase == .queued)
+        t.setOffline(false)
+        await close.checkQueued()
+        #expect(close.phase == .queued)
+        _ = await q.flush(using: makeClient(t))
+        await close.checkQueued()
+        #expect(close.phase == .editing)
+        #expect(close.problem?.problem?.key == "stand-day-closed")
+        #expect(close.reported[.cash] == 12_300)
+        #expect(await q.all.isEmpty)
+    }
+
+    @Test func boardShowsTheTopAndTheRowsNextToMine() {
+        #expect(StallBoard.around(mine: 16, count: 40).map(\.index) == [0, 1, 2, 15, 16, 17])
+        #expect(StallBoard.around(mine: 16, count: 40).map(\.gap) == [false, false, false, true, false, false])
+        #expect(StallBoard.around(mine: 0, count: 2).map(\.index) == [0, 1])
+        #expect(StallBoard.around(mine: nil, count: 9).map(\.index) == [0, 1, 2])
+        #expect(StallBoard.around(mine: nil, count: 0).isEmpty)
+    }
+
     @Test func closeOnlineShowsTheServersResult() async throws {
         let station = try APICoding.decoder().decode(StationOut.self, from: Data(StallSample.station.utf8))
         let t = MockTransport()
@@ -438,6 +504,35 @@ struct OpsModelTests {
         let ops = OpsModel(api: makeClient(t))
         #expect(await ops.closeBranch(UUID()) == nil)
         #expect(ops.stationsOpen)
+    }
+
+    /// Yesterday's list closes yesterday, never today by default.
+    @Test func branchCloseIsForTheDayOnTheScreen() async throws {
+        let t = MockTransport()
+        t.on("GET", "/v1/stall-ops/closes", .json(200, "[]"))
+        t.on("POST", "/v1/stall-ops/closes/branch", problem(409, "stations-open"))
+        let ops = OpsModel(api: makeClient(t))
+        await ops.showCloses(day: LocalDate("2026-10-03"))
+        #expect(ops.closesLoaded)
+        #expect(t.requests(to: "/v1/stall-ops/closes").first?.url?.query == "day=2026-10-03")
+        _ = await ops.closeBranch(UUID())
+        let body = json(try #require(t.requests(to: "/v1/stall-ops/closes/branch").first))
+        #expect(body["day"] as? String == "2026-10-03")
+    }
+
+    /// The bulk approval covers the stand on the screen only.
+    @Test func bulkApprovalKeepsTheStandFilter() async throws {
+        let t = MockTransport()
+        let stand = UUID()
+        t.on("GET", "/v1/payment-proofs", .json(200, "[]"))
+        t.on("GET", "/v1/payment-proofs/summary", .json(200, #"{"flagged":0,"needs_review":2,"awaiting_photo":0,"verified_today":0}"#))
+        t.on("POST", "/v1/payment-proofs/review-bulk", .json(200, #"{"updated":2,"remaining":0}"#))
+        let ops = OpsModel(api: makeClient(t))
+        await ops.showProofs(.all, branch: stand)
+        #expect(ops.proofFilter == .all)
+        #expect(await ops.approveAllProofs(status: "needs_review", note: nil) == 2)
+        let body = json(try #require(t.requests(to: "/v1/payment-proofs/review-bulk").first))
+        #expect((body["branch_id"] as? String)?.lowercased() == stand.uuidString.lowercased())
     }
 
     @Test func liveTotalsSumRecordedAndGateway() async throws {

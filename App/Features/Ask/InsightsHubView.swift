@@ -187,8 +187,7 @@ struct AskView: View {
                         .onSubmit { Task { await model.ask() } }
                         .padding(.horizontal, Space.s4)
                         .padding(.vertical, Space.s3)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                        .glassEffectID("field", in: glass)
+                        .brandSurface(.regular, in: .rect(cornerRadius: 24))
                     Button {
                         Task { await voice.toggle(locale: .current) }
                     } label: {
@@ -198,19 +197,17 @@ struct AskView: View {
                             .frame(width: 48, height: 48)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(voice.state == .listening ? .regular.tint(BrandColor.danger.opacity(0.5)).interactive() : .regular.interactive(), in: .circle)
-                    .glassEffectID("mic", in: glass)
+                    .brandSurface(voice.state == .listening ? .regular.tint(BrandColor.danger.opacity(0.5)).interactive() : .regular.interactive(), in: .circle)
                     .accessibilityLabel(voice.state == .listening ? Text("voice.stop") : Text("voice.start"))
                     if model.canAsk {
                         Button {
                             Task { await model.ask() }
                         } label: {
-                            Image(systemName: "arrow.up").font(.title3.weight(.bold)).frame(width: 48, height: 48)
+                            BrandIcon("arrow.up").font(.title3.weight(.bold)).frame(width: 48, height: 48)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(BrandColor.onMeadow)
-                        .glassEffect(.regular.tint(BrandColor.meadow).interactive(), in: .circle)
-                        .glassEffectID("send", in: glass)
+                        .brandSurface(.regular.tint(BrandColor.meadow).interactive(), in: .circle)
                         .accessibilityLabel(Text("ask.send"))
                     }
                 }

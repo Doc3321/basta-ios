@@ -12,9 +12,10 @@ struct StationHomeView: View {
     @State private var sheet: Sheet?
     /// "עוד נתונים": the goal, the tiles and the day's money.
     @State private var moreOpen = false
+    @State private var newRequest = false
 
     enum Sheet: Identifiable {
-        case waste(StationProductOut?), returned(StationProductOut?), supply(StationProductOut?), close(CloseDayModel)
+        case waste(StationProductOut?), returned(StationProductOut?), supply(StationProductOut?)
         case handover(HandoverModel)
         case restock(RestockModel)
         var id: String {
@@ -24,125 +25,54 @@ struct StationHomeView: View {
             case .waste(let p): "waste-\(p?.productId.uuidString ?? "")"
             case .returned(let p): "return-\(p?.productId.uuidString ?? "")"
             case .supply(let p): "supply-\(p?.productId.uuidString ?? "")"
-            case .close: "close"
             }
         }
     }
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Backdrop()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.s4) {
-                        if let problem = model.problem {
-                            ProblemBanner(error: problem) { Task { await model.load() } }
-                        }
-                        if model.queuedWrites > 0 {
-                            GlassChip(text: Text("status.pending \(model.queuedWrites)"), symbol: "icloud.and.arrow.up", tint: BrandColor.warning.opacity(0.3))
-                        }
-                        if let s = model.station {
-                            if let incoming = model.incomingHandover {
-                                HandoverBanner(name: incoming.fromName) { sheet = .handover(handoverModel(s)) }
-                            }
-                            // "היום קיבלת 34 זרים" + "קיבלתי", and stock on its way from another stand.
-                            StationReceiptCard(model: scope.receipt) {
-                                Task { await model.load() }
-                            }
-                            // Like the web's station home: one status line, the stock list
-                            // right under it, then requests and pre-orders; the goal and the
-                            // money fold under "עוד נתונים"; the everyday actions sit in the
-                            // thumb zone (the bar below).
-                            status(s)
-                            products(s)
-                            if !model.openRequests.isEmpty { requests }
-                            // Pre-orders to hand over today, with "נאסף".
-                            StationPreordersCard(model: model)
-                            // Stand presence: consent first, then "בדוכן ✓" / "מחוץ לדוכן" / "מיקום כבוי".
-                            StationPresenceCard(model: scope.presence, shiftOpen: shiftOpen)
-                            actions(s)
-                            // "פתח בקשה": a request to the managers, and my requests with news.
-                            NavigationLink {
-                                TicketListView(area: .station)
-                            } label: {
-                                HStack {
-                                    Label("tickets.open", systemImage: "plus.bubble")
-                                        .font(.headline)
-                                    Spacer()
-                                    if scope.stationTickets.unread > 0 {
-                                        Text("tickets.unreadCount \(scope.stationTickets.unread)")
-                                            .font(.caption.weight(.bold))
-                                            .padding(.horizontal, Space.s2)
-                                            .padding(.vertical, 2)
-                                            .background(BrandColor.gallop, in: .capsule)
-                                            .foregroundStyle(BrandColor.onGallop)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .padding(.horizontal, Space.s3)
-                                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
-                            }
-                            .buttonStyle(.plain)
-                            // "המשמרות שלי": confirm my shifts, hand one over, take one from the market.
-                            NavigationLink {
-                                MyShiftsView()
-                            } label: {
-                                Label("shifts.mine.title", systemImage: "calendar.badge.clock")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                                    .padding(.horizontal, Space.s3)
-                                    .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
-                            }
-                            .buttonStyle(.plain)
-                            // The AI helper ("עוזר AI"): fixes become requests to the managers.
-                            CopilotCard { Task { await model.load() } }
-                            // המכירות שלי היום, with "דווח על טעות" on each sale.
-                            MySalesLink()
-                            DisclosureGroup(isExpanded: $moreOpen) {
-                                VStack(alignment: .leading, spacing: Space.s3) {
-                                    // "My goal today", refreshed with the station (and after each sale).
-                                    if let goal = model.goal {
-                                        GoalCard(goal: goal)
-                                    }
-                                    header(s)
-                                }
-                                .padding(.top, Space.s2)
-                            } label: {
-                                Text("station.moreData")
-                                    .font(.headline)
-                                    .foregroundStyle(BrandColor.ink)
-                                    .frame(minHeight: 44)
-                            }
-                        } else if model.loading {
-                            ProgressView().frame(maxWidth: .infinity, minHeight: 200)
-                        } else {
-                            EmptyState(title: "station.emptyTitle", message: "station.emptyBody", symbol: "shippingbox")
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    if let problem = model.problem {
+                        ProblemBanner(error: problem) { Task { await model.load() } }
                     }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s12)
-                }
-                .safeAreaInset(edge: .bottom) {
-                    if let s = model.station { thumbBar(s) }
-                }
-                .refreshable {
-                    await model.load()
-                    await scope.receipt.load(branch: model.station?.branchId)
-                    await syncPresence()
-                }
-            }
-            .navigationTitle(Text("station.title"))
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() }
-                // "קהילת הצוות", like the web station's header link.
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        TeamFeedView()
-                    } label: {
-                        Label("team.title", systemImage: "person.3")
+                    // A sale or report the server refused after it waited offline: said here too.
+                    if !scope.pos.refused.isEmpty { PendingBanner(model: scope.pos) }
+                    if let s = model.station {
+                        head(s)
+                        if let incoming = model.incomingHandover {
+                            HandoverBanner(name: incoming.fromName) { sheet = .handover(handoverModel(s)) }
+                        }
+                        // "היום קיבלת 34 זרים" + "קיבלתי", and stock on its way from another stand.
+                        StationReceiptCard(model: scope.receipt) { Task { await model.load() } }
+                        products(s)
+                        pendingReports(s.pendingReports ?? [])
+                        if !model.openRequests.isEmpty { requests }
+                        // Pre-orders to hand over today, with "נאסף".
+                        StationPreordersCard(model: model)
+                        // Stand presence: consent first, then "בדוכן ✓" / "מחוץ לדוכן" / "מיקום כבוי".
+                        StationPresenceCard(model: scope.presence, shiftOpen: shiftOpen)
+                        requestLinks
+                        moreData(s)
+                        // The AI helper ("עוזר AI"): fixes become requests to the managers.
+                        CopilotCard { Task { await model.load() } }
+                        ForEach(model.competitions) { c in CompetitionCard(data: c) }
+                    } else if model.loading {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                    } else {
+                        EmptyState(title: "station.emptyTitle", message: "station.emptyBody", symbol: "shippingbox")
                     }
                 }
+                .padding(Space.s4)
             }
+            .background(Backdrop())
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let s = model.station { thumbBar(s) }
+            }
+            .refreshable { await refresh() }
+            .navigationTitle(Text("ws.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .stationTopBar(scope) { await refresh() }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
                 case .waste(let p): StockSheet(model: model, kind: .waste, product: p)
@@ -154,15 +84,12 @@ struct StationHomeView: View {
                 case .handover(let handover):
                     NavigationStack { HandoverFlowView(model: handover) }
                         .onDisappear { Task { await model.load() } }
-                case .close(let close):
-                    // The model lives in the sheet's value, so a re-render never loses the count.
-                    CloseDayView(model: close) {
-                        Task { await model.load() }
-                    }
                 }
             }
             .task {
                 await model.load()
+                await scope.pos.flush()
+                await model.loadCompetitions()
                 // The receipt every minute while the station is open (new stock, transfers), and
                 // the presence state (a shift opened or closed, consent changed elsewhere).
                 var first = true
@@ -182,6 +109,14 @@ struct StationHomeView: View {
         }
     }
 
+    private func refresh() async {
+        await model.load()
+        await scope.pos.flush()
+        await scope.receipt.load(branch: model.station?.branchId)
+        await syncPresence()
+        await model.loadCompetitions()
+    }
+
     /// Stand presence runs only during an open shift (and never after the day was closed).
     private var shiftOpen: Bool {
         guard let s = model.station else { return false }
@@ -194,115 +129,161 @@ struct StationHomeView: View {
         app.presenceTracker.sync(shiftOpen: shiftOpen)
     }
 
-    // MARK: under "עוד נתונים": supplied / sold / left and the day's money
+    // MARK: under "עוד נתונים"
 
-    private func header(_ s: StationOut) -> some View {
+    private func moreData(_ s: StationOut) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(spacing: Space.s3) {
-                StockTile(title: "station.supplied", value: s.supplied, symbol: "shippingbox")
-                StockTile(title: "station.sold", value: s.sold, symbol: "cart")
-                StockTile(title: "station.left", value: s.left, symbol: "tray", accent: true)
-            }
-            HStack(spacing: Space.s3) {
-                MetricTile(title: "station.salesToday", value: fmt.money(s.salesAgorot), symbol: "banknote")
-                MetricTile(title: "station.salesCount", value: String(s.salesCount), symbol: "number")
-            }
-            // Expected from the stock beside what was actually sold (never added together).
-            if let expected = s.expectedAgorot, expected > 0 {
-                HStack(spacing: Space.s3) {
-                    MetricTile(title: "station.expected", value: fmt.money(ControlMoney.whole(expected)), symbol: "tag")
-                    MetricTile(title: "station.actual", value: fmt.money(ControlMoney.whole(s.actualAgorot ?? 0)), symbol: "checkmark.circle")
-                    MetricTile(title: "station.remaining", value: fmt.money(ControlMoney.whole(s.remainingValueAgorot ?? 0)), symbol: "shippingbox")
+            Button {
+                moreOpen.toggle()
+            } label: {
+                HStack {
+                    Text("ws.more").font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
+                    Spacer()
+                    BrandIcon("chevron.down").foregroundStyle(BrandColor.inkMuted)
+                        .rotationEffect(.degrees(moreOpen ? 180 : 0))
                 }
-                ExpectedBreakdownView(lines: s.expectedLines ?? [], unit: StockUnit.word(he: nil, en: nil, locale: AppLocale.current.rawValue))
+                .frame(minHeight: 44)
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(moreOpen ? [.isSelected] : [])
+            if moreOpen {
+                // "My goal today", refreshed with the station (and after each sale).
+                if let goal = model.goal { GoalCard(goal: goal) }
+                HStack(spacing: Space.s2) {
+                    figure("ws.supplied", fmt.number(Double(s.supplied)))
+                    figure("ws.sold", fmt.number(Double(s.sold)))
+                    figure("ws.left", fmt.number(Double(s.left)), accent: true)
+                }
+                VStack(spacing: 2) {
+                    Text("ws.salesToday").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                    Text(fmt.money(s.salesAgorot)).font(.display(32, relativeTo: .largeTitle)).monospacedDigit()
+                        .foregroundStyle(BrandColor.meadow).lineLimit(1).minimumScaleFactor(0.6)
+                    Text("ws.salesCount \(s.salesCount)").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                }
+                .brandSectionCentered()
+                // Expected from the stock beside what was actually sold (never added together).
+                if let expected = s.expectedAgorot, expected > 0 {
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        Text("ws.money").font(.sansBold(16)).foregroundStyle(BrandColor.ink)
+                        Text("ws.moneyInfo").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                        money("ws.expected", expected)
+                        money("ws.actual", s.actualAgorot ?? 0)
+                        money("ws.remaining", s.remainingValueAgorot ?? 0)
+                        ExpectedBreakdownView(lines: s.expectedLines ?? [], unit: StockUnit.word(he: nil, en: nil, locale: AppLocale.current.rawValue))
+                    }
+                    .brandSection()
+                }
+                Button { sheet = .returned(nil) } label: {
+                    Label("station.return", icon: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.brandSecondary)
+                .disabled(s.isClosed)
+            }
+        }
+        .brandSection()
+    }
+
+    private func figure(_ title: LocalizedStringKey, _ value: String, accent: Bool = false) -> some View {
+        VStack(spacing: 2) {
+            Text(title).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            Text(value).font(.display(24, relativeTo: .title2)).monospacedDigit()
+                .foregroundStyle(accent ? BrandColor.meadow : BrandColor.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Space.s3)
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func money(_ title: LocalizedStringKey, _ agorot: Int) -> some View {
+        HStack {
+            Text(title).foregroundStyle(BrandColor.inkMuted)
+            Spacer()
+            Text(fmt.money(ControlMoney.whole(agorot))).font(.sansBold(16)).monospacedDigit().foregroundStyle(BrandColor.ink)
+        }
+        .font(.sans(15, relativeTo: .subheadline))
+    }
+
+    // MARK: the head: where and when, then the day in one line
+
+    private func head(_ s: StationOut) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text("ws.title").font(.display(28, relativeTo: .title)).foregroundStyle(BrandColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Space.s2) {
+                Text("ws.where \(s.branchName) \(fmt.weekdayAndDay(s.day))").font(.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(BrandColor.inkMuted)
+                if s.isClosed { ToneBadge(text: Text("ws.closed"), tone: .neutral) }
+            }
+            WrapRow(spacing: Space.s2) {
+                statusPill(fmt.number(Double(s.left)), "ws.left", strong: true)
+                statusPill(fmt.number(Double(s.sold)), "ws.sold")
+                statusPill(fmt.money(s.salesAgorot), "ws.salesToday")
+            }
+            .padding(.top, Space.s1)
         }
     }
 
-    // MARK: the status line
-
-    /// The stand, the shift and today's numbers in one line: left (strong), sold, sales.
-    private func status(_ s: StationOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack {
-                Label(s.branchName, systemImage: "storefront")
-                    .font(.headline)
-                    .foregroundStyle(BrandColor.ink)
-                Spacer()
-                if s.isClosed {
-                    GlassChip(text: Text("station.closed"), symbol: "lock.fill", tint: BrandColor.meadow.opacity(0.25))
-                } else if s.shiftOpen {
-                    GlassChip(text: Text("status.onShift"), symbol: "clock.badge.checkmark", tint: BrandColor.success.opacity(0.2))
-                }
-            }
-            HStack(spacing: Space.s2) {
-                GlassChip(text: Text("station.leftChip \(s.left)"), symbol: "tray", tint: BrandColor.meadow.opacity(0.25))
-                GlassChip(text: Text("station.soldChip \(s.sold)"), symbol: "cart", tint: BrandColor.surfaceSunken)
-                GlassChip(text: Text(verbatim: fmt.money(s.salesAgorot)), symbol: "banknote", tint: BrandColor.surfaceSunken)
-            }
-            .accessibilityElement(children: .combine)
+    private func statusPill(_ value: String, _ title: LocalizedStringKey, strong: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(value).font(.sansBold(18, relativeTo: .headline)).monospacedDigit().foregroundStyle(BrandColor.ink)
+            Text(title).font(.sans(14, relativeTo: .footnote)).foregroundStyle(strong ? BrandColor.meadowStrong : BrandColor.inkMuted)
         }
+        .lineLimit(1)
+        .padding(.horizontal, Space.s3)
+        .frame(minHeight: 36)
+        .background(strong ? BrandColor.meadowSoft : BrandColor.surfaceRaised, in: .capsule)
+        .overlay(Capsule().strokeBorder(strong ? BrandColor.meadow.opacity(0.3) : BrandColor.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: the thumb zone
 
-    /// "בקשת מלאי", "דיווח פחת" and the close of the day, always one tap away above the tabs.
+    /// "בקשת מלאי" and "דיווח פחת", always one tap away above the bar.
     private func thumbBar(_ s: StationOut) -> some View {
-        GlassEffectContainer(spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
-                // "בקשת מלאי": several products at once, sourced by the server (like the web).
-                Button { sheet = .restock(RestockModel(api: app.api, queue: app.queue, branch: s.branchId)) } label: {
-                    Label("station.request", systemImage: "shippingbox.and.arrow.backward")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.glassProminent)
-                Button { sheet = .waste(nil) } label: {
-                    Label("station.waste", systemImage: "trash")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.glass)
-                Button {
-                    sheet = .close(CloseDayModel(station: s, api: app.api, queue: app.queue, locale: .current))
-                } label: {
-                    Label("station.closeDay", systemImage: "moon.stars")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.glass)
+        HStack(spacing: Space.s2) {
+            // "בקשת מלאי": several products at once, sourced by the server (like the web).
+            Button { sheet = .restock(RestockModel(api: app.api, queue: app.queue, branch: s.branchId)) } label: {
+                Label("ws.request", icon: "shippingbox.and.arrow.backward").frame(maxWidth: .infinity, minHeight: 48)
             }
-            .disabled(s.isClosed)
-            .padding(.horizontal, Space.s4)
-            .padding(.vertical, Space.s2)
+            .buttonStyle(.brandPrimary)
+            Button { sheet = .waste(nil) } label: {
+                Label("ws.waste", icon: "shippingbox.badge.xmark").frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.brandSecondary)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .disabled(s.isClosed)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
+        .background(BrandColor.surface.opacity(0.96))
+        .overlay(alignment: .top) { BrandColor.line.frame(height: 1) }
     }
 
-    // MARK: actions
+    // MARK: "פתח בקשה" and "הבקשות שלי"
 
-    /// The less frequent ones, after the stock: a return, a handover, the closed day's view.
-    private func actions(_ s: StationOut) -> some View {
-        GlassEffectContainer(spacing: Space.s3) {
-            VStack(spacing: Space.s3) {
-                HStack(spacing: Space.s3) {
-                    actionButton("station.return", symbol: "arrow.uturn.backward") { sheet = .returned(nil) }
-                }
-                .disabled(s.isClosed)
-                // Leaving mid-day and someone takes over: hand over instead of closing.
-                Button {
-                    sheet = .handover(handoverModel(s))
-                } label: {
-                    Label("handover.entryButton", systemImage: "arrow.left.arrow.right")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.glass)
-                .disabled(s.isClosed)
+    private var requestLinks: some View {
+        HStack(spacing: Space.s3) {
+            Button { newRequest = true } label: {
+                Label("tickets.open", icon: "plus.bubble").frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(.brandSecondary)
+            NavigationLink {
+                TicketListView(area: .station)
+            } label: {
+                HStack(spacing: Space.s2) {
+                    Text("ws.requests").font(.sansSemibold(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.meadowStrong)
+                    if scope.stationTickets.unread > 0 { CountBadge(count: scope.stationTickets.unread) }
+                }
+                .frame(minHeight: 48)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         }
+        .navigationDestination(isPresented: $newRequest) { TicketListView(area: .station, startNew: true) }
     }
 
     private func handoverModel(_ s: StationOut) -> HandoverModel {
@@ -318,101 +299,125 @@ struct StationHomeView: View {
             .frame(maxWidth: .infinity, minHeight: 64)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20))
+        .brandSurface(.regular.interactive(), in: .rect(cornerRadius: 20))
     }
 
-    // MARK: supply requests
+    // MARK: reports and requests waiting
 
-    private var requests: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text("station.requests").sectionTitle()
-            ForEach(model.openRequests) { r in
-                Card {
+    @ViewBuilder private func pendingReports(_ reports: [PendingReportOut]) -> some View {
+        if !reports.isEmpty {
+            SiteCard(title: "ws.pending.title") {
+                ForEach(reports) { r in
+                    let name = r.name(locale: AppLocale.current.rawValue)
+                    let n = String(r.quantity)
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: "\(r.productName) · \(Bidi.ltr("\(r.quantity)"))")
-                                .font(.body.weight(.semibold))
-                            SupplyStatusLabel(request: r)
+                            Group {
+                                switch r.kind {
+                                case "returned": Text("ws.pending.returned \(n) \(name)")
+                                case "short": Text("ws.pending.short \(n) \(name)")
+                                default: Text("ws.pending.waste \(n) \(name)")
+                                }
+                            }
+                            .font(.sans(16)).foregroundStyle(BrandColor.ink)
+                            Text("ws.pending.hint").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
                         }
-                        Spacer()
-                        if r.awaitingReceipt {
-                            Button("station.received") { Task { await model.confirmReceived(r) } }
-                                .buttonStyle(.glassProminent)
-                                .controlSize(.small)
-                                .disabled(model.busy)
-                        } else if r.state == .pending {
-                            Button("action.cancel", role: .destructive) { Task { await model.cancel(r) } }
-                                .buttonStyle(.glass)
-                                .controlSize(.small)
-                                .disabled(model.busy)
-                        }
+                        Spacer(minLength: Space.s2)
+                        ToneBadge(text: Text("ws.pending.badge"), tone: .warning)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
     }
 
-    // MARK: products
-
-    private func products(_ s: StationOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text("station.products").sectionTitle()
-            ForEach(s.products) { p in
-                Card(padding: Space.s3) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name(locale: AppLocale.current.rawValue)).font(.body.weight(.semibold))
-                            Text("station.productLine \(p.supplied) \(p.sold) \(p.waste + p.returned)")
-                                .font(.caption)
-                                .foregroundStyle(BrandColor.inkMuted)
-                                .monospacedDigit()
-                            if p.expected > 0 {
-                                EtaLabel(minutes: p.etaMin, at: p.etaAt, confidence: p.etaConfidence)
-                                    .font(.caption)
-                            }
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(String(p.expected))
-                                .font(.system(.title2, design: .rounded).weight(.semibold))
-                                .monospacedDigit()
-                                .foregroundStyle(p.expected <= 3 ? BrandColor.gallopInk : BrandColor.ink)
-                            Text("station.left").font(.caption2).foregroundStyle(BrandColor.inkMuted)
+    private var requests: some View {
+        SiteCard(title: "ws.requests") {
+            ForEach(model.openRequests) { r in
+                HStack(alignment: .center, spacing: Space.s2) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("ws.reqLine \(String(r.quantity)) \(r.productName)").font(.sans(16)).foregroundStyle(BrandColor.ink)
+                        if let approved = r.approvedQuantity, r.state != .rejected {
+                            Text("ws.approved \(String(approved))").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
                         }
                     }
-                    .contextMenu {
-                        Button("station.waste", systemImage: "trash") { sheet = .waste(p) }
-                        Button("station.return", systemImage: "arrow.uturn.backward") { sheet = .returned(p) }
-                        Button("station.request", systemImage: "shippingbox.and.arrow.backward") { sheet = .supply(p) }
+                    Spacer(minLength: Space.s2)
+                    SupplyStatusLabel(request: r)
+                    if r.awaitingReceipt {
+                        Button("station.received") { Task { await model.confirmReceived(r) } }
+                            .buttonStyle(.brandPrimary).controlSize(.small).disabled(model.busy)
+                    } else if r.state == .pending {
+                        Button("action.cancel", role: .destructive) { Task { await model.cancel(r) } }
+                            .buttonStyle(.brandGhost).controlSize(.small).disabled(model.busy)
                     }
                 }
-                .accessibilityElement(children: .combine)
+                .frame(minHeight: 48)
             }
         }
+    }
+
+    // MARK: the stock
+
+    @ViewBuilder private func products(_ s: StationOut) -> some View {
+        if s.products.isEmpty {
+            EmptyState(title: "station.emptyTitle", message: "station.emptyBody", symbol: "shippingbox")
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("ws.products").font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                    .padding(Space.s4)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(s.products) { p in
+                    BrandColor.line.frame(height: 1)
+                    row(p)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        }
+    }
+
+    private func row(_ p: StationProductOut) -> some View {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: p.name(locale: AppLocale.current.rawValue)).font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
+                    + Text(verbatim: p.kind.map { $0.isEmpty ? "" : " · \($0)" } ?? "")
+                    .font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                if p.expected > 0 {
+                    EtaLabel(minutes: p.etaMin, at: p.etaAt, confidence: p.etaConfidence).font(.sansSemibold(13, relativeTo: .footnote))
+                }
+                HStack(spacing: Space.s3) {
+                    Text("ws.row.supplied \(String(p.supplied))")
+                    Text("ws.row.sold \(String(p.sold))")
+                    if p.waste > 0 { Text("ws.row.waste \(String(p.waste))") }
+                }
+                .font(.sans(13, relativeTo: .footnote)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+            }
+            Spacer(minLength: Space.s2)
+            VStack(spacing: 0) {
+                Text(verbatim: String(p.expected)).font(.display(24, relativeTo: .title2)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                Text("ws.left").font(.sansSemibold(12, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
+        .frame(minHeight: 56)
+        .contentShape(.rect)
+        .contextMenu {
+            Button("station.waste", systemImage: "trash") { sheet = .waste(p) }
+            Button("station.return", systemImage: "arrow.uturn.backward") { sheet = .returned(p) }
+            Button("station.request", systemImage: "shippingbox.and.arrow.backward") { sheet = .supply(p) }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-struct StockTile: View {
-    let title: LocalizedStringKey
-    let value: Int
-    let symbol: String
-    var accent = false
-
-    var body: some View {
-        VStack(spacing: Space.s1) {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(BrandColor.inkMuted)
-            Text(String(value))
-                .font(.system(size: 34, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(accent ? BrandColor.meadow : BrandColor.ink)
-                .contentTransition(.numericText())
-            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Space.s3)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
-        .accessibilityElement(children: .combine)
+private extension View {
+    func brandSectionCentered() -> some View {
+        frame(maxWidth: .infinity)
+            .padding(Space.s3)
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -422,16 +427,16 @@ struct SupplyStatusLabel: View {
     var body: some View {
         switch request.state {
         case .pending:
-            Label("supply.pending", systemImage: "hourglass").foregroundStyle(BrandColor.warning).font(.caption.weight(.semibold))
+            Label("supply.pending", icon: "hourglass").foregroundStyle(BrandColor.warning).font(.caption.weight(.semibold))
         case .approved:
-            Label("supply.approved", systemImage: "checkmark.circle").foregroundStyle(BrandColor.success).font(.caption.weight(.semibold))
+            Label("supply.approved", icon: "checkmark.circle").foregroundStyle(BrandColor.success).font(.caption.weight(.semibold))
         case .partial:
             Label("supply.partial \(request.approvedQuantity ?? 0)", systemImage: "circle.lefthalf.filled")
                 .foregroundStyle(BrandColor.success).font(.caption.weight(.semibold))
         case .rejected:
-            Label("supply.rejected", systemImage: "xmark.circle").foregroundStyle(BrandColor.danger).font(.caption.weight(.semibold))
+            Label("supply.rejected", icon: "xmark.circle").foregroundStyle(BrandColor.danger).font(.caption.weight(.semibold))
         case .received:
-            Label("supply.received", systemImage: "shippingbox.fill").foregroundStyle(BrandColor.inkMuted).font(.caption.weight(.semibold))
+            Label("supply.received", icon: "shippingbox.fill").foregroundStyle(BrandColor.inkMuted).font(.caption.weight(.semibold))
         case .cancelled, .unknown:
             Label("supply.cancelled", systemImage: "minus.circle").foregroundStyle(BrandColor.inkMuted).font(.caption.weight(.semibold))
         }
@@ -477,7 +482,7 @@ struct StockSheet: View {
                                 HStack {
                                     Text(r).foregroundStyle(BrandColor.ink)
                                     Spacer()
-                                    if reason == label { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                                    if reason == label { BrandIcon("checkmark").foregroundStyle(.tint) }
                                 }
                             }
                         }
@@ -492,6 +497,7 @@ struct StockSheet: View {
                 }
                 if let problem = model.problem { Section { ProblemBanner(error: problem) } }
             }
+            .siteGround()
             .navigationTitle(kind == .waste ? Text("station.waste") : Text("station.return"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -552,6 +558,7 @@ struct SupplyRequestSheet: View {
                 }
                 if let problem = model.problem { Section { ProblemBanner(error: problem) } }
             }
+            .siteGround()
             .navigationTitle(Text("station.request"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -578,11 +585,11 @@ struct HandoverBanner: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: "arrow.left.arrow.right").font(.title2)
+            BrandIcon("arrow.left.arrow.right").font(.title2)
             Text("handover.bannerIncoming \(name)").font(.subheadline)
             Spacer()
             Button("handover.bannerOpen", action: open)
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.small)
         }
         .padding(Space.s4)

@@ -52,6 +52,7 @@ struct StockView: View {
                 Text("stock.hint")
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.stock"))
         .refreshable { await model.load() }
         .task { await model.load() }
@@ -93,6 +94,7 @@ struct StockEditSheet: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(row.nameHe)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -131,7 +133,7 @@ struct MarkdownsView: View {
             if let m = model.markdowns {
                 Section {
                     if let minutes = m.minutesToClose {
-                        Label("markdowns.toClose \(m.branch) \(minutes)", systemImage: "clock")
+                        Label("markdowns.toClose \(m.branch) \(minutes)", icon: "clock")
                     } else {
                         Label(m.branch, systemImage: "storefront")
                     }
@@ -139,7 +141,7 @@ struct MarkdownsView: View {
                 if let share = model.shareText {
                     Section {
                         Text(share).font(.footnote)
-                        ShareLink(item: share) { Label("markdowns.share", systemImage: "square.and.arrow.up") }
+                        ShareLink(item: share) { Label("markdowns.share", icon: "square.and.arrow.up") }
                     } header: {
                         Text("markdowns.applied")
                     }
@@ -160,7 +162,7 @@ struct MarkdownsView: View {
                             }
                             WorthBadge(agorot: worth?.value(WorthLogic.item(s)))
                             Button("markdowns.apply", systemImage: "tag") { applying = s }
-                                .buttonStyle(.glassProminent)
+                                .buttonStyle(.brandPrimary)
                                 .controlSize(.small)
                                 .disabled(model.busy)
                         }
@@ -179,7 +181,7 @@ struct MarkdownsView: View {
                                 }
                                 Spacer()
                                 Button("markdowns.end") { Task { await model.end(o) } }
-                                    .buttonStyle(.glass)
+                                    .buttonStyle(.brandSecondary)
                                     .controlSize(.small)
                             }
                         }
@@ -189,6 +191,7 @@ struct MarkdownsView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 160)
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.markdowns"))
         .refreshable { await model.load() }
         .task { await model.load() }

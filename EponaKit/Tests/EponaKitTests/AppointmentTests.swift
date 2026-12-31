@@ -40,6 +40,37 @@ struct AppointmentTests {
         return t
     }
 
+    private func block(_ n: Int, _ from: String, _ to: String, kind: String = "appointment") throws -> CalendarItemOut {
+        let json = """
+        {"kind":"\(kind)","id":"9a000000-0000-4000-8000-0000000000\(n)","title":"x","starts_at":"\(from)","ends_at":"\(to)","meta":{}}
+        """
+        return try APICoding.decoder().decode(CalendarItemOut.self, from: Data(json.utf8))
+    }
+
+    @Test func theDayGrid() throws {
+        // October is UTC+3: 10:00–11:30, 11:00–11:20 beside it, 11:15 in the third lane, 12:00 alone again.
+        let day = [try block(11, "2026-10-04T07:00:00", "2026-10-04T08:30:00"),
+                   try block(12, "2026-10-04T08:00:00", "2026-10-04T08:20:00"),
+                   try block(13, "2026-10-04T08:15:00", "2026-10-04T08:45:00"),
+                   try block(14, "2026-10-04T09:00:00", "2026-10-04T09:05:00")]
+        let team = [StaffCalendarOut(items: day, name: "דני", userId: UUID())]
+        #expect(AppointmentLogic.hours(team, on: Self.today) == 8...21)
+        let placed = AppointmentLogic.place(day, on: Self.today, hours: 8...21)
+        #expect(placed.map(\.top) == [120, 180, 195, 240])
+        #expect(placed.map(\.minutes) == [90, 20, 30, 15])  // never thinner than a quarter hour
+        #expect(placed.map(\.lane) == [0, 1, 2, 0])
+        #expect(placed.map(\.lanes) == [3, 3, 3, 1])
+        // Early and late bookings widen the day; a day off does not, and is cut to it.
+        let early = try block(15, "2026-10-04T03:30:00", "2026-10-04T04:00:00")
+        let late = try block(16, "2026-10-04T18:30:00", "2026-10-04T19:10:00")
+        let off = try block(17, "2026-10-03T21:00:00", "2026-10-05T21:00:00", kind: "time_off")
+        #expect(AppointmentLogic.hours([StaffCalendarOut(items: [early, late, off], name: "", userId: UUID())], on: Self.today) == 6...23)
+        #expect(AppointmentLogic.hours([StaffCalendarOut(items: [off], name: "", userId: UUID())], on: Self.today) == 8...21)
+        let whole = try #require(AppointmentLogic.place([off], on: Self.today, hours: 8...21).first)
+        #expect(whole.top == 0 && whole.minutes == 13 * 60)
+        #expect(AppointmentLogic.place([early], on: Self.today, hours: 8...21).isEmpty)
+    }
+
     @Test func theDayOfEachPerson() async throws {
         let t = transport()
         let model = CalendarModel(api: makeClient(t), own: false, today: Self.today)

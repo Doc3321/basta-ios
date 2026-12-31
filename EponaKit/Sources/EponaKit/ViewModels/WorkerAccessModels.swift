@@ -172,6 +172,8 @@ public final class BestSellersModel {
     public let scope: Scope
     public var period: StallPeriod = .week
     public var groupBy: BestSellersGroup = .product
+    /// The business's list for one stand; nil: all of them.
+    public var branch: UUID?
     public private(set) var data: BestSellersOut?
     public var problem: APIError?
 
@@ -185,12 +187,16 @@ public final class BestSellersModel {
     public var queryKey: String { "\(period.rawValue)/\(groupBy.rawValue)" }
 
     public func load() async {
+        let asked = (scope, period, groupBy, branch)
         do {
-            data = try await api.send(scope == .business
-                ? API.getBestSellers(period: period, groupBy: groupBy)
+            let out = try await api.send(scope == .business
+                ? API.getBestSellers(period: period, groupBy: groupBy, branch: branch)
                 : API.getMyBestSellers(period: period, groupBy: groupBy))
+            guard asked == (scope, period, groupBy, branch) else { return }
+            data = out
             problem = nil
         } catch {
+            guard asked == (scope, period, groupBy, branch) else { return }
             problem = APIError.from(error)
         }
     }

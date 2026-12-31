@@ -113,10 +113,13 @@ struct PresenceLogicTests {
         #expect(RunsOut.of(minutes: 40) == .minutes(40))
         #expect(RunsOut.of(minutes: 42) == .minutes(40))
         #expect(RunsOut.of(minutes: 43) == .minutes(45))
-        #expect(RunsOut.of(minutes: 7) == .minutes(7))
-        #expect(RunsOut.of(minutes: 0) == .minutes(1))
-        #expect(RunsOut.of(minutes: 74) == .minutes(70))
-        #expect(RunsOut.of(minutes: 150) == .hours(3))
+        #expect(RunsOut.of(minutes: 4) == .minutes(4))
+        #expect(RunsOut.of(minutes: 7) == .minutes(5))
+        #expect(RunsOut.of(minutes: 0) == .now)
+        #expect(RunsOut.of(minutes: 60) == .hour)
+        #expect(RunsOut.of(minutes: 74) == .hour)
+        #expect(RunsOut.of(minutes: 80) == .hours(1.5))
+        #expect(RunsOut.of(minutes: 150) == .hours(2.5))
     }
 }
 

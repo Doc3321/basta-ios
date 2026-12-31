@@ -27,7 +27,7 @@ struct AuthLinkWP6Tests {
         #expect(target("https://app.eponaapp.com/reset-password?token=\(token)") == .auth(.resetPassword(token: token)))
         #expect(target("https://app.eponaapp.com/reset-password") == .auth(.forgotPassword))
         #expect(target("https://app.eponaapp.com/forgot-password") == .auth(.forgotPassword))
-        #expect(target("https://app.eponaapp.com/verify-email?token=\(token)") == .auth(.verifyEmail(token: token)))
+        #expect(target("https://app.eponaapp.com/verify-email?token=\(token)") == .ignore)
     }
 
     @Test func officePathsAndForeignHosts() {

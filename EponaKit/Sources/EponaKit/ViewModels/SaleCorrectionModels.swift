@@ -29,7 +29,22 @@ public final class SaleDraftEditor {
     /// cash / Bit / PayBox, plus card only for a sale already recorded by card.
     public var methods: [PayMethod] { SaleEditLogic.methods(for: saleMethod) }
     public var total: Int { SaleEditLogic.total(draft) }
-    public var problem: SaleDraftProblem? { SaleEditLogic.problem(draft, saleMethod: saleMethod) }
+    public var problem: SaleDraftProblem? {
+        let found = SaleEditLogic.problem(draft, saleMethod: saleMethod)
+        return found != .empty && unreadablePrice ? .price : found
+    }
+
+    /// A price field left empty or not a number: the last readable price is not what's on the
+    /// screen, so it must not be saved. A half-typed "12." still reads as 12.
+    private var unreadablePrice: Bool {
+        func bad(_ key: String) -> Bool {
+            guard var text = priceTexts[key]?.trimmingCharacters(in: .whitespaces) else { return false }
+            if text.count > 1, text.hasSuffix(".") || text.hasSuffix(",") { text.removeLast() }
+            return SaleEditLogic.priceAgorot(text) == nil
+        }
+        return draft.lines.contains { $0.quantity > 0 && bad(String($0.line)) }
+            || draft.added.contains { $0.quantity > 0 && bad($0.key) }
+    }
 
     /// The added product that swaps a recorded line, if any.
     public func swapped(_ line: Int) -> SaleDraftAdded? { draft.added.first { $0.replaces == line } }
@@ -114,10 +129,15 @@ public final class EmployeeSalesModel {
     }
 
     public func load() async {
+        let asked = day
         do {
-            data = try await api.send(API.listManagedSales(worker: workerID, day: day))
+            let out = try await api.send(API.listManagedSales(worker: workerID, day: asked))
+            // Another day was picked meanwhile: its own answer is on the way.
+            guard asked == day else { return }
+            data = out
             problem = nil
         } catch {
+            guard asked == day else { return }
             problem = APIError.from(error)
         }
     }
@@ -147,6 +167,7 @@ public final class SaleEditModel {
 
     @discardableResult
     public func save() async -> Bool {
+        guard !busy else { return false }
         guard canSave else { return false }
         busy = true
         defer { busy = false }
@@ -189,6 +210,7 @@ public final class SaleCancelModel {
 
     @discardableResult
     public func confirm() async -> Bool {
+        guard !busy else { return false }
         guard ready else { return false }
         busy = true
         defer { busy = false }
@@ -224,12 +246,15 @@ public final class SaleCorrectionRequestsModel {
     }
 
     public func load() async {
+        let asked = status
         do {
-            let list = try await api.send(API.listSaleCorrectionRequests(status: status))
+            let list = try await api.send(API.listSaleCorrectionRequests(status: asked))
+            if asked == .pending { pendingCount = list.count }
+            guard asked == status else { return }
             requests = list
-            if status == .pending { pendingCount = list.count }
             problem = nil
         } catch {
+            guard asked == status else { return }
             problem = APIError.from(error)
         }
     }
@@ -345,6 +370,7 @@ public final class SaleReportModel {
 
     @discardableResult
     public func send() async -> Bool {
+        guard !busy else { return false }
         guard ready else { return false }
         busy = true
         defer { busy = false }

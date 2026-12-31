@@ -52,26 +52,31 @@ struct ProfitCalculatorView: View {
 
     var body: some View {
         let canCost = app.session.capabilities.manageShop
-        List {
-            Section {
-                Text("control.profit.subtitle")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .listRowBackground(Color.clear)
+        SitePage(title: Text("hub.profit"), subtitle: "control.profit.subtitle") {
+            WrapRow(spacing: Space.s2) {
+                Button { sheet = .prices } label: { Label("control.profit.priceList", icon: "list.number") }
+                Button { sheet = .wages } label: { Label("control.profit.wages", icon: "wallet.pass") }
+                // "אפס מחשבון": the running calculation goes to the history, nothing is deleted.
+                if canCost {
+                    Button { confirmReset = true } label: { Label("control.profit.reset", icon: "arrow.counterclockwise") }
+                        .disabled(model.resetting)
+                }
             }
+            .buttonStyle(.brandSecondary).controlSize(.small)
+            SiteSections {
             if canCost && assistant.visible {
                 Section {
-                    ProfitAssistantCard(model: assistant) { Task { await model.load() } }
+                    ProfitAssistantCard(model: assistant) { Task { await model.load() } }.sitePlain()
                 }
             }
             filters
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
             }
             if let name = model.savedCost {
                 NoticeBanner(text: "control.profit.costSaved \(name)")
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
                     .task(id: name) {
                         try? await Task.sleep(for: .seconds(4))
                         if !Task.isCancelled { model.savedCost = nil }
@@ -79,7 +84,7 @@ struct ProfitCalculatorView: View {
             }
             if model.resetDone {
                 NoticeBanner(text: "control.profit.resetDone")
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
                     .task {
                         try? await Task.sleep(for: .seconds(4))
                         if !Task.isCancelled { model.resetDone = false }
@@ -91,7 +96,7 @@ struct ProfitCalculatorView: View {
                         .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(BrandColor.inkMuted)
-                        .listRowBackground(Color.clear)
+                        .sitePlain()
                 }
                 if let s = d.summary { summary(s) }
                 if canCost {
@@ -102,36 +107,22 @@ struct ProfitCalculatorView: View {
                     ) { Task { await model.load() } }
                 }
                 Section {
-                    Button { sheet = .prices } label: {
-                        Label("control.profit.priceList", systemImage: "tag")
-                    }
-                    Button { sheet = .wages } label: {
-                        Label("control.profit.wages", systemImage: "person.2")
-                    }
-                    // "אפס מחשבון": the running calculation goes to the history, nothing is deleted.
-                    if canCost {
-                        Button { confirmReset = true } label: {
-                            Label("control.profit.reset", systemImage: "arrow.counterclockwise")
-                        }
-                        .disabled(model.resetting)
-                    }
+                    tiles(d.totals).sitePlain()
+                    hero(d.totals).sitePlain()
                 }
-                Section { tiles(d.totals) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                Section { hero(d.totals) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                 steps(d)
                 if !d.missingCost.isEmpty {
                     Section {
                         Label {
                             Text("control.profit.missing \(d.missingCost.count)")
                         } icon: {
-                            Image(systemName: "info.circle.fill").foregroundStyle(BrandColor.info)
+                            BrandIcon("info.circle.fill").foregroundStyle(BrandColor.info)
                         }
-                        .font(.subheadline)
                         .foregroundStyle(BrandColor.ink)
+                        .padding(Space.s4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+                        .sitePlain()
                     }
                 }
                 Section {
@@ -141,13 +132,14 @@ struct ProfitCalculatorView: View {
                     ForEach(d.products) { p in
                         ProfitProductRow(model: model, product: p, missing: d.missingCost.contains(p.productId),
                                          canCost: canCost, locale: locale)
+                            .siteBox()
                     }
                 } header: {
                     Text("control.profit.byProduct")
                 }
                 if d.stands.count > 1 {
                     Section {
-                        ForEach(d.stands) { s in standRow(s) }
+                        ForEach(d.stands) { s in standRow(s).siteBox() }
                     } header: {
                         Text("control.profit.byStand")
                     }
@@ -157,12 +149,10 @@ struct ProfitCalculatorView: View {
                 }
             } else if model.problem == nil {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 240)
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
+            }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("hub.profit"))
         .refreshable {
             await model.load()
             await model.loadHistory()
@@ -199,28 +189,20 @@ struct ProfitCalculatorView: View {
 
     // MARK: filters
 
-    @ViewBuilder
     private var filters: some View {
         Section {
-            // Five periods ("חישוב נוכחי" first): a row of chips rather than a cramped segmented control.
-            ProfitPeriodChips(selection: $model.period)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: Space.s1, leading: 0, bottom: Space.s1, trailing: 0))
-            if model.stands.count > 1 {
-                Picker("control.profit.stand", selection: $model.branch) {
-                    Text("control.profit.allStands").tag(UUID?.none)
-                    ForEach(model.stands) { b in
-                        Text(verbatim: b.name).tag(UUID?.some(b.id))
-                    }
+            VStack(alignment: .leading, spacing: Space.s3) {
+                ProfitPeriodChips(selection: $model.period)
+                if model.stands.count > 1 {
+                    SiteSelect(label: "control.profit.stand", placeholder: "control.profit.allStands", value: $model.branch,
+                               options: model.stands.map { ($0.id, $0.name) }, none: "control.profit.allStands")
                 }
+                SiteField(label: "control.profit.extra", text: $model.extraText, decimal: true)
+                Text(model.extraInvalid ? LocalizedStringKey("control.profit.costInvalid") : LocalizedStringKey("control.profit.extraHint"))
+                    .font(.sans(13, relativeTo: .footnote))
+                    .foregroundStyle(model.extraInvalid ? BrandColor.danger : BrandColor.inkMuted)
             }
-            TextField("control.profit.extra", text: $model.extraText)
-                .keyboardType(.decimalPad)
-                .ltrInput(.leading)
-                .monospacedDigit()
-        } footer: {
-            Text(model.extraInvalid ? LocalizedStringKey("control.profit.costInvalid") : LocalizedStringKey("control.profit.extraHint"))
-                .foregroundStyle(model.extraInvalid ? BrandColor.danger : BrandColor.inkMuted)
+            .sitePlain()
         }
     }
 
@@ -241,30 +223,23 @@ struct ProfitCalculatorView: View {
             step("control.profit.sumRevenue", fmt.money(s.revenueAgorot))
             step("control.profit.sumFlowers", fmt.money(-s.flowersAgorot))
             LabeledContent {
-                Text(verbatim: fmt.money(-s.wagesAgorot)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                Text(verbatim: fmt.money(-s.wagesAgorot)).font(.sansSemibold(16)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
             } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("control.profit.sumWages").foregroundStyle(BrandColor.inkMuted)
-                    if s.workerDays > 0 {
-                        Text("control.profit.workerDays \(s.workerDays)").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                    }
+                if s.workerDays > 0 {
+                    Text("control.profit.sumWages") + Text(verbatim: " (") + Text("control.profit.workerDays \(s.workerDays)") + Text(verbatim: ")")
+                } else {
+                    Text("control.profit.sumWages")
                 }
             }
-            .font(.subheadline)
             step("control.profit.sumBonuses", fmt.money(-s.bonusesAgorot))
             step("control.profit.sumExpenses", fmt.money(-s.expensesAgorot))
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text("control.profit.sumNet")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColor.inkMuted)
-                Text(verbatim: fmt.money(s.netAgorot))
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .monospacedDigit()
+            LabeledContent {
+                Text(verbatim: fmt.money(s.netAgorot)).font(.sansBold(26, relativeTo: .title)).monospacedDigit()
                     .foregroundStyle(s.netAgorot < 0 ? BrandColor.danger : BrandColor.ink)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            } label: {
+                Text("control.profit.sumNet").font(.sans(24, relativeTo: .title2)).lineLimit(1)
             }
-            .padding(.vertical, Space.s1)
             .accessibilityElement(children: .combine)
         } header: {
             Text("control.profit.summary")
@@ -287,6 +262,7 @@ struct ProfitCalculatorView: View {
                     ProfitTile(title: "control.profit.tileVat", value: fmt.money(t.vatAgorot))
                 }
                 ProfitTile(title: "control.profit.tileNet", value: fmt.money(t.netAgorot), negative: t.netAgorot < 0)
+                if t.vatAgorot == 0 { Color.clear.frame(height: 1).accessibilityHidden(true) }
             }
         }
     }
@@ -294,19 +270,13 @@ struct ProfitCalculatorView: View {
     // MARK: "נשאר בכיס"
 
     private func hero(_ t: ProfitTotalsOut) -> some View {
-        Card {
-            HStack(spacing: Space.s2) {
-                Image(systemName: "banknote")
-                    .foregroundStyle(BrandColor.meadow)
-                    .accessibilityHidden(true)
-                Text("control.profit.net")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColor.inkMuted)
-            }
+        VStack(spacing: Space.s1) {
+            BrandIcon("piggy.bank").font(.sans(24, relativeTo: .title2)).accessibilityHidden(true)
+            Text("control.profit.net").font(.sansSemibold(16))
             Text(verbatim: fmt.money(t.netAgorot))
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .font(.sansBold(36, relativeTo: .largeTitle))
                 .monospacedDigit()
-                .foregroundStyle(t.netAgorot < 0 ? BrandColor.danger : BrandColor.ink)
+                .foregroundStyle(t.netAgorot < 0 ? BrandColor.danger : BrandColor.tintMeadowInk)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Group {
@@ -321,9 +291,14 @@ struct ProfitCalculatorView: View {
                     Text("control.profit.noSales")
                 }
             }
-            .font(.subheadline)
-            .foregroundStyle(BrandColor.inkMuted)
+            .font(.sans(15, relativeTo: .subheadline))
         }
+        .foregroundStyle(BrandColor.tintMeadowInk)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity)
+        .background(BrandColor.tintMeadow, in: .rect(cornerRadius: Radius.lg))
         .accessibilityElement(children: .combine)
     }
 
@@ -361,32 +336,24 @@ struct ProfitCalculatorView: View {
     }
 
     private func step(_ label: LocalizedStringKey, _ value: String) -> some View {
-        LabeledContent {
-            Text(verbatim: value).monospacedDigit().foregroundStyle(BrandColor.ink)
+        let first = label == "control.profit.revenue" || label == "control.profit.sumRevenue"
+        return LabeledContent {
+            Text(verbatim: value).font(.sansSemibold(16)).monospacedDigit().foregroundStyle(first ? BrandColor.ink : BrandColor.inkMuted)
         } label: {
-            Text(label).foregroundStyle(BrandColor.inkMuted)
+            Text(label)
         }
-        .font(.subheadline)
     }
 
     // MARK: "לפי דוכן"
 
     private func standRow(_ s: ProfitStandOut) -> some View {
-        HStack(spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: s.name).font(.body.weight(.semibold)).foregroundStyle(BrandColor.ink).lineLimit(1)
-                Text("control.profit.standLine \(fmt.money(s.revenueAgorot)) \(s.units)")
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(BrandColor.inkMuted)
-            }
-            Spacer(minLength: Space.s2)
-            Text(verbatim: fmt.money(s.netAgorot))
-                .font(.body.weight(.semibold))
-                .monospacedDigit()
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: s.name).font(.sansBold(16)).foregroundStyle(BrandColor.ink)
+            Text("control.profit.standLine \(fmt.money(s.revenueAgorot)) \(s.units)")
+                .font(.sans(13, relativeTo: .footnote)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+            Text(verbatim: fmt.money(s.netAgorot)).font(.sansBold(16)).monospacedDigit()
                 .foregroundStyle(s.netAgorot < 0 ? BrandColor.danger : BrandColor.ink)
         }
-        .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
     }
 }
@@ -417,7 +384,7 @@ private struct ProfitProductRow: View {
         let edit = ProfitLogic.costEdit(cost, saved: p.costAgorot)
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Text(verbatim: name).font(.body.weight(.semibold)).foregroundStyle(BrandColor.ink)
+                Text(verbatim: name).font(.sansBold(16)).foregroundStyle(BrandColor.ink)
                 if missing {
                     ToneBadge(text: Text("control.profit.noCost"), tone: .warning)
                 }
@@ -429,7 +396,7 @@ private struct ProfitProductRow: View {
                         Text(verbatim: fmt.money(p.netAgorot))
                     }
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.sansBold(16))
                 .monospacedDigit()
                 .foregroundStyle(p.netAgorot < 0 ? BrandColor.danger : BrandColor.ink)
             }
@@ -448,25 +415,18 @@ private struct ProfitProductRow: View {
             .monospacedDigit()
             .foregroundStyle(BrandColor.inkMuted)
             if canCost {
-                HStack(spacing: Space.s2) {
-                    TextField(text: $cost) {
-                        Text("control.profit.costLabel \(name)")
-                    }
-                    .keyboardType(.decimalPad)
-                    .ltrInput(.leading)
-                    .monospacedDigit()
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityLabel(Text("control.profit.costLabel \(name)"))
+                HStack(alignment: .bottom, spacing: Space.s2) {
+                    SiteField(label: "control.profit.costLabel \(name)", text: $cost, decimal: true)
                     Button {
                         Task { await model.saveCost(p, agorot: edit.value, locale: locale) }
                     } label: {
                         if model.savingCost == p.productId {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text("control.profit.saveCost")
+                            Text("control.profit.saveCost").frame(minHeight: 36)
                         }
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(!edit.changed || model.savingCost != nil)
                 }
                 if edit.invalid {
@@ -476,7 +436,6 @@ private struct ProfitProductRow: View {
                 }
             }
         }
-        .padding(.vertical, Space.s1)
         .onChange(of: p.costAgorot) { _, saved in cost = ProfitLogic.costText(saved) }
     }
 }
@@ -490,22 +449,20 @@ private struct ProfitTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.sans(14, relativeTo: .footnote))
                 .foregroundStyle(BrandColor.inkMuted)
-                .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
             Text(verbatim: value)
-                .font(.system(.title3, design: .rounded).weight(.bold))
+                .font(.sansBold(20, relativeTo: .title3))
                 .monospacedDigit()
                 .foregroundStyle(negative ? BrandColor.danger : BrandColor.ink)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(Space.s3)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }
@@ -567,6 +524,7 @@ private struct PriceListSheet: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 160).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.profit.priceList"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -692,6 +650,7 @@ private struct DailyWagesSheet: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 160).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.profit.wages"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("control.profit.wagesReset", isPresented: $confirmReset, titleVisibility: .visible) {

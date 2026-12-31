@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("content-length") or 0)
         body = self.rfile.read(length) if length else b""
         url = urlsplit(self.path)
-        path = unquote(url.path).removeprefix("/api").lower()
+        path = re.sub(r"^(/api)+", "", unquote(url.path)).lower()  # file links in answers start with /api too
         if path == "/__role":
             STATE.update(json.loads(body))
             return self.reply(200, b"{}")

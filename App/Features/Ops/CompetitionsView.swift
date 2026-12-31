@@ -15,36 +15,25 @@ struct CompetitionsView: View {
 
     var body: some View {
         let canManage = app.session.capabilities.manageOps
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
+        SitePage(title: Text("competitions.title"), subtitle: "competitions.subtitle") {
+            if canManage {
+                Button { editing = Editing(competition: nil) } label: { Label("competitions.new", icon: "plus") }
+                    .buttonStyle(.brandPrimary)
             }
-            Section {
-                Text("competitions.subtitle").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                if canManage {
-                    Button("competitions.new", systemImage: "plus") { editing = Editing(competition: nil) }
-                }
+            OpsTabs(current: "/ops/competitions")
+            if let problem = model.problem {
+                ProblemBanner(error: problem) { Task { await model.load() } }
             }
             if model.loaded && model.competitions.isEmpty {
                 EmptyState(title: "competitions.empty", message: "competitions.emptyBody", symbol: "trophy")
-                    .listRowBackground(Color.clear)
             }
-            if !model.current.isEmpty {
-                Section {
-                    ForEach(model.current) { c in
-                        NavigationLink(value: c) { CompetitionRow(competition: c) }
-                    }
-                }
-            }
+            ForEach(model.current) { c in card(c) }
             if !model.past.isEmpty {
-                Section("competitions.history") {
-                    ForEach(model.past) { c in
-                        NavigationLink(value: c) { CompetitionRow(competition: c) }
-                    }
-                }
+                Text("competitions.history").font(.display(20, relativeTo: .title3)).foregroundStyle(BrandColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(model.past) { c in card(c) }
             }
         }
-        .scrollContentBackground(.hidden)
         .refreshable { await model.load() }
         .task { await model.load() }
         .navigationDestination(for: CompetitionOut.self) { c in
@@ -53,6 +42,11 @@ struct CompetitionsView: View {
         .sheet(item: $editing) { e in
             NavigationStack { CompetitionForm(model: model, competition: e.competition) }
         }
+    }
+
+    private func card(_ c: CompetitionOut) -> some View {
+        NavigationLink(value: c) { CompetitionRow(competition: c).brandSection().contentShape(.rect) }
+            .buttonStyle(.plain)
     }
 }
 
@@ -92,7 +86,7 @@ struct PrizeBadges: View {
 
     var body: some View {
         ForEach(CompetitionLogic.prizeBadges(competition)) { b in
-            Label("competitions.prizeOf \(b.place) \(b.prize)", systemImage: "gift")
+            Label("competitions.prizeOf \(b.place) \(b.prize)", icon: "gift")
                 .foregroundStyle(BrandColor.gallopInk)
         }
     }
@@ -115,17 +109,19 @@ struct CompetitionModeLabel: View {
 struct BonusBadges: View {
     @Environment(\.fmt) private var fmt
     let competition: CompetitionOut
+    /// In the card's own ink (the employee's card).
+    var plain = false
 
     var body: some View {
         ForEach(CompetitionLogic.bonusBadges(competition)) { b in
             Group {
                 if let place = b.place {
-                    Label("competitions.bonusOf \(place) \(fmt.money(b.agorot))", systemImage: "banknote")
+                    Label("competitions.bonusOf \(place) \(fmt.money(b.agorot))", icon: "banknote")
                 } else {
-                    Label("competitions.bonusEach \(fmt.money(b.agorot))", systemImage: "banknote")
+                    Label("competitions.bonusEach \(fmt.money(b.agorot))", icon: "banknote")
                 }
             }
-            .foregroundStyle(BrandColor.success)
+            .foregroundStyle(plain ? BrandColor.ink : BrandColor.success)
         }
     }
 }
@@ -140,7 +136,7 @@ struct CompetitionCountdown: View {
                 if left.hours > 0 {
                     Label("competitions.countdown \(Bidi.ltr(String(format: "%d:%02d", left.hours, left.minutes)))", systemImage: "timer")
                 } else {
-                    Label("competitions.countdownMinutes \(left.minutes)", systemImage: "timer")
+                    Label("competitions.countdownMinutes \(left.minutes)", icon: "timer")
                 }
             }
             .foregroundStyle(left.hours == 0 && left.minutes <= 30 ? BrandColor.danger : BrandColor.gallopInk)
@@ -256,7 +252,7 @@ struct StandingsView: View {
                     Text("competitions.targetIs \(CompetitionCopy.score(c, Double(target), fmt: fmt))").font(.subheadline)
                 }
                 if let minute = c.endMinute {
-                    Label("competitions.endsAt \(Bidi.ltr(JerusalemTime.clock(minutes: minute)))", systemImage: "clock")
+                    Label("competitions.endsAt \(Bidi.ltr(JerusalemTime.clock(minutes: minute)))", icon: "clock")
                         .font(.subheadline)
                 }
                 if c.perHour { ToneBadge(text: Text("competitions.perHourBadge"), tone: .info) }
@@ -274,7 +270,7 @@ struct StandingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
                                     Text(row.name).font(.subheadline.weight(.semibold))
-                                    if row.rank == 1 { Image(systemName: "crown.fill").foregroundStyle(BrandColor.gallop) }
+                                    if row.rank == 1 { BrandIcon("crown.fill").foregroundStyle(BrandColor.gallop) }
                                     if let prize = row.prize, !prize.isEmpty {
                                         Label(prize, systemImage: "gift")
                                             .font(.caption.weight(.semibold))
@@ -320,6 +316,7 @@ struct StandingsView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(c.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.loadStandings(competition.id) }
@@ -477,6 +474,7 @@ struct CompetitionForm: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(Text(competition == nil ? LocalizedStringKey("competitions.form.title") : LocalizedStringKey("competitions.form.editTitle")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -510,102 +508,207 @@ struct CompetitionForm: View {
     }
 }
 
-/// The employee's competition card (Me): the kind, the cash bonus, the countdown, rank of N,
-/// score, the gap to who's above, the live 1-2-3 (refreshed by Me every 20 s while it shows),
-/// streak flames, the punch card, a nudge when someone overtook them.
+/// The employee's competition card, the site's `.cp-card`: warm ground, the prize, rank of N, the
+/// gap to who's above, the way to the target, the punch card and the live podium (read again every
+/// 20 s while it shows).
 struct CompetitionCard: View {
     @Environment(\.fmt) private var fmt
     let data: StationCompetitionOut
 
     var body: some View {
         let c = data.competition
-        Card {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(CompetitionCopy.metric(c.metric)).font(.caption).foregroundStyle(BrandColor.inkMuted)
-                    Text(c.name).font(.headline)
-                    CompetitionModeLabel(mode: CompetitionLogic.mode(c))
-                        .font(.caption)
-                        .foregroundStyle(BrandColor.inkMuted)
-                    PrizeBadges(competition: c).font(.caption.weight(.semibold))
-                    BonusBadges(competition: c).font(.caption.weight(.semibold))
-                }
-                Spacer()
-                ToneBadge(text: Text(CompetitionCopy.status(c)), tone: CompetitionCopy.tone(c.status))
-            }
-            CompetitionCountdown(competition: c).font(.subheadline.weight(.semibold))
-            if c.status == .finished {
-                Label(c.winnerNames.isEmpty ? String(localized: "competitions.card.noWinner")
-                      : String(localized: "competitions.card.winner \(ListFormatter.localizedString(byJoining: c.winnerNames))"),
-                      systemImage: "crown.fill")
-                    .font(.subheadline.weight(.semibold))
-            }
-            if let me = data.me {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(String(me.rank)).font(.system(.largeTitle, design: .rounded).weight(.bold)).monospacedDigit()
-                    Text("competitions.card.of \(data.participants)").font(.subheadline)
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(CompetitionCopy.score(c, me.score, fmt: fmt)).font(.headline).monospacedDigit()
-                        if me.streak > 0 {
-                            Label("competitions.card.streak \(me.streak)", systemImage: "flame.fill")
-                                .font(.caption)
-                                .foregroundStyle(BrandColor.gallopInk)
-                        }
-                    }
-                }
-                if c.status == .active {
-                    if let above = data.above {
-                        Text("competitions.card.gap \(CompetitionCopy.score(c, me.gapToNext ?? 0, fmt: fmt)) \(above.name)").font(.subheadline)
-                    } else if me.rank == 1 {
-                        Text("competitions.card.leading").font(.subheadline)
-                    }
-                }
-                if let progress = me.progress, let target = c.target {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("competitions.card.target \(CompetitionCopy.score(c, Double(target), fmt: fmt))").font(.caption)
-                        ProgressView(value: min(max(progress, 0), 1)).tint(BrandColor.meadow)
-                    }
-                }
-                if c.dailyGoal != nil || c.metric == .zeroMissingDays {
-                    HStack(spacing: Space.s2) {
-                        ForEach(CompetitionLogic.slots(c), id: \.self) { day in
-                            let stamped = me.stamps.contains(day.description)
-                            Image(systemName: stamped ? "seal.fill" : "seal")
-                                .font(.title3)
-                                .foregroundStyle(stamped ? BrandColor.meadow : BrandColor.lineStrong)
-                                .accessibilityLabel(Text(stamped ? LocalizedStringKey("competitions.card.stamped") : LocalizedStringKey("competitions.card.notStamped")))
-                        }
-                    }
-                }
-            }
-            if !data.top.isEmpty {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("competitions.card.live").font(.caption.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
-                    ForEach(data.top.prefix(3)) { row in
-                        HStack(spacing: Space.s2) {
-                            Text(String(row.rank))
-                                .font(.subheadline.weight(.bold))
-                                .monospacedDigit()
-                                .frame(minWidth: 22)
-                                .foregroundStyle(row.rank == 1 ? BrandColor.gallopInk : BrandColor.ink)
-                            Text(row.name).font(.subheadline.weight(row.me == true ? .bold : .regular)).lineLimit(1)
-                            if row.rank == 1 { Image(systemName: "crown.fill").foregroundStyle(BrandColor.gallop).accessibilityHidden(true) }
-                            Spacer()
-                            Text(CompetitionCopy.score(c, row.score, fmt: fmt)).font(.subheadline).monospacedDigit()
-                        }
-                        .padding(.horizontal, Space.s2)
-                        .padding(.vertical, Space.s1)
-                        .background(row.me == true ? BrandColor.meadowSoft : Color.clear, in: .rect(cornerRadius: Radius.md))
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
+        VStack(alignment: .leading, spacing: Space.s3) {
+            head(c)
+            CompetitionCountdown(competition: c).font(.sansSemibold(15, relativeTo: .subheadline))
+            if c.status == .finished { winner(c) }
+            if let me = data.me { mine(c, me) }
+            podium(c)
             if let by = data.overtakenBy, c.status == .active {
-                Label("competitions.card.overtaken \(by)", systemImage: "arrow.up.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(BrandColor.gallopInk)
+                Text("competitions.card.overtaken \(by)").font(.sans(13, relativeTo: .footnote))
             }
         }
+        .foregroundStyle(BrandColor.ink)
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [BrandColor.surfaceRaised.mix(with: BrandColor.gallop, by: 0.22),
+                                            BrandColor.surfaceRaised.mix(with: BrandColor.hay, by: 0.18)],
+                                   startPoint: .top, endPoint: .bottom),
+                    in: .rect(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(BrandColor.line.mix(with: BrandColor.gallop, by: 0.35), lineWidth: 1))
+    }
+
+    private func head(_ c: CompetitionOut) -> some View {
+        HStack(alignment: .top, spacing: Space.s2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: String(localized: CompetitionCopy.mode(CompetitionLogic.mode(c))) + " · "
+                    + String(localized: CompetitionCopy.metric(c.metric)))
+                    .font(.sans(13, relativeTo: .footnote))
+                Text(verbatim: c.name).font(.display(20, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+                if let prize = c.prize, !prize.isEmpty {
+                    HStack(spacing: Space.s1) {
+                        BrandIcon("gift").accessibilityHidden(true)
+                        Text(verbatim: prize)
+                    }
+                    .font(.sans(14, relativeTo: .footnote))
+                }
+                BonusBadges(competition: c, plain: true).font(.sans(14, relativeTo: .footnote))
+            }
+            Spacer(minLength: 0)
+            Text(CompetitionCopy.status(c)).font(.sansSemibold(13, relativeTo: .footnote)).lineLimit(1)
+                .foregroundStyle(c.status == .active ? BrandColor.gallopInk : BrandColor.ink)
+                .padding(.horizontal, Space.s2).padding(.vertical, 3)
+                .background(c.status == .active ? BrandColor.gallopSoft : BrandColor.surfaceSunken, in: .capsule)
+        }
+    }
+
+    private func winner(_ c: CompetitionOut) -> some View {
+        HStack(spacing: Space.s2) {
+            BrandIcon("crown").accessibilityHidden(true)
+            if c.winnerNames.isEmpty {
+                Text("competitions.card.noWinner")
+            } else {
+                Text("competitions.card.winner \(ListFormatter.localizedString(byJoining: c.winnerNames))")
+            }
+        }
+        .font(.sansBold(16))
+        .padding(Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surface.mix(with: BrandColor.hay, by: 0.3), in: .rect(cornerRadius: 18))
+    }
+
+    @ViewBuilder
+    private func mine(_ c: CompetitionOut, _ me: StandingRow) -> some View {
+        HStack(spacing: Space.s3) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Text(verbatim: String(me.rank)).font(.display(48, relativeTo: .largeTitle)).monospacedDigit()
+                Text("competitions.card.of \(data.participants)").font(.sans(16))
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: Space.s1) {
+                Text(verbatim: CompetitionCopy.score(c, me.score, fmt: fmt)).font(.display(20, relativeTo: .title3)).monospacedDigit()
+                if me.streak > 0 {
+                    HStack(spacing: 2) {
+                        ForEach(0..<min(me.streak, 5), id: \.self) { _ in BrandIcon("flame").foregroundStyle(BrandColor.gallop) }
+                        Text("competitions.card.streak \(me.streak)").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.gallopInk)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        if c.status == .active {
+            if let above = data.above {
+                Text("competitions.card.gap \(CompetitionCopy.score(c, me.gapToNext ?? 0, fmt: fmt)) \(above.name)").font(.sans(16))
+            } else if me.rank == 1 {
+                Label("competitions.card.leading", icon: "trophy").font(.sans(16))
+            }
+        }
+        if let target = c.target { progress(c, me, target) }
+        if c.dailyGoal != nil || c.metric == .zeroMissingDays { punchCard(c, me) }
+    }
+
+    private func progress(_ c: CompetitionOut, _ me: StandingRow, _ target: Int) -> some View {
+        let done = min(max(me.progress ?? 0, 0), 1)
+        return VStack(spacing: Space.s1) {
+            HStack {
+                Text("competitions.card.target \(CompetitionCopy.score(c, Double(target), fmt: fmt))").font(.sansSemibold(14, relativeTo: .footnote))
+                Spacer()
+                Text(verbatim: "\(Int((done * 100).rounded()))%").font(.sans(13, relativeTo: .footnote)).monospacedDigit()
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(BrandColor.surfaceSunken)
+                    Capsule().fill(BrandColor.gallop).frame(width: geo.size.width * done)
+                }
+            }
+            .frame(height: 10)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func punchCard(_ c: CompetitionOut, _ me: StandingRow) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Group {
+                if c.metric == .zeroMissingDays {
+                    Text("competitions.card.punchClean")
+                } else {
+                    Text("competitions.card.punch \(CompetitionCopy.score(c, Double(c.dailyGoal ?? 0), fmt: fmt))")
+                }
+            }
+            .font(.sans(13, relativeTo: .footnote))
+            HStack(spacing: Space.s2) {
+                ForEach(CompetitionLogic.slots(c), id: \.self) { day in stamp(day, on: me.stamps.contains(day.description)) }
+            }
+        }
+    }
+
+    private func stamp(_ day: LocalDate, on: Bool) -> some View {
+        ZStack {
+            if on {
+                Circle().fill(BrandColor.surface.mix(with: BrandColor.gallop, by: 0.22))
+                Circle().strokeBorder(BrandColor.gallop, lineWidth: 2)
+                BrandIcon("target").font(.sans(16, relativeTo: .footnote))
+            } else {
+                Circle().strokeBorder(BrandColor.lineStrong, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                Text(verbatim: weekday(day)).font(.sans(12, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: 48)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(on ? LocalizedStringKey("competitions.card.stamped") : LocalizedStringKey("competitions.card.notStamped")))
+    }
+
+    private func weekday(_ day: LocalDate) -> String {
+        JerusalemTime.start(of: day).formatted(
+            Date.FormatStyle(locale: Locale(identifier: AppLocale.current.rawValue), timeZone: JerusalemTime.zone).weekday(.narrow))
+    }
+
+    /// The live 1-2-3 (second, first, third side by side, first place tallest), then the rest.
+    @ViewBuilder
+    private func podium(_ c: CompetitionOut) -> some View {
+        let top = data.top.filter { $0.rank <= 3 && $0.score > 0 }
+        let rest = data.top.filter { row in !top.contains { $0.key == row.key } }
+        if !top.isEmpty {
+            HStack(alignment: .bottom, spacing: Space.s2) {
+                ForEach([2, 1, 3], id: \.self) { place in
+                    ForEach(top.filter { $0.rank == place }) { row in step(c, row) }
+                }
+            }
+        }
+        if !rest.isEmpty {
+            VStack(spacing: Space.s1) {
+                ForEach(rest) { row in
+                    HStack {
+                        Text(verbatim: "\(row.rank). \(row.name)").lineLimit(1)
+                        Spacer(minLength: Space.s2)
+                        Text(verbatim: CompetitionCopy.score(c, row.score, fmt: fmt)).monospacedDigit()
+                    }
+                    .font(row.me == true ? .sansBold(15, relativeTo: .subheadline) : .sans(15, relativeTo: .subheadline))
+                    .padding(.horizontal, Space.s2).padding(.vertical, Space.s1)
+                    .background(row.me == true ? BrandColor.surface.opacity(0.7) : .clear, in: .rect(cornerRadius: Radius.sm))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func step(_ c: CompetitionOut, _ row: StandingRow) -> some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 14)
+        return VStack(spacing: 2) {
+            Text(verbatim: row.name).font(.sansBold(15, relativeTo: .subheadline)).lineLimit(1)
+            Text(verbatim: CompetitionCopy.score(c, row.score, fmt: fmt)).font(.sans(13, relativeTo: .footnote)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: Space.s1) {
+                if row.rank == 1 { BrandIcon("crown").font(.sans(18)) }
+                Text(verbatim: String(row.rank)).font(.display(24, relativeTo: .title2)).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: row.rank == 1 ? 76 : row.rank == 2 ? 60 : 48)
+            .background(row.rank == 1 ? BrandColor.surface.mix(with: BrandColor.hay, by: 0.45) : BrandColor.surface.opacity(0.75), in: shape)
+            .overlay { if row.me == true { shape.stroke(BrandColor.gallop, lineWidth: 3) } }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -247,6 +247,7 @@ public final class UrgentAlertsModel {
     /// poll) when the server refused.
     @discardableResult
     public func dismiss(_ alert: UrgentAlertOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -301,6 +302,7 @@ public final class TransfersModel {
     /// Moves the suggestion (`quantity` for the first move, nil = as suggested).
     @discardableResult
     public func transfer(_ suggestion: SuggestionOut, quantity: Int? = nil) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -318,6 +320,7 @@ public final class TransfersModel {
 
     @discardableResult
     public func transfer(alert: OpsAlertOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -335,6 +338,7 @@ public final class TransfersModel {
     /// suggestion leaves the list here and on the web. An alert already gone (404) leaves too.
     @discardableResult
     public func dismiss(alert: OpsAlertOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -379,6 +383,7 @@ public final class SupplySplitModel {
 
     @discardableResult
     public func split(product: UUID, total: Int, bunch: Int, day: LocalDate) async -> Bool {
+        guard !busy else { return false }
         guard total > 0 else { return false }
         busy = true
         defer { busy = false }
@@ -396,6 +401,7 @@ public final class SupplySplitModel {
 
     @discardableResult
     public func apply(_ target: SupplyPlanOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -521,6 +527,7 @@ public final class RulesModel {
     /// "כלל חדש": a rule of a catalogue type with its defaults; returns it for the editor.
     @discardableResult
     public func create(_ type: RuleTypeOut) async -> RuleOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -539,6 +546,7 @@ public final class RulesModel {
 
     @discardableResult
     public func delete(_ rule: RuleOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -557,6 +565,7 @@ public final class RulesModel {
 
     /// "בדיקה על אתמול" for the editor's current state (saved or not).
     public func test(_ body: RuleIn) async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         preview = nil
@@ -572,6 +581,7 @@ public final class RulesModel {
 
     /// "לבדוק עכשיו": one pass of every rule now.
     public func runNow() async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -678,6 +688,7 @@ public final class ExportsModel {
 
     @discardableResult
     public func request(_ body: OpsExportIn) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

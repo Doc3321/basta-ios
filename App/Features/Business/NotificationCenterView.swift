@@ -25,110 +25,108 @@ struct NotificationCenterView: View {
     var body: some View {
         let caps = app.session.capabilities
         let allowed = Set(scope.hub.sections(caps).flatMap { $0.entries })
-        List {
-            if let problem = inbox.problem {
-                ProblemBanner(error: problem) { Task { await inbox.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                if inbox.loaded && inbox.items.isEmpty {
-                    Text("bellCenter.empty").foregroundStyle(BrandColor.inkMuted)
+        SitePage(title: Text("bellCenter.title")) {
+            SiteSections {
+                if let problem = inbox.problem {
+                    ProblemBanner(error: problem) { Task { await inbox.load() } }
+                        .sitePlain()
                 }
-                if !inbox.loaded {
-                    ProgressView().frame(maxWidth: .infinity)
-                }
-                ForEach(inbox.items) { item in
-                    // The same mapper as a tapped push (`DeepLink`): control routes (an
-                    // employee, the closes, the photos queue) open here; the control center
-                    // and the tabs switch the app's tab.
-                    let route = DeepLink.route(forWebPath: item.url)
-                    VStack(alignment: .leading, spacing: Space.s2) {
-                    Group {
-                        switch route.presentation {
-                        case .push where Self.opens(route, allowed: allowed):
-                            NavigationLink(value: route) { NoticeRow(item: item) }
-                        case .tab:
-                            Button {
-                                app.pendingRoute = route
-                                dismiss()
-                            } label: { NoticeRow(item: item) }
-                            .buttonStyle(.plain)
-                        default:
-                            NoticeRow(item: item)
-                        }
+                Section {
+                    if inbox.loaded && inbox.items.isEmpty {
+                        Text("bellCenter.empty").foregroundStyle(BrandColor.inkMuted)
                     }
-                    if let action = item.action, action.kind == .transfer, action.alertId != nil, caps.manageShop {
-                        // The bell's one-tap action: the alert's transfer, after a confirmation.
-                        HStack {
-                            Spacer()
-                            if inbox.acted.contains(item.id) {
-                                Label("bellCenter.transferDone", systemImage: "checkmark.circle.fill")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(BrandColor.success)
-                            } else {
+                    if !inbox.loaded {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
+                    ForEach(inbox.items) { item in
+                        // The same mapper as a tapped push (`DeepLink`): control routes (an
+                        // employee, the closes, the photos queue) open here; the control center
+                        // and the tabs switch the app's tab.
+                        let route = DeepLink.route(forWebPath: item.url)
+                        VStack(alignment: .leading, spacing: Space.s2) {
+                        Group {
+                            switch route.presentation {
+                            case .push where Self.opens(route, allowed: allowed):
+                                NavigationLink(value: route) { NoticeRow(item: item) }.buttonStyle(.plain)
+                            case .tab:
                                 Button {
-                                    confirming = item
-                                } label: {
-                                    HStack(spacing: Space.s1) {
-                                        if inbox.acting == item.id { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.left.arrow.right") }
-                                        Text(verbatim: action.label(fmt.locale))
+                                    app.pendingRoute = route
+                                    dismiss()
+                                } label: { NoticeRow(item: item) }
+                                .buttonStyle(.plain)
+                            default:
+                                NoticeRow(item: item)
+                            }
+                        }
+                        if let action = item.action, action.kind == .transfer, action.alertId != nil, caps.manageShop {
+                            // The bell's one-tap action: the alert's transfer, after a confirmation.
+                            HStack {
+                                Spacer()
+                                if inbox.acted.contains(item.id) {
+                                    Label("bellCenter.transferDone", icon: "checkmark.circle.fill")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(BrandColor.success)
+                                } else {
+                                    Button {
+                                        confirming = item
+                                    } label: {
+                                        HStack(spacing: Space.s1) {
+                                            if inbox.acting == item.id { ProgressView().controlSize(.small) } else { BrandIcon("arrow.left.arrow.right") }
+                                            Text(verbatim: action.label(fmt.locale))
+                                        }
                                     }
+                                    .buttonStyle(.brandPrimary)
+                                    .controlSize(.small)
+                                    .disabled(inbox.acting != nil)
                                 }
-                                .buttonStyle(.glassProminent)
-                                .controlSize(.small)
-                                .disabled(inbox.acting != nil)
                             }
                         }
+                        }
+                        .simultaneousGesture(TapGesture().onEnded { Task { await inbox.markRead(item) } })
                     }
-                    }
-                    .simultaneousGesture(TapGesture().onEnded { Task { await inbox.markRead(item) } })
-                    .swipeActions(edge: .leading) {
-                        if !item.read {
-                            Button("bellCenter.markRead", systemImage: "envelope.open") { Task { await inbox.markRead(item) } }
-                                .tint(BrandColor.meadow)
+                } header: {
+                    Text("bellCenter.staff")
+                }
+                if caps.chain && !scope.alerts.alerts.filter({ !$0.resolved }).isEmpty {
+                    Section("chain.alerts") {
+                        ForEach(scope.alerts.alerts.filter { !$0.resolved }.prefix(20)) { alert in
+                            HStack(spacing: Space.s2) {
+                                    AlertRow(alert: alert)
+                                    Button { Task { await scope.alerts.resolve(alert) } } label: { BrandIcon("checkmark").frame(minWidth: 44, minHeight: 44) }
+                                        .buttonStyle(.plain)
+                                        .foregroundStyle(BrandColor.success)
+                                        .accessibilityLabel(Text("alert.resolve"))
+                                }
+                                .sitePlain()
                         }
                     }
                 }
-            } header: {
-                Text("bellCenter.staff")
-            }
-            if caps.chain && !scope.alerts.alerts.filter({ !$0.resolved }).isEmpty {
-                Section("chain.alerts") {
-                    ForEach(scope.alerts.alerts.filter { !$0.resolved }.prefix(20)) { alert in
-                        AlertRow(alert: alert)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
-                            .listRowBackground(Color.clear)
-                            .swipeActions {
-                                Button("alert.resolve", systemImage: "checkmark") { Task { await scope.alerts.resolve(alert) } }
-                                    .tint(BrandColor.success)
+                Section("notifications.received") {
+                    if delivered.isEmpty {
+                        Text("notifications.none").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(delivered) { n in
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(n.title).font(.body.weight(.semibold))
+                                Spacer()
+                                Text(fmt.clock(n.date)).font(.caption).foregroundStyle(BrandColor.inkMuted)
                             }
-                    }
-                }
-            }
-            Section("notifications.received") {
-                if delivered.isEmpty {
-                    Text("notifications.none").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(delivered) { n in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(n.title).font(.body.weight(.semibold))
-                            Spacer()
-                            Text(fmt.clock(n.date)).font(.caption).foregroundStyle(BrandColor.inkMuted)
+                            Text(n.body).font(.subheadline).foregroundStyle(BrandColor.inkMuted)
                         }
-                        Text(n.body).font(.subheadline).foregroundStyle(BrandColor.inkMuted)
                     }
                 }
-            }
-            // "ההעדפות שלי" (the web's notification page keeps them next to the list).
-            Section {
-                NavigationLink {
-                    NotificationPrefsScreen()
-                } label: {
-                    Label("notifications.prefs.title", systemImage: "slider.horizontal.3")
+                // "ההעדפות שלי" (the web's notification page keeps them next to the list).
+                Section {
+                    NavigationLink {
+                        NotificationPrefsScreen()
+                    } label: {
+                        Label("notifications.prefs.title", icon: "slider.horizontal.3")
+                    }
+                    .buttonStyle(SiteRowStyle())
+                } footer: {
+                    Text("notifications.prefs.settingsHint")
                 }
-            } footer: {
-                Text("notifications.prefs.settingsHint")
             }
         }
         .confirmationDialog(
@@ -141,7 +139,6 @@ struct NotificationCenterView: View {
         } message: { item in
             Text(item.body(fmt.locale) ?? item.title(fmt.locale))
         }
-        .navigationTitle(Text("bellCenter.title"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("bellCenter.markAll", systemImage: "checkmark.circle") { Task { await inbox.markAllRead() } }

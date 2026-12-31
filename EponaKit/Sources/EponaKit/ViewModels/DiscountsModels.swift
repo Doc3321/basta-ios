@@ -94,10 +94,14 @@ public final class DiscountsModel {
         loading = summary == nil
         defer { loading = false }
         let r = range
+        let asked = (range.from, range.to, branch)
         do {
-            summary = try await api.send(API.getDiscountsSummary(from: r.from, to: r.to, branch: branch))
+            let out = try await api.send(API.getDiscountsSummary(from: r.from, to: r.to, branch: branch))
+            guard asked == (range.from, range.to, branch) else { return }
+            summary = out
             problem = nil
         } catch {
+            guard asked == (range.from, range.to, branch) else { return }
             problem = APIError.from(error)
         }
     }

@@ -111,7 +111,7 @@ struct OfficeSignInView: View {
                                 Label("signIn.noAccount.open", systemImage: "safari")
                                     .frame(maxWidth: .infinity, minHeight: 48)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                         }
                     }
                     Button(action: submit) {
@@ -121,7 +121,7 @@ struct OfficeSignInView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .controlSize(.extraLarge)
                     .accessibilityIdentifier("signIn.submit")
                     .disabled(session.busy || email.isEmpty || password.isEmpty)
@@ -148,7 +148,7 @@ struct OfficeSignInView: View {
                         Label("signIn.employee", systemImage: "iphone.and.arrow.forward")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .padding(.horizontal, Space.s6)
                 .frame(maxWidth: 520)
@@ -183,7 +183,7 @@ struct BrandMark: View {
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityHidden(true)
             Text("brand.name")
-                .font(.system(.title2, design: .rounded).weight(.semibold))
+                .font(.sansBold(22, relativeTo: .title2).weight(.semibold))
                 .foregroundStyle(BrandColor.ink)
         }
         .accessibilityElement(children: .combine)

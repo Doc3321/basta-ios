@@ -157,6 +157,14 @@ public struct PosTileSection: Sendable, Hashable, Identifiable {
     public let name: String
     public let color: String?
     public let tiles: [PosTile]
+
+    public init(id: String, kind: Kind, name: String, color: String?, tiles: [PosTile]) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.color = color
+        self.tiles = tiles
+    }
 }
 
 public enum MenuArrange {

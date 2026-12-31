@@ -80,7 +80,7 @@ struct StandPin: View {
     let selected: Bool
 
     var body: some View {
-        Image(systemName: "storefront.fill")
+        BrandIcon("storefront.fill")
             .font(.system(size: selected ? 18 : 14, weight: .semibold))
             .foregroundStyle(.white)
             .padding(selected ? 10 : 8)
@@ -119,7 +119,7 @@ struct SelectedStandCard: View {
             Image(systemName: "chevron.forward").foregroundStyle(.secondary)
         }
         .padding(Space.s4)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 28))
+        .brandSurface(.regular.interactive(), in: .rect(cornerRadius: 28))
     }
 }
 
@@ -168,7 +168,7 @@ struct StandDetailView: View {
                     NavigationLink {
                         StandSupplyScreen(branchID: model.branchID)
                     } label: {
-                        Label("control.standSupply.manage", systemImage: "shippingbox")
+                        Label("control.standSupply.manage", icon: "shippingbox")
                     }
                 }
             }
@@ -202,7 +202,7 @@ struct StandDetailView: View {
                 .foregroundStyle(.secondary)
             }
             .padding(Space.s4)
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .brandSurface(.regular, in: .rect(cornerRadius: 24))
             .padding(Space.s4)
         }
     }

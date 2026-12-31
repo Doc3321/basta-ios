@@ -81,11 +81,14 @@ public final class ProductionModel {
     public func load() async {
         loading = true
         defer { loading = false }
+        let asked = (day, branch)
         do {
             let out = try await api.send(API.getShopProduction(day: day, locale: locale, branch: branch))
+            guard asked == (day, branch) else { return }
             production = out
             problem = nil
         } catch {
+            guard asked == (day, branch) else { return }
             problem = APIError.from(error)
         }
     }
@@ -121,10 +124,14 @@ public final class DeliveriesModel {
     public func step(_ days: Int) { day = JerusalemTime.adding(days: days, to: day) }
 
     public func load() async {
+        let asked = (day, courier)
         do {
-            rows = try await api.send(API.getShopDeliveries(day: day, locale: locale, worker: courier))
+            let out = try await api.send(API.getShopDeliveries(day: day, locale: locale, worker: courier))
+            guard asked == (day, courier) else { return }
+            rows = out
             problem = nil
         } catch {
+            guard asked == (day, courier) else { return }
             problem = APIError.from(error)
         }
         loaded = true
@@ -181,6 +188,7 @@ public final class ShopShiftsModel {
     /// Sends the fix; on success the shift is replaced in the list (and leaves "now" when closed).
     @discardableResult
     public func fix(_ shift: PosShiftOut, closedAt: Date, countedAgorot: Int?, note: String) async -> Bool {
+        guard !saving else { return false }
         guard ShopOpsLogic.canFix(shift, closedAt: closedAt, note: note) else { return false }
         saving = true
         defer { saving = false }
@@ -243,10 +251,14 @@ public final class WorkerBoardModel {
         }
         guard showBoard else { return }
         let r = range
+        let asked = (range.start, range.end)
         do {
-            board = try await api.send(API.getWorkerLeaderboard(start: r.start, end: r.end))
+            let out = try await api.send(API.getWorkerLeaderboard(start: r.start, end: r.end))
+            guard asked == (range.start, range.end) else { return }
+            board = out
             problem = nil
         } catch {
+            guard asked == (range.start, range.end) else { return }
             problem = APIError.from(error)
         }
     }
@@ -284,10 +296,14 @@ public final class WorkerReportModel {
 
     public func load() async {
         let r = range
+        let asked = (range.start, range.end)
         do {
-            detail = try await api.send(API.getWorkerReport(worker: workerID, start: r.start, end: r.end))
+            let out = try await api.send(API.getWorkerReport(worker: workerID, start: r.start, end: r.end))
+            guard asked == (range.start, range.end) else { return }
+            detail = out
             problem = nil
         } catch {
+            guard asked == (range.start, range.end) else { return }
             problem = APIError.from(error)
         }
     }

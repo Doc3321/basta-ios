@@ -10,17 +10,17 @@ extension StockStatus {
     var color: Color {
         switch self {
         case .good: BrandColor.success
-        case .low: BrandColor.gallop
+        case .low: BrandColor.warning
         case .urgent: BrandColor.danger
         case .notHanded, .unknown: BrandColor.lineStrong
         }
     }
 
-    /// Text colour for the status word (orange as text is gallop-ink).
+    /// Text colour for the status word.
     var textColor: Color {
         switch self {
         case .good: BrandColor.success
-        case .low: BrandColor.gallopInk
+        case .low: BrandColor.warning
         case .urgent: BrandColor.danger
         case .notHanded, .unknown: BrandColor.inkMuted
         }
@@ -96,7 +96,7 @@ struct WorkerFace: View {
             Circle().fill(BrandColor.surfaceRaised)
             Circle().fill(hue.soft)
             Text(Self.initials(name))
-                .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
+                .font(.custom("Assistant-Bold", fixedSize: size * 0.38))
                 .foregroundStyle(hue.color)
             if let photo {
                 SignedThumb(path: photo, size: size, circle: true)
@@ -145,11 +145,11 @@ struct ProductThumb: View {
                 RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceRaised)
                 RoundedRectangle(cornerRadius: Radius.md).fill(AccentHue.background(for: tint))
             } else {
-                RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.meadowSoft)
+                RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceSunken)
             }
             Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
-                .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
-                .foregroundStyle(tint ?? BrandColor.meadow)
+                .font(.custom("Assistant-Bold", fixedSize: size * 0.4))
+                .foregroundStyle(tint ?? BrandColor.inkMuted)
             if let path {
                 SignedThumb(path: path, size: size, circle: false)
             }
@@ -209,21 +209,16 @@ extension EnvironmentValues {
 struct TillCell: View {
     let title: LocalizedStringKey
     let value: String
-    /// The payment method's mark beside the title (`PaymentMark`).
-    var method: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: Space.s1) {
-                if let method { PaymentMark(method: method, style: .icon, compact: true, decorative: true) }
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
-            }
-            Text(value).font(.headline).monospacedDigit().foregroundStyle(BrandColor.ink)
+            Text(title).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            Text(value).font(.sansBold(20, relativeTo: .title3)).monospacedDigit().foregroundStyle(BrandColor.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.s3)
-        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.sm))
         .accessibilityElement(children: .combine)
     }
 }
@@ -236,19 +231,19 @@ struct TillGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s2), GridItem(.flexible())], spacing: Space.s2) {
-                TillCell(title: "pay.cash", value: fmt.money(ControlMoney.whole(till.cashExpectedAgorot)), method: "cash")
-                TillCell(title: "pay.bit", value: fmt.money(ControlMoney.whole(till.bitAgorot)), method: "bit")
-                TillCell(title: "pay.paybox", value: fmt.money(ControlMoney.whole(till.payboxAgorot)), method: "paybox")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Space.s2)], spacing: Space.s2) {
+                TillCell(title: "pay.cash", value: fmt.money(ControlMoney.whole(till.cashExpectedAgorot)))
+                TillCell(title: "pay.bit", value: fmt.money(ControlMoney.whole(till.bitAgorot)))
+                TillCell(title: "pay.paybox", value: fmt.money(ControlMoney.whole(till.payboxAgorot)))
                 if till.cardAgorot != 0 {
-                    TillCell(title: "pay.card", value: fmt.money(ControlMoney.whole(till.cardAgorot)), method: "card")
+                    TillCell(title: "pay.card", value: fmt.money(ControlMoney.whole(till.cardAgorot)))
                 }
             }
             if till.heldAgorot > 0 {
                 Label {
                     Text("control.held \(fmt.money(till.heldAgorot))")
                 } icon: {
-                    Image(systemName: "clock")
+                    BrandIcon("clock")
                 }
                 .font(.footnote)
                 .foregroundStyle(BrandColor.inkMuted)
@@ -261,6 +256,8 @@ struct TillGrid: View {
 enum ControlRoute: Hashable {
     case employees
     case employee(UUID)
+    /// The employee's screen opened on their sales.
+    case employeeSales(UUID)
     case openDay(worker: UUID?, branch: UUID?)
     case transfers
     /// העברת זרים (`ManualTransferView`): from a stand to another now, optionally preset.
@@ -293,12 +290,13 @@ struct ControlDestination: View {
         switch route {
         case .employees: EmployeesView(model: scope.employees)
         case .employee(let id): EmployeeDetailScreen(model: EmployeeDetailModel(api: app.api, workerID: id))
+        case .employeeSales(let id): EmployeeDetailScreen(model: EmployeeDetailModel(api: app.api, workerID: id), start: .sales)
         case .openDay(let worker, let branch): OpenDayScreen(model: StockIssueModel(api: app.api, worker: worker, branch: branch))
         case .transfers: StandTransfersView(model: scope.control)
         case .manualTransfer(let from, let to):
             ManualTransferScreen(model: ManualTransferModel(api: app.api, from: from, to: to))
         case .transferHistory: TransferHistoryView()
-        case .closes: ClosesReviewView(model: scope.ops).background(Backdrop()).navigationTitle(Text("ops.closes"))
+        case .closes: ClosesReviewView(model: scope.ops)
         case .stand(let id): StandDetailView(model: StandDetailModel(api: app.api, branchID: id))
         case .standSupply(let id): StandSupplyScreen(branchID: id)
         case .map: StandsMapView(model: scope.chain)
@@ -325,9 +323,14 @@ struct OpenDayScreen: View {
 struct EmployeeDetailScreen: View {
     @State private var model: EmployeeDetailModel
 
-    init(model: EmployeeDetailModel) { _model = State(initialValue: model) }
+    private let start: EmployeeDetailView.Pane
 
-    var body: some View { EmployeeDetailView(model: model) }
+    init(model: EmployeeDetailModel, start: EmployeeDetailView.Pane = .stock) {
+        _model = State(initialValue: model)
+        self.start = start
+    }
+
+    var body: some View { EmployeeDetailView(model: model, start: start) }
 }
 
 enum ControlCopy {
@@ -412,7 +415,7 @@ struct DayClosedBanner: View {
                     }
                 }
             } icon: {
-                Image(systemName: "checkmark.seal.fill")
+                BrandIcon("checkmark.seal")
             }
             NavigationLink(value: ControlRoute.dayEnd) {
                 Text("control.dayClosedReport")
@@ -424,7 +427,7 @@ struct DayClosedBanner: View {
         .foregroundStyle(BrandColor.tintSkyInk)
         .padding(Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColor.tintSky, in: .rect(cornerRadius: Radius.md))
+        .background(BrandColor.tintSky, in: .rect(cornerRadius: Radius.lg))
     }
 }
 
@@ -435,7 +438,7 @@ struct NoticeBanner: View {
         Label {
             Text(text)
         } icon: {
-            Image(systemName: "checkmark.circle.fill")
+            BrandIcon("checkmark.circle.fill")
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(BrandColor.ink)
@@ -453,6 +456,21 @@ extension Fmt {
         f.locale = Locale(identifier: locale == .en ? "en_US" : "he_IL")
         f.timeZone = JerusalemTime.zone
         f.setLocalizedDateFormatFromTemplate("EEEEdMMMMy")
+        return f.string(from: JerusalemTime.start(of: day).addingTimeInterval(12 * 3600))
+    }
+
+    /// "יום שני, 5 באוקטובר": today's screens, no year.
+    func weekdayAndDay(_ day: LocalDate) -> String { dayText(day, "EEEEdMMMM") }
+    /// "27 בדצמ׳" in a range of days.
+    func shortDay(_ day: LocalDate) -> String { dayText(day, "dMMM") }
+    /// "ב׳" under a chart's bar.
+    func weekdayLetter(_ day: LocalDate) -> String { dayText(day, "EEEEE") }
+
+    private func dayText(_ day: LocalDate, _ template: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: locale == .en ? "en_US" : "he_IL")
+        f.timeZone = JerusalemTime.zone
+        f.setLocalizedDateFormatFromTemplate(template)
         return f.string(from: JerusalemTime.start(of: day).addingTimeInterval(12 * 3600))
     }
 

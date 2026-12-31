@@ -103,7 +103,7 @@ struct StaffRolesView: View {
             Button {
                 editing = RoleEditTarget(role: nil)
             } label: {
-                Label("team.roles.new", systemImage: "plus")
+                Label("team.roles.new", icon: "plus")
             }
         } header: {
             Text("team.roles.customTitle")

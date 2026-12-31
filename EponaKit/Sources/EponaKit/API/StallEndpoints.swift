@@ -118,8 +118,12 @@ extension API {
         .init(.post, "/v1/pos/qr-checkouts/\(id(checkout))/cancel")
     }
 
-    public static func listPaymentProofs(status: String? = nil) -> Endpoint<[ProofOut]> {
-        .init(.get, "/v1/payment-proofs", query: [q("status", status)].compactMap { $0 })
+    public static func listPaymentProofs(status: String? = nil, branch: UUID? = nil) -> Endpoint<[ProofOut]> {
+        .init(.get, "/v1/payment-proofs", query: [q("status", status), q("branch_id", branch.map(id))].compactMap { $0 })
+    }
+    /// Every receipt photo of a day, for "בדיקת צילומי ביט".
+    public static func listProofPhotos(day: LocalDate) -> Endpoint<[ProofOut]> {
+        .init(.get, "/v1/payment-proofs", query: [q("status", "all"), q("day", day), q("with_photo", "true"), q("limit", "200")].compactMap { $0 })
     }
     public static func getPaymentProofSummary() -> Endpoint<ProofSummaryOut> { .init(.get, "/v1/payment-proofs/summary") }
     public static func getPaymentProof(_ proof: UUID) -> Endpoint<ProofDetailOut> { .init(.get, "/v1/payment-proofs/\(id(proof))") }

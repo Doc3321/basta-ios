@@ -172,6 +172,10 @@ public actor OfflineQueue {
     /// The stored queue was read. Until then nothing is written, so it's never overwritten.
     private var loaded: Bool
     private var flushing = false
+    /// Writes being sent by their own screen right now: on disk already (the app may be closed
+    /// before the answer), left alone by a flush. Only this run knows them: after a relaunch they
+    /// are ordinary waiting writes, and their key keeps a second sending harmless.
+    private var held: Set<String> = []
 
     public init(storage: any QueueStorage, cipher: QueueCipher) {
         self.storage = storage
@@ -203,7 +207,7 @@ public actor OfflineQueue {
         _ = ready()
         return items
     }
-    public var pendingCount: Int { all.filter { $0.failure == nil }.count }
+    public var pendingCount: Int { all.filter { $0.failure == nil && !held.contains($0.id) }.count }
     public var refused: [QueuedWrite] { all.filter { $0.failure != nil } }
 
     /// Adds a write (a second enqueue with the same key is ignored, like the server would; one the
@@ -217,6 +221,23 @@ public actor OfflineQueue {
             items.append(write)
         }
         try persist()
+    }
+
+    /// Keeps a write on the phone while its own screen sends it; `settle` follows with the outcome.
+    public func hold(_ write: QueuedWrite) throws {
+        held.insert(write.id)
+        do { try enqueue(write) } catch {
+            held.remove(write.id)
+            throw error
+        }
+    }
+
+    /// The held write was answered (`waits: false`: it goes) or wasn't (it waits for a flush).
+    public func settle(_ id: String, waits: Bool) {
+        held.remove(id)
+        guard !waits, ready() else { return }
+        items.removeAll { $0.id == id }
+        try? persist()
     }
 
     /// Sends what's waiting, in order. Stops at the first network/server problem; a refusal
@@ -235,7 +256,7 @@ public actor OfflineQueue {
         defer { flushing = false }
         var index = 0
         while index < items.count {
-            if items[index].failure != nil {
+            if items[index].failure != nil || held.contains(items[index].id) {
                 index += 1
                 continue
             }
@@ -284,6 +305,7 @@ public actor OfflineQueue {
     /// Sign-out: nothing stays behind.
     public func clear() throws {
         items.removeAll()
+        held.removeAll()
         loaded = true
         try storage.wipe()
     }

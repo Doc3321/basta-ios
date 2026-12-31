@@ -63,16 +63,6 @@ extension API {
         .json(.post, "/v1/auth/password/reset/sms", body)
     }
 
-    // MARK: email verification
-
-    public static func confirmEmailVerification(_ body: EmailVerifyIn) -> Endpoint<NoContent> {
-        .json(.post, "/v1/auth/email/verify", body)
-    }
-    /// A new link to the signed-in account's email.
-    public static func sendEmailVerification() -> Endpoint<JSONValue> {
-        .init(.post, "/v1/auth/email/verification")
-    }
-
     // MARK: invites (tokens are checked by `AuthLink.cleanToken` before they reach a path)
 
     public static func previewInvite(_ token: String) -> Endpoint<InvitePreviewOut> {

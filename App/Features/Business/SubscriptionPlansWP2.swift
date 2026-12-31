@@ -218,6 +218,7 @@ struct SubscriptionPlanSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
+        .siteGround()
         .navigationTitle(plan == nil ? Text("subscriptions.plan.new") : Text("subscriptions.plan.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(model.savingPlan)

@@ -7,20 +7,13 @@ import SwiftUI
 
 // MARK: periods
 
-/// "חישוב נוכחי · היום · 7 ימים · 30 ימים · החודש": a native segmented control (five fixed choices).
+/// "חישוב נוכחי · היום · 7 ימים · 30 ימים · החודש": the site's chips.
 struct ProfitPeriodChips: View {
     @Binding var selection: ProfitPeriod
 
     var body: some View {
-        Picker(selection: $selection) {
-            ForEach(ProfitPeriod.allCases, id: \.self) { p in
-                Text(ProfitCalculatorView.periodTitle(p)).tag(p)
-            }
-        } label: {
-            Text("control.profit.period")
-        }
-        .pickerStyle(.segmented)
-        .accessibilityLabel(Text("control.profit.period"))
+        SiteChips(label: "control.profit.period", value: $selection,
+                  options: ProfitPeriod.allCases.map { ($0, Text(ProfitCalculatorView.periodTitle($0)), nil) })
     }
 }
 
@@ -59,7 +52,7 @@ struct ProfitEntriesSection: View {
             if let notice = model.notice {
                 NoticeBanner(text: notice == .saved ? LocalizedStringResource("control.profit.entrySaved")
                                                     : LocalizedStringResource("control.profit.entryRemoved"))
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
                     .task(id: notice) {
                         try? await Task.sleep(for: .seconds(3))
                         if !Task.isCancelled { model.notice = nil }
@@ -67,7 +60,7 @@ struct ProfitEntriesSection: View {
             }
             if let problem = model.problem, editing == nil {
                 ProblemBanner(error: problem) { Task { await model.load(start: start, end: end) } }
-                    .listRowBackground(Color.clear)
+                    .sitePlain()
             }
             if model.loaded && model.entries.isEmpty {
                 Text("control.profit.entriesEmpty")
@@ -86,9 +79,9 @@ struct ProfitEntriesSection: View {
                 Text("control.profit.entries")
                 Spacer()
                 Button { editing = .new } label: {
-                    Label("control.profit.entriesAdd", systemImage: "plus")
+                    Label("control.profit.entriesAdd", icon: "plus")
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.small)
             }
             .task(id: "\(start)/\(end)") { await model.load(start: start, end: end) }
@@ -218,13 +211,14 @@ private struct ProfitEntrySheet: View {
                 if entry != nil {
                     Section {
                         Button(role: .destructive) { confirmRemove = true } label: {
-                            Label("control.profit.entryRemove", systemImage: "trash")
+                            Label("control.profit.entryRemove", icon: "trash")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .disabled(model.busy)
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(entry == nil ? LocalizedStringKey("control.profit.entryAddTitle")
                                                : LocalizedStringKey("control.profit.entryEditTitle")))
             .navigationBarTitleDisplayMode(.inline)
@@ -306,15 +300,15 @@ struct ProfitAssistantCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: "sparkles")
-                    .font(.title3)
-                    .foregroundStyle(BrandColor.meadow)
-                    .frame(width: 32, height: 32)
-                    .background(BrandColor.meadowSoft, in: .circle)
+                BrandIcon("sparkles")
+                    .font(.sans(20, relativeTo: .title3))
+                    .foregroundStyle(BrandColor.tintLilacInk)
+                    .frame(width: 40, height: 40)
+                    .background(BrandColor.tintLilac, in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("control.profit.assistant.title")
-                        .font(.headline)
+                        .font(.sansBold(17, relativeTo: .headline))
                         .foregroundStyle(BrandColor.ink)
                     if let a = model.assistant {
                         Group {
@@ -337,10 +331,9 @@ struct ProfitAssistantCard: View {
             } label: {
                 Label(model.writing ? LocalizedStringKey("control.profit.assistant.backToQuestions")
                                     : LocalizedStringKey("control.profit.assistant.writeIt"),
-                      systemImage: model.writing ? "list.bullet" : "text.bubble")
-                    .frame(minHeight: 44)
+                      icon: model.writing ? "list.bullet" : "text.bubble")
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandGhost)
             .controlSize(.small)
             if !model.ready {
                 ProgressView(value: model.progress)
@@ -374,12 +367,15 @@ struct ProfitAssistantCard: View {
                         .font(.footnote)
                         .foregroundStyle(BrandColor.inkMuted)
                     Button("control.profit.assistant.again") { model.skipped = [] }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                 }
             }
         }
-        .padding(.vertical, Space.s2)
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surface, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
     }
 }
 
@@ -408,7 +404,7 @@ private struct ProfitAssistantQuestion: View {
         let q = question
         VStack(alignment: .leading, spacing: Space.s3) {
             title(q)
-                .font(.body.weight(.semibold))
+                .font(.sansBold(18, relativeTo: .headline))
                 .foregroundStyle(BrandColor.ink)
             why(q)
                 .font(.footnote)
@@ -435,10 +431,7 @@ private struct ProfitAssistantQuestion: View {
             let options = q.options ?? []
             let amounts = q.amounts ?? []
             if !options.isEmpty || !amounts.isEmpty {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Text("control.profit.assistant.quick")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(BrandColor.inkMuted)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.s2, alignment: .top)], spacing: Space.s2) {
                     ForEach(Array(options.enumerated()), id: \.offset) { _, o in
                         quick(o.amountAgorot, why: o.basis == .similar
                             ? Text("control.profit.assistant.similar \(o.pct)")
@@ -449,22 +442,18 @@ private struct ProfitAssistantQuestion: View {
                     }
                 }
             }
-            HStack(spacing: Space.s2) {
-                TextField("control.profit.assistant.other", text: $text)
-                    .keyboardType(.decimalPad)
-                    .ltrInput(.leading)
-                    .monospacedDigit()
-                    .textFieldStyle(.roundedBorder)
+            HStack(alignment: .bottom, spacing: Space.s2) {
+                SiteField(label: "control.profit.assistant.other", text: $text, decimal: true)
                 Button {
                     if let v = typed { save(v) }
                 } label: {
                     if model.busy == .answer {
                         ProgressView().controlSize(.small)
                     } else {
-                        Label("control.profit.assistant.save", systemImage: "checkmark")
+                        Label("control.profit.assistant.save", icon: "checkmark").frame(minHeight: 36)
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled((typed ?? 0) <= 0 || model.busy != nil)
             }
             HStack {
@@ -476,7 +465,7 @@ private struct ProfitAssistantQuestion: View {
                                           : LocalizedStringKey("control.profit.assistant.skip")) {
                     model.skipped.insert(q.key)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandGhost)
                 .controlSize(.small)
             }
         }
@@ -484,14 +473,17 @@ private struct ProfitAssistantQuestion: View {
 
     private func quick(_ agorot: Int, why: Text) -> some View {
         Button { save(agorot) } label: {
-            HStack {
-                Text(verbatim: fmt.money(agorot)).font(.body.weight(.semibold)).monospacedDigit()
-                Spacer(minLength: Space.s2)
-                why.font(.footnote).foregroundStyle(BrandColor.inkMuted).multilineTextAlignment(.trailing)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: fmt.money(agorot)).font(.sansBold(18, relativeTo: .headline)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                why.font(.sans(13, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted).multilineTextAlignment(.leading)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(BrandColor.surface, in: .rect(cornerRadius: Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+            .contentShape(.rect)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.plain)
         .disabled(model.busy != nil)
     }
 
@@ -561,11 +553,11 @@ private struct ProfitAssistantRead: View {
             } label: {
                 HStack {
                     if model.busy == .read { ProgressView().controlSize(.small) }
-                    Label("control.profit.assistant.read", systemImage: "sparkles")
+                    Label("control.profit.assistant.read", icon: "sparkles")
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 || model.busy != nil)
             if let read = model.read {
                 Text(read.isEmpty ? LocalizedStringKey("control.profit.assistant.nothing")
@@ -598,11 +590,11 @@ private struct ProfitAssistantRead: View {
                     } label: {
                         HStack {
                             if model.busy == .save { ProgressView().controlSize(.small) }
-                            Label("control.profit.assistant.saveAll", systemImage: "checkmark")
+                            Label("control.profit.assistant.saveAll", icon: "checkmark")
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(model.busy != nil)
                 }
             }

@@ -40,13 +40,13 @@ struct StationPresenceCard: View {
                     } label: {
                         Text("presence.consent.agree").frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     Button {
                         model.consentDismissed = true
                     } label: {
                         Text("presence.consent.notNow").frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .disabled(model.busy)
             }
@@ -76,12 +76,12 @@ struct StationPresenceCard: View {
                     Spacer(minLength: Space.s2)
                     if p.state == .paused {
                         Button("presence.resume") { Task { await grant() } }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .controlSize(.small)
                             .disabled(model.busy)
                     } else {
                         Button("presence.pause") { Task { await pause() } }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                             .controlSize(.small)
                             .disabled(model.busy)
                     }
@@ -106,13 +106,13 @@ struct StationPresenceCard: View {
         case .notDetermined:
             Text("presence.allowBody").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             Button("presence.allow") { tracker.requestWhenInUse() }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.small)
         case .whenInUse:
             Text("presence.always.body").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
             Button("presence.always.button") { tracker.requestAlways() }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .controlSize(.small)
         case .denied:
             Text("presence.denied").font(.footnote).foregroundStyle(BrandColor.inkMuted)
@@ -121,7 +121,7 @@ struct StationPresenceCard: View {
                     UIApplication.shared.open(url)
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .controlSize(.small)
         case .always:
             Text("presence.always.on").font(.footnote).foregroundStyle(BrandColor.inkMuted)

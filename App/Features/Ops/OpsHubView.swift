@@ -79,7 +79,9 @@ struct OpsHubView: View {
                     case .competitions: CompetitionsView(model: competitions)
                     case .rankings: RankingsView(model: model)
                     case .proofs: ProofQueueView(model: model)
-                    case .totals: LiveTotalsView(model: model)
+                    case .totals:
+                        SitePage(title: Text("ops.totals")) { LiveTotalsCard(model: model) }
+                            .refreshable { await model.loadTotals() }
                     }
                 }
                 .frame(maxHeight: .infinity)
@@ -92,7 +94,7 @@ struct OpsHubView: View {
                 if app.session.capabilities.manageShop {
                     ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink(value: HubEntry.stands) {
-                            Label("hub.stands", systemImage: "storefront")
+                            Label("hub.stands", icon: "storefront")
                         }
                     }
                 }
@@ -125,7 +127,7 @@ struct OpsHubView: View {
             .padding(.vertical, Space.s2)
         }
         .buttonStyle(.plain)
-        .glassEffect(on ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+        .brandSurface(on ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -293,7 +295,7 @@ struct BoardRowCard: View {
                          tint: missing > 0 ? BrandColor.danger.opacity(0.2) : BrandColor.success.opacity(0.2))
                 }
                 if row.status == "closed" || row.status == "approved" {
-                    Image(systemName: "lock.fill").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                    BrandIcon("lock.fill").font(.caption).foregroundStyle(BrandColor.inkMuted)
                 }
             }
             if expanded {
@@ -312,9 +314,9 @@ struct BoardRowCard: View {
                     Text("ops.lastSale \(fmt.clock(last))").font(.caption).foregroundStyle(BrandColor.inkMuted)
                 }
                 Button { detailOpen = true } label: {
-                    Label("ops.station.open", systemImage: "list.bullet.rectangle").frame(maxWidth: .infinity, minHeight: 36)
+                    Label("ops.station.open", icon: "list.bullet.rectangle").frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
         }
         .animation(.snappy, value: expanded)
@@ -355,14 +357,14 @@ struct SupplyQueueView: View {
                     if let note = r.note, !note.isEmpty { Text(note).font(.footnote) }
                     HStack(spacing: Space.s2) {
                         Button("ops.approve") { Task { await model.decide(r, quantity: r.quantity) } }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                         Button("ops.partial") {
                             quantity = max(1, r.quantity / 2)
                             partial = r
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         Button("ops.decline", role: .destructive) { Task { await model.decide(r, quantity: 0) } }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                     }
                     .controlSize(.small)
                     .disabled(model.busy)
@@ -380,6 +382,7 @@ struct SupplyQueueView: View {
                         LabeledContent("ops.partialOf \(r.quantity)") { Text(String(quantity)).monospacedDigit().bold() }
                     }
                 }
+                .siteGround()
                 .navigationTitle(Text("ops.partial"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -402,225 +405,7 @@ struct SupplyQueueView: View {
 
 /// Station closes of the day (gaps and missing units), the branch close (409 while stations
 /// are open, then "close anyway") and its approval.
-struct ClosesReviewView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.fmt) private var fmt
-    let model: OpsModel
-    @State private var forceBranch: UUID?
-    @State private var reopening: CloseOut?
-    @State private var reopenReason = ""
-
-    var body: some View {
-        List {
-            if let problem = model.problem, !model.stationsOpen { ProblemBanner(error: problem) }
-            let byBranch = Dictionary(grouping: model.stationCloses, by: \.branchId)
-            if model.closes.isEmpty {
-                EmptyState(title: "ops.closesEmpty", message: "ops.closesEmptyBody", symbol: "moon.stars")
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(Array(byBranch.keys), id: \.self) { branch in
-                let stations = byBranch[branch] ?? []
-                Section {
-                    ForEach(stations) { c in CloseRow(close: c, approve: approve(c)).swipeActions { reopenAction(c) } }
-                    if let closed = model.branchCloses.first(where: { $0.branchId == branch }) {
-                        CloseRow(close: closed, approve: approve(closed)).swipeActions { reopenAction(closed) }
-                    } else if app.session.capabilities.closeBranch {
-                        Button("ops.closeBranch", systemImage: "building.2") {
-                            Task {
-                                if await model.closeBranch(branch) == nil, model.stationsOpen { forceBranch = branch }
-                            }
-                        }
-                    }
-                } header: {
-                    Text(stations.first?.branchName ?? "")
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .refreshable { await model.loadCloses() }
-        .task { await model.loadCloses() }
-        .confirmationDialog("ops.stationsOpen", isPresented: Binding(get: { forceBranch != nil }, set: { if !$0 { forceBranch = nil } }), titleVisibility: .visible) {
-            Button("ops.closeAnyway", role: .destructive) {
-                if let branch = forceBranch { Task { await model.closeBranch(branch, force: true) } }
-                forceBranch = nil
-            }
-        } message: {
-            Text("ops.stationsOpenBody")
-        }
-        .alert("ops.reopenTitle", isPresented: Binding(get: { reopening != nil }, set: { if !$0 { reopening = nil } }), presenting: reopening) { c in
-            TextField("ops.reopenReason", text: $reopenReason)
-            Button("ops.reopen", role: .destructive) {
-                Task {
-                    await model.reopen(c, reason: reopenReason)
-                    reopenReason = ""
-                }
-            }
-            Button("action.cancel", role: .cancel) { reopenReason = "" }
-        } message: { _ in
-            Text("ops.reopenBody")
-        }
-    }
-
-    /// Reopening a closed day (`ops:manage`, audited): the stand can sell again.
-    @ViewBuilder
-    private func reopenAction(_ c: CloseOut) -> some View {
-        if app.session.capabilities.manageOps && c.status != "reopened" {
-            Button("ops.reopen", systemImage: "lock.open") { reopening = c }
-                .tint(BrandColor.warning)
-        }
-    }
-
-    private func approve(_ c: CloseOut) -> (() -> Void)? {
-        guard app.session.capabilities.closeBranch, c.approvedAt == nil, c.status != "reopened" else { return nil }
-        return { Task { await model.approve(c) } }
-    }
-}
-
-struct CloseRow: View {
-    @Environment(\.fmt) private var fmt
-    let close: CloseOut
-    let approve: (() -> Void)?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack {
-                (close.scope == "branch" ? Text("ops.branchTotal") : Text(verbatim: close.workerName ?? ""))
-                    .font(.headline)
-                Spacer()
-                if close.approvedAt != nil {
-                    Label("ops.approved", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(BrandColor.success)
-                }
-            }
-            HStack(spacing: Space.s3) {
-                if close.missingUnits > 0 {
-                    Text("close.missingTotal \(close.missingUnits)").font(.subheadline.weight(.bold)).foregroundStyle(BrandColor.danger)
-                }
-                ForEach(CloseMath.ordered(close.gaps), id: \.0) { m, gap in
-                    HStack(spacing: 2) {
-                        Text(CloseCopy.name(m))
-                        GapText(agorot: gap)
-                    }
-                    .font(.caption)
-                }
-                if close.missingUnits == 0 && CloseMath.ordered(close.gaps).isEmpty {
-                    Label("ops.allMatches", systemImage: "checkmark.circle").font(.caption).foregroundStyle(BrandColor.success)
-                }
-            }
-            LabeledContent("close.net") { Text(fmt.money(close.netAgorot, always: true)).monospacedDigit() }.font(.subheadline)
-            if let approve {
-                Button("ops.approveClose", systemImage: "checkmark.seal", action: approve)
-                    .buttonStyle(.glassProminent)
-                    .controlSize(.small)
-            }
-        }
-        .padding(.vertical, Space.s1)
-    }
-}
-
 // MARK: payment proof queue
-
-struct ProofQueueView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.fmt) private var fmt
-    let model: OpsModel
-    @State private var open: ProofOut?
-    @State private var confirmBulk: String?
-    @State private var bulkResult: Int?
-
-    var body: some View {
-        List {
-            if let problem = model.problem { ProblemBanner(error: problem) }
-            if let s = model.proofSummary {
-                HStack(spacing: Space.s3) {
-                    MetricTile(title: "ops.flagged", value: String(s.flagged), positive: s.flagged == 0, symbol: "exclamationmark.triangle")
-                    MetricTile(title: "ops.needsReview", value: String(s.needsReview), symbol: "eye")
-                    MetricTile(title: "ops.awaitingPhoto", value: String(s.awaitingPhoto), symbol: "camera")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            if let s = model.proofSummary, s.toReview > 0 {
-                Section {
-                    Text("proof.bulk.body").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                    Button {
-                        Task { bulkResult = await model.recheckProofs() }
-                    } label: {
-                        Label("proof.bulk.recheck", systemImage: "arrow.clockwise")
-                    }
-                    .disabled(model.busy)
-                    if s.needsReview > 0 {
-                        Button { confirmBulk = "needs_review" } label: {
-                            Label("proof.bulk.approveReview \(s.needsReview)", systemImage: "checkmark.circle")
-                        }
-                        .disabled(model.busy)
-                    }
-                    if s.flagged > 0 {
-                        Button { confirmBulk = "flagged" } label: {
-                            Label("proof.bulk.approveFlagged \(s.flagged)", systemImage: "exclamationmark.triangle")
-                        }
-                        .disabled(model.busy)
-                    }
-                    if let n = bulkResult { Text("proof.bulk.done \(n)").font(.footnote) }
-                } header: {
-                    Text("proof.bulk.title \(s.toReview)").textCase(nil)
-                }
-            }
-            if model.reviewQueue.isEmpty {
-                EmptyState(title: "ops.proofsEmpty", message: "ops.proofsEmptyBody", symbol: "checkmark.seal")
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(model.reviewQueue) { p in
-                Button { open = p } label: {
-                    HStack {
-                        ProofBadgeView(badge: ProofBadge(p.status))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: "\(p.workerName ?? "—") · \(p.branchName ?? "")").font(.subheadline.weight(.semibold))
-                            if let dup = p.duplicateOf {
-                                DuplicateHeadline(duplicate: dup).font(.caption.weight(.semibold))
-                            } else {
-                                Text(p.reasons.filter { $0.severity != .info }.map { String(localized: OpsCopy.reason($0.code)) }.joined(separator: " · "))
-                                    .font(.caption).foregroundStyle(BrandColor.inkMuted).lineLimit(2)
-                            }
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing) {
-                            if let amount = p.amountAgorot { Text(fmt.money(amount, always: true)).monospacedDigit() }
-                            if let method = p.method { PaymentMark(method: method, compact: true) }
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-            // "הגדרות תשלום": the photo rules and the Bit/PayBox numbers (`payments:manage`).
-            if app.session.capabilities.isOwner || app.session.capabilities.permissions.contains("payments:manage") {
-                Section {
-                    NavigationLink {
-                        ProofSettingsScreen()
-                    } label: {
-                        IconLabel(title: HubCopy.title(.proofSettings), symbol: HubCopy.symbol(.proofSettings))
-                    }
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .refreshable { await model.loadProofs() }
-        .task { await model.loadProofs() }
-        .sheet(item: $open) { p in ProofReviewSheet(model: model, proofID: p.id) }
-        .confirmationDialog(
-            confirmBulk == "flagged" ? "proof.bulk.confirmFlaggedTitle" : "proof.bulk.confirmTitle",
-            isPresented: Binding(get: { confirmBulk != nil }, set: { if !$0 { confirmBulk = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button("proof.bulk.confirm") {
-                let status = confirmBulk ?? "needs_review"
-                Task { bulkResult = await model.approveAllProofs(status: status, note: nil) }
-            }
-            Button("proof.bulk.cancel", role: .cancel) {}
-        } message: {
-            Text(confirmBulk == "flagged" ? "proof.bulk.confirmFlaggedBody" : "proof.bulk.confirmBody")
-        }
-    }
-}
 
 /// One proof: the photo (signed link, only once clean), what the model read, the sale's lines,
 /// the reasons, then approve or reject with a note.
@@ -704,15 +489,15 @@ struct ProofReviewSheet: View {
                             Button {
                                 review(.approved)
                             } label: {
-                                Label("ops.approveProof", systemImage: "checkmark").frame(maxWidth: .infinity, minHeight: 44)
+                                Label("ops.approveProof", icon: "checkmark").frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             Button(role: .destructive) {
                                 review(.rejected)
                             } label: {
-                                Label("ops.rejectProof", systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 44)
+                                Label("ops.rejectProof", icon: "xmark").frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                         }
                         .disabled(model.busy)
                         .listRowBackground(Color.clear)
@@ -721,6 +506,7 @@ struct ProofReviewSheet: View {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("ops.proof"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -895,7 +681,7 @@ struct SignedPhoto: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: Radius.md))
             } else if failed {
-                Label("photo.failed", systemImage: "photo").foregroundStyle(BrandColor.inkMuted)
+                Label("photo.failed", icon: "photo").foregroundStyle(BrandColor.inkMuted)
             } else {
                 RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceSunken)
                     .frame(minHeight: 240)
@@ -911,64 +697,6 @@ struct SignedPhoto: View {
                 image = loaded
             } else {
                 failed = true
-            }
-        }
-    }
-}
-
-// MARK: live totals
-
-struct LiveTotalsView: View {
-    @Environment(\.fmt) private var fmt
-    let model: OpsModel
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                if let t = model.totals {
-                    HStack(spacing: Space.s3) {
-                        MetricTile(title: "ops.total", value: fmt.money(t.amountAgorot), symbol: "banknote")
-                        MetricTile(title: "ops.gateway", value: fmt.money(t.gatewayAgorot), symbol: "qrcode")
-                    }
-                    Card {
-                        ForEach(model.totalsByMethod, id: \.method) { row in
-                            HStack {
-                                Text(OpsCopy.method(row.method))
-                                Spacer()
-                                if row.gatewayAgorot > 0 {
-                                    Text("ops.viaQR \(fmt.money(row.gatewayAgorot))").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                                }
-                                Text(fmt.money(row.amountAgorot, always: true)).monospacedDigit().bold()
-                            }
-                        }
-                    }
-                    if t.flagged > 0 {
-                        Label("ops.flaggedToday \(t.flagged)", systemImage: "exclamationmark.triangle.fill").foregroundStyle(BrandColor.danger)
-                    }
-                    if !t.workers.isEmpty {
-                        Text("ops.byWorker").sectionTitle()
-                        ForEach(t.workers, id: \.id) { w in
-                            Card(padding: Space.s3) {
-                                HStack {
-                                    Text(w.name ?? "—").font(.subheadline.weight(.semibold))
-                                    Spacer()
-                                    Text(fmt.money(w.amountAgorot)).monospacedDigit()
-                                }
-                                MethodStrip(byMethod: w.byMethod)
-                            }
-                        }
-                    }
-                } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
-                }
-            }
-            .padding(Space.s4)
-        }
-        .refreshable { await model.loadTotals() }
-        .task {
-            while !Task.isCancelled {
-                await model.loadTotals()
-                try? await Task.sleep(for: .seconds(30))
             }
         }
     }

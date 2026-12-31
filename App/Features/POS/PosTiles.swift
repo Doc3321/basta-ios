@@ -11,7 +11,7 @@ extension MenuColor {
         switch self {
         case .meadow: BrandColor.meadow
         case .gallop: BrandColor.gallop
-        case .hay: BrandColor.warning
+        case .hay: BrandColor.hay
         case .info: BrandColor.info
         case .success: BrandColor.success
         case .warning: BrandColor.warning
@@ -64,7 +64,7 @@ struct TileSectionChips: View {
                 .padding(.vertical, Space.s2)
         }
         .buttonStyle(.plain)
-        .glassEffect(on ? .regular.tint(theme.accent.opacity(0.4)).interactive() : .regular.interactive(), in: .capsule)
+        .brandSurface(on ? .regular.tint(theme.accent.opacity(0.4)).interactive() : .regular.interactive(), in: .capsule)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

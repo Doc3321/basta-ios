@@ -51,6 +51,7 @@ struct VoiceSaleSheet: View {
                     resultSection(result)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("voiceSale.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -100,7 +101,7 @@ struct VoiceSaleSheet: View {
                         .symbolEffect(.variableColor.iterative, isActive: voice.state == .listening)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(voice.state == .listening ? .regular.tint(BrandColor.danger.opacity(0.5)).interactive() : .regular.interactive(),
+                .brandSurface(voice.state == .listening ? .regular.tint(BrandColor.danger.opacity(0.5)).interactive() : .regular.interactive(),
                              in: .circle)
                 .disabled(model.busy)
                 .accessibilityLabel(voice.state == .listening ? Text("voiceSale.stop") : Text("voiceSale.start"))
@@ -152,7 +153,7 @@ struct VoiceSaleSheet: View {
                     .font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
             if result.source == "ai", !result.lines.isEmpty {
-                Label("voiceSale.aiNote", systemImage: "sparkles")
+                Label("voiceSale.aiNote", icon: "sparkles")
                     .font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
         } header: {
@@ -291,17 +292,17 @@ struct SaleHelperButtons: View {
     var body: some View {
         HStack(spacing: Space.s2) {
             Button(action: voice) {
-                Label("voiceSale.button", systemImage: "mic.fill")
+                Label("voiceSale.button", icon: "mic.fill")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             Button(action: photo) {
                 Label("photoSale.button", systemImage: "camera.viewfinder")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(!CameraCapture.hasCamera)
         }
     }

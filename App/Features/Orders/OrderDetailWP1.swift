@@ -56,6 +56,7 @@ struct OrderDetailView: View {
                     ProblemBanner(error: problem) { Task { await model.load() } }
                         .listRowBackground(Color.clear)
                 }
+                .siteGround()
             } else {
                 EmptyState(title: "orders.goneTitle", message: "orders.goneBody", symbol: "tray")
             }
@@ -71,33 +72,32 @@ struct OrderDetailView: View {
 
     @ViewBuilder
     private func content(_ order: ShopOrderOut) -> some View {
-        List {
-            if let problem = model.problem {
-                Section {
-                    if model.refundProviderFailed {
-                        Label("orders.detail.refundFailed", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(BrandColor.danger)
-                    } else {
-                        ProblemBanner(error: problem)
+        SitePage(title: Text("orders.detail.title \(order.number)")) {
+            SiteSections {
+                if let problem = model.problem {
+                    Group {
+                        if model.refundProviderFailed {
+                            Label("orders.detail.refundFailed", icon: "exclamationmark.triangle.fill")
+                                .foregroundStyle(BrandColor.danger)
+                        } else {
+                            ProblemBanner(error: problem)
+                        }
                     }
+                    .sitePlain()
                 }
-                .listRowBackground(Color.clear)
+                Section { badges(order) }
+                customerSection(order)
+                itemsSection(order)
+                noteSection(order)
+                paymentSection(order)
+                if canManage && OrderActions.canMessageRecipient(order) {
+                    recipientSection(order)
+                }
+                movesSection(order)
+                historySection(order)
             }
-            Section { badges(order) }
-            customerSection(order)
-            itemsSection(order)
-            noteSection(order)
-            paymentSection(order)
-            if canManage && OrderActions.canMessageRecipient(order) {
-                recipientSection(order)
-            }
-            movesSection(order)
-            historySection(order)
         }
-        .scrollContentBackground(.hidden)
         .refreshable { await model.load() }
-        .navigationTitle(Text("orders.detail.title \(order.number)"))
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if !noteSeeded {
                 note = order.staffNote ?? ""
@@ -140,11 +140,10 @@ struct OrderDetailView: View {
             }
             Spacer(minLength: 0)
             if order.gift {
-                Image(systemName: "gift").foregroundStyle(BrandColor.inkMuted)
+                BrandIcon("gift").foregroundStyle(BrandColor.inkMuted)
                     .accessibilityLabel(Text("orders.gift"))
             }
         }
-        .listRowBackground(BrandColor.surfaceRaised)
     }
 
     @ViewBuilder
@@ -189,7 +188,6 @@ struct OrderDetailView: View {
                 }
             }
         }
-        .listRowBackground(BrandColor.surfaceRaised)
     }
 
     private func callRow(_ title: LocalizedStringKey, phone: String) -> some View {
@@ -220,7 +218,6 @@ struct OrderDetailView: View {
             }
             LabeledContent("orders.total") { Text(fmt.money(order.totalAgorot)).bold().monospacedDigit() }
         }
-        .listRowBackground(BrandColor.surfaceRaised)
     }
 
     private func itemRow(_ item: ShopOrderItemOut) -> some View {
@@ -244,6 +241,7 @@ struct OrderDetailView: View {
             TextField("orders.detail.notePlaceholder", text: $note, axis: .vertical)
                 .lineLimit(2...6)
                 .focused($noteFocused)
+                .fieldStyle()
                 .disabled(!canManage)
             if canManage && OrderActions.notePatch(original: order.staffNote, edited: note) != nil {
                 Button {
@@ -253,10 +251,10 @@ struct OrderDetailView: View {
                     if model.running == .note {
                         ProgressView()
                     } else {
-                        Label("orders.detail.saveNote", systemImage: "checkmark")
+                        Label("orders.detail.saveNote", icon: "checkmark")
                     }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(model.running != nil)
             }
         } header: {
@@ -264,7 +262,6 @@ struct OrderDetailView: View {
         } footer: {
             Text("orders.detail.staffNoteHint")
         }
-        .listRowBackground(BrandColor.surfaceRaised)
     }
 
     @ViewBuilder
@@ -288,6 +285,7 @@ struct OrderDetailView: View {
                                 if model.running == .paid { ProgressView() }
                             }
                         }
+                        .buttonStyle(SiteRowStyle())
                         .disabled(model.running != nil)
                     }
                 }
@@ -301,6 +299,7 @@ struct OrderDetailView: View {
                             if model.running == .refund { ProgressView() }
                         }
                     }
+                    .buttonStyle(SiteRowStyle())
                     .disabled(model.running != nil)
                 }
             } header: {
@@ -308,7 +307,6 @@ struct OrderDetailView: View {
             } footer: {
                 if showPaid { Text("orders.detail.paidHint") }
             }
-            .listRowBackground(BrandColor.surfaceRaised)
         }
     }
 
@@ -317,6 +315,7 @@ struct OrderDetailView: View {
         Section {
             TextField("orders.detail.message", text: $message, axis: .vertical)
                 .lineLimit(2...5)
+                .fieldStyle()
             HStack {
                 Text(verbatim: "\(message.count)/\(OrderActions.messageLimit)")
                     .font(.caption).monospacedDigit()
@@ -330,14 +329,14 @@ struct OrderDetailView: View {
                     if model.running == .message {
                         ProgressView()
                     } else {
-                        Label("orders.detail.send", systemImage: "paperplane")
+                        Label("orders.detail.send", icon: "paperplane")
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(OrderActions.message(message) == nil || model.running != nil)
             }
             if model.done == .message {
-                Label("orders.detail.sent", systemImage: "checkmark.circle.fill")
+                Label("orders.detail.sent", icon: "checkmark.circle.fill")
                     .foregroundStyle(BrandColor.success)
             }
         } header: {
@@ -345,7 +344,6 @@ struct OrderDetailView: View {
         } footer: {
             Text("orders.detail.recipientMessageHint")
         }
-        .listRowBackground(BrandColor.surfaceRaised)
     }
 
     @ViewBuilder
@@ -363,10 +361,10 @@ struct OrderDetailView: View {
                     } label: {
                         IconLabel(title: StatusCopy.action(target), symbol: StatusCopy.symbol(target))
                     }
+                    .buttonStyle(SiteRowStyle())
                     .disabled(model.running != nil)
                 }
             }
-            .listRowBackground(BrandColor.surfaceRaised)
         }
     }
 
@@ -388,7 +386,6 @@ struct OrderDetailView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            .listRowBackground(BrandColor.surfaceRaised)
         }
     }
 

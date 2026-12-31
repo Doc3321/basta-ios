@@ -45,6 +45,15 @@ public enum CloseMath {
         return out
     }
 
+    /// What the close reports from the typed amounts (`station-logic.ts::reportedAmounts`): cash is
+    /// counted by hand, so blank is 0; Bit, PayBox and card have nothing to count at the stand, so
+    /// blank means "as recorded", never a false gap of the whole day's Bit.
+    public static func amounts(typed: [CloseMethod: Int], expected: [CloseMethod: Int]) -> [CloseMethod: Int] {
+        var out: [CloseMethod: Int] = [:]
+        for m in CloseMethod.allCases { out[m] = typed[m] ?? (m == .cash ? 0 : expected[m] ?? 0) }
+        return out
+    }
+
     /// Reported − expected per method (negative = short).
     public static func gaps(expected: [CloseMethod: Int], reported: [CloseMethod: Int]) -> [CloseMethod: Int] {
         var out: [CloseMethod: Int] = [:]
@@ -180,4 +189,14 @@ public enum ProofBadge: Sendable, Hashable {
 
     /// Still worth polling for.
     public var isFinal: Bool { self != .queued && self != .checking }
+}
+
+public enum StallBoard {
+    /// The employee's leaderboard: the top three and the rows next to mine, `gap` where rows were
+    /// left out (`station-logic.ts::boardAround`).
+    public static func around(mine: Int?, count: Int) -> [(index: Int, gap: Bool)] {
+        let near = mine.map { Array(($0 - 1)...($0 + 1)) } ?? []
+        let keep = Set([0, 1, 2] + near).filter { $0 >= 0 && $0 < count }.sorted()
+        return keep.enumerated().map { i, row in (row, i > 0 && keep[i - 1] != row - 1) }
+    }
 }

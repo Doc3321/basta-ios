@@ -13,6 +13,9 @@ struct MoreView: View {
     var standMode = false
     /// A barbershop (or a barber): the barbers and revenue, none of the stands' screens.
     var salon = false
+    /// Opened over the screen (a stand employee's settings): with its own way out.
+    var closes = false
+    @Environment(\.dismiss) private var dismiss
     @State private var till = false
     @State private var bell = false
     /// Sales or receipt photos still waiting to sync: signing out would delete them.
@@ -21,173 +24,31 @@ struct MoreView: View {
     var body: some View {
         let caps = app.session.capabilities
         NavigationStack {
-            List {
-                if !caps.calendarOnly { Section {
-                    Button {
-                        bell = true
-                    } label: {
-                        HStack {
-                            Label("more.notifications", systemImage: "bell.badge")
-                            Spacer()
-                            if scope.inbox.unread > 0 {
-                                Text(String(scope.inbox.unread))
-                                    .font(.caption.weight(.bold))
-                                    .monospacedDigit()
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 1)
-                                    .background(BrandColor.danger, in: .capsule)
-                                    .foregroundStyle(.white)
-                            }
+            Group {
+                if standMode {
+                    StandMoreList(scope: scope, signOut: signOut)
+                        .navigationTitle(Text("tab.more"))
+                        .navigationBarTitleDisplayMode(.inline)
+                        .siteTopBar {
+                            await scope.inbox.load()
+                            await scope.officeTickets.load()
                         }
-                    }
-                    if caps.chain, !salon {
-                        NavigationLink(value: Route.stands) { Label("more.stands", systemImage: "map") }
-                        NavigationLink(value: Route.alerts) { Label("chain.alerts", systemImage: "exclamationmark.bubble") }
-                    }
-                } }
-                if salon, caps.manageStaff || caps.payments {
-                    Section("barbers.section") {
-                        if caps.manageStaff {
-                            NavigationLink { BarbersView() } label: { Label("barbers.title", systemImage: "person.2") }
-                        }
-                        if caps.calendars, caps.payments {
-                            NavigationLink { StaffRevenueView() } label: { Label("revenue.title", systemImage: "banknote") }
-                        }
-                    }
-                }
-                // "יום עבודה": the day's operations where an owner looks for them, like the web's
-                // "עוד" (open the day, close the day, transfers between stands).
-                if standMode, !caps.employee, caps.supply || caps.profit || caps.ops {
-                    Section("more.day") {
-                        if caps.supply {
-                            NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
-                                Label("control.openDay", systemImage: "shippingbox.and.arrow.backward")
-                            }
-                        }
-                        if caps.profit {
-                            NavigationLink(value: ControlRoute.dayEnd) {
-                                Label("control.dayEnd", systemImage: "checkmark.seal")
-                            }
-                        }
-                        if caps.ops {
-                            NavigationLink(value: ControlRoute.transfers) {
-                                Label("more.transfers", systemImage: "arrow.left.arrow.right")
-                            }
-                        }
-                        // "דיווחי מלאי" (waste / returns / short deliveries to approve) and the
-                        // employees' sale-correction requests, each with the number waiting.
-                        if caps.supply {
-                            NavigationLink(value: ControlRoute.stockReports) { StockReportsMoreLabel() }
-                        }
-                        if caps.manageOps {
-                            NavigationLink(value: ControlRoute.saleCorrections) { SaleCorrectionsMoreLabel() }
-                        }
-                        // "בקשות": the employees' requests, for whoever answers them.
-                        if caps.isOwner || caps.manageOps || caps.manageStaff {
-                            NavigationLink(value: Route.requests) {
-                                HStack {
-                                    Label("tickets.inboxTitle", systemImage: "text.bubble")
-                                    Spacer()
-                                    if scope.officeTickets.unread > 0 {
-                                        Text(String(scope.officeTickets.unread))
-                                            .font(.caption.weight(.bold))
-                                            .monospacedDigit()
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 1)
-                                            .background(BrandColor.gallop, in: .capsule)
-                                            .foregroundStyle(BrandColor.onGallop)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if standMode, !caps.standOverflow.isEmpty {
-                    Section {
-                        if caps.standOverflow.contains(.ops) {
-                            NavigationLink(value: Route.ops) { Label("tab.ops", systemImage: "person.2.badge.gearshape") }
-                        }
-                        if caps.standOverflow.contains(.insights) {
-                            NavigationLink(value: Route.insights) { Label("tab.insights", systemImage: "sparkles") }
-                        }
-                    }
-                }
-                // The team: "קהילת הצוות" (everyone's feed), "משמרות" (the stands' week of shifts:
-                // `ops:read` to look, `ops:manage` to plan) and "שותפים" (the business's owners and
-                // partner invites, owners only).
-                if !caps.employee, !caps.calendarOnly {
-                    Section("more.team") {
-                        NavigationLink(value: Route.team) {
-                            Label("team.title", systemImage: "person.3")
-                        }
-                        if caps.ops, !salon {
-                            NavigationLink(value: Route.shifts) {
-                                Label("shifts.title", systemImage: "calendar.badge.clock")
-                            }
-                        }
-                        if caps.isOwner {
-                            NavigationLink(value: Route.partners) {
-                                Label("partners.title", systemImage: "person.2.badge.key")
-                            }
-                        }
-                    }
-                }
-                if !caps.calendarOnly { HubSections(scope: scope) }
-                if !standMode, !salon, caps.overflow.contains(.pos) {
-                    Section {
-                        Button { till = true } label: { Label("more.till", systemImage: "cart") }
-                    }
-                }
-                // Branch totals (`/v1/pos/summary`) are for managers; employees have their own tab.
-                if caps.sell && !caps.employee && !salon {
-                    Section("more.stand") {
-                        NavigationLink(value: Route.sales) { Label("pos.mySales", systemImage: "list.bullet.rectangle") }
-                    }
-                }
-                // "עזרה": the learning center (the web's /learn), for everyone but stand employees.
-                if !caps.employee, !salon {
-                    Section("more.help") {
-                        NavigationLink {
-                            LearnCenterScreen()
-                        } label: {
-                            Label("more.learn.title", systemImage: "graduationcap")
-                        }
-                    }
-                }
-                Section {
-                    NavigationLink(value: Route.settings) { Label("more.settings", systemImage: "gearshape") }
-                        .accessibilityIdentifier("more.settings")
-                }
-                Section {
-                    Button("more.signOut", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                        Task {
-                            // Send what's waiting first; sign out only when nothing would be lost,
-                            // or after the person confirms losing it.
-                            if scope.pos.pending > 0 { await scope.pos.flush() }
-                            if scope.proofs.pending > 0 { await scope.proofs.flush() }
-                            let left = scope.pos.pending + scope.proofs.pending
-                            if left > 0 { unsent = left } else { await app.signOut() }
-                        }
-                    }
-                    .confirmationDialog(
-                        Text("more.signOutUnsent.title"),
-                        isPresented: Binding(get: { unsent > 0 }, set: { if !$0 { unsent = 0 } }),
-                        titleVisibility: .visible
-                    ) {
-                        Button("more.signOutUnsent.confirm", role: .destructive) {
-                            unsent = 0
-                            Task { await app.signOut() }
-                        }
-                        Button("action.cancel", role: .cancel) { unsent = 0 }
-                    } message: {
-                        Text("more.signOutUnsent.body \(unsent)")
-                    }
+                } else {
+                    plainList(caps)
                 }
             }
-            .navigationTitle(Text("tab.more"))
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() }
-                if !caps.calendarOnly { ToolbarItem(placement: .topBarTrailing) { BellButton() } }
+            .confirmationDialog(
+                Text("more.signOutUnsent.title"),
+                isPresented: Binding(get: { unsent > 0 }, set: { if !$0 { unsent = 0 } }),
+                titleVisibility: .visible
+            ) {
+                Button("more.signOutUnsent.confirm", role: .destructive) {
+                    unsent = 0
+                    Task { await app.signOut() }
+                }
+                Button("action.cancel", role: .cancel) { unsent = 0 }
+            } message: {
+                Text("more.signOutUnsent.body \(unsent)")
             }
             .navigationDestination(for: ControlRoute.self) { route in
                 ControlDestination(route: route, scope: scope)
@@ -235,6 +96,108 @@ struct MoreView: View {
         }
     }
 
+    /// Everyone else's More (a barbershop, an office without stands): the sections as a list.
+    private func plainList(_ caps: Capabilities) -> some View {
+        SitePage(title: Text("tab.more")) { SiteSections {
+            if !caps.calendarOnly { Section {
+                Button {
+                    bell = true
+                } label: {
+                    HStack {
+                        Label("more.notifications", icon: "bell.badge")
+                        Spacer()
+                        if scope.inbox.unread > 0 {
+                            Text(String(scope.inbox.unread))
+                                .font(.caption.weight(.bold))
+                                .monospacedDigit()
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(BrandColor.danger, in: .capsule)
+                                .foregroundStyle(.white)
+                        }
+                    }
+                }
+                if caps.chain, !salon {
+                    NavigationLink(value: Route.stands) { Label("more.stands", icon: "map") }
+                    NavigationLink(value: Route.alerts) { Label("chain.alerts", icon: "exclamationmark.bubble") }
+                }
+            } }
+            if salon, caps.manageStaff || caps.payments {
+                Section("barbers.section") {
+                    if caps.manageStaff {
+                        NavigationLink { BarbersView() } label: { Label("barbers.title", icon: "person.2") }
+                    }
+                    if caps.calendars, caps.payments {
+                        NavigationLink { StaffRevenueView() } label: { Label("revenue.title", icon: "banknote") }
+                    }
+                }
+            }
+            // The team: "קהילת הצוות" (everyone's feed), "משמרות" (the stands' week of shifts:
+            // `ops:read` to look, `ops:manage` to plan) and "שותפים" (the business's owners and
+            // partner invites, owners only).
+            if !caps.employee, !caps.calendarOnly {
+                Section("more.team") {
+                    NavigationLink(value: Route.team) {
+                        Label("team.title", icon: "person.3")
+                    }
+                    if caps.ops, !salon {
+                        NavigationLink(value: Route.shifts) {
+                            Label("shifts.title", icon: "calendar.badge.clock")
+                        }
+                    }
+                    if caps.isOwner {
+                        NavigationLink(value: Route.partners) {
+                            Label("partners.title", icon: "person.2.badge.key")
+                        }
+                    }
+                }
+            }
+            if !caps.calendarOnly { HubSections(scope: scope) }
+            if !salon, caps.overflow.contains(.pos) {
+                Section {
+                    Button { till = true } label: { Label("more.till", icon: "cart") }
+                }
+            }
+            // Branch totals (`/v1/pos/summary`) are for managers; employees have their own tab.
+            if caps.sell && !caps.employee && !salon {
+                Section("more.stand") {
+                    NavigationLink(value: Route.sales) { Label("pos.mySales", icon: "list.bullet.rectangle") }
+                }
+            }
+            // "עזרה": the learning center (the web's /learn), for everyone but stand employees.
+            if !caps.employee, !salon {
+                Section("more.help") {
+                    NavigationLink {
+                        LearnCenterScreen()
+                    } label: {
+                        Label("more.learn.title", icon: "graduationcap")
+                    }
+                }
+            }
+            Section {
+                NavigationLink(value: Route.settings) { Label("more.settings", icon: "gearshape") }
+                    .accessibilityIdentifier("more.settings")
+            }
+            Section {
+                Button("more.signOut", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    signOut()
+                }
+            }
+        }.buttonStyle(SiteRowStyle()) }
+        .modifier(PlainMoreBar(closes: closes, salon: salon, scope: scope) { dismiss() })
+    }
+
+    private func signOut() {
+        Task {
+            // Send what's waiting first; sign out only when nothing would be lost, or after the
+            // person confirms losing it.
+            if scope.pos.pending > 0 { await scope.pos.flush() }
+            if scope.proofs.pending > 0 { await scope.proofs.flush() }
+            let left = scope.pos.pending + scope.proofs.pending
+            if left > 0 { unsent = left } else { await app.signOut() }
+        }
+    }
+
     enum Route: Hashable {
         case stands, alerts, sales, settings, deleteAccount
         case ops, insights
@@ -251,6 +214,29 @@ struct MoreView: View {
     }
 }
 
+/// The barbershop's owner gets the site's top bar, as on the calendar; the others the system's.
+private struct PlainMoreBar: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let closes: Bool
+    let salon: Bool
+    let scope: BusinessScope
+    let close: () -> Void
+
+    func body(content: Content) -> some View {
+        let calendarOnly = app.session.capabilities.calendarOnly
+        if salon, !closes, !calendarOnly {
+            content.siteTopBar { await scope.inbox.load() }
+        } else {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if closes { Button("action.close", systemImage: "xmark", action: close) } else { BusinessSwitcherButton() }
+                }
+                if !calendarOnly { ToolbarItem(placement: .topBarTrailing) { BellButton() } }
+            }
+        }
+    }
+}
+
 /// Settings: language (the system's per-app language page), Face ID, notifications, the web
 /// office for account settings, deleting the account in the app, the privacy policy, and (debug
 /// builds) the environment and flags.
@@ -261,7 +247,7 @@ struct SettingsView: View {
     @State private var billing: AppleBillingOut?
 
     var body: some View {
-        Form {
+        SitePage(title: Text("more.settings")) { SiteSections {
             Section {
                 if let user = app.session.me?.user {
                     LabeledContent("settings.name") { Text(user.name) }
@@ -296,7 +282,7 @@ struct SettingsView: View {
                 NavigationLink {
                     NotificationPrefsScreen()
                 } label: {
-                    Label("notifications.prefs.title", systemImage: "slider.horizontal.3")
+                    Label("notifications.prefs.title", icon: "slider.horizontal.3")
                 }
             } footer: {
                 Text("notifications.prefs.settingsHint")
@@ -329,7 +315,7 @@ struct SettingsView: View {
             if app.session.capabilities.manageOps, !app.session.capabilities.employee {
                 Section {
                     NavigationLink(value: MoreView.Route.goals) {
-                        Label("goals.title", systemImage: "target")
+                        Label("goals.title", icon: "target")
                     }
                 } footer: {
                     Text("goals.settingsHint")
@@ -340,7 +326,7 @@ struct SettingsView: View {
                 NavigationLink {
                     AccountSettingsScreen()
                 } label: {
-                    Label("settings.account", systemImage: "person.crop.circle")
+                    Label("settings.account", icon: "person.crop.circle")
                 }
                 NavigationLink(value: MoreView.Route.deleteAccount) {
                     Label("settings.deleteAccount", systemImage: "person.crop.circle.badge.minus")
@@ -368,8 +354,7 @@ struct SettingsView: View {
             #if DEBUG
             DeveloperSection(environment: $environment)
             #endif
-        }
-        .navigationTitle(Text("more.settings"))
+        }.buttonStyle(SiteRowStyle()) }
         .task {
             if app.session.capabilities.managePlan { billing = try? await app.api.send(API.getAppleBilling()) }
         }

@@ -102,6 +102,8 @@ public struct StationOut: Codable, Sendable, Hashable {
     public let lastSaleAt: Date?
     public let left: Int
     public let openingFloatAgorot: Int
+    /// Reported by me, still waiting for a manager (and still my stock).
+    public var pendingReports: [PendingReportOut]? = nil
     public let products: [StationProductOut]
     public let remainingValueAgorot: Int?
     public let requests: [SupplyRequestOut]
@@ -128,6 +130,7 @@ public struct StationOut: Codable, Sendable, Hashable {
         case lastSaleAt = "last_sale_at"
         case left
         case openingFloatAgorot = "opening_float_agorot"
+        case pendingReports = "pending_reports"
         case products
         case remainingValueAgorot = "remaining_value_agorot"
         case requests
@@ -634,6 +637,9 @@ public struct WalletOut: Codable, Sendable, Hashable {
     public let period: StallPeriod
     public let salesAgorot: Int
     public let start: LocalDate
+    /// What I took today, by method, and its sum.
+    public var takingsToday: [WalletTakingOut]? = nil
+    public var takingsTodayAgorot: Int? = nil
     public let totalAgorot: Int
 
     enum CodingKeys: String, CodingKey, CaseIterable {
@@ -646,8 +652,43 @@ public struct WalletOut: Codable, Sendable, Hashable {
         case minutes, period
         case salesAgorot = "sales_agorot"
         case start
+        case takingsToday = "takings_today"
+        case takingsTodayAgorot = "takings_today_agorot"
         case totalAgorot = "total_agorot"
     }
+}
+
+/// spec: WalletTakingOut
+public struct WalletTakingOut: Codable, Sendable, Hashable, Identifiable {
+    public let amountAgorot: Int
+    public let count: Int
+    public let method: String
+
+    public var id: String { method }
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case amountAgorot = "amount_agorot"
+        case count, method
+    }
+}
+
+/// spec: PendingReportOut
+public struct PendingReportOut: Codable, Sendable, Hashable, Identifiable {
+    public let id: UUID
+    /// `waste`, `returned` or `short`.
+    public let kind: String
+    public let nameEn: String
+    public let nameHe: String
+    public let quantity: Int
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case id, kind
+        case nameEn = "name_en"
+        case nameHe = "name_he"
+        case quantity
+    }
+
+    public func name(locale: String) -> String { locale == "en" && !nameEn.isEmpty ? nameEn : nameHe }
 }
 
 /// spec: BonusOut

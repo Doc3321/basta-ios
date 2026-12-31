@@ -30,7 +30,7 @@ struct StationDetailSheet: View {
                         NavigationLink {
                             WorkerPreviewLinkScreen(workerID: row.workerId)
                         } label: {
-                            Label("ops.station.preview", systemImage: "eye")
+                            Label("ops.station.preview", icon: "eye")
                         }
                     }
                 }
@@ -42,6 +42,7 @@ struct StationDetailSheet: View {
                     Section { ProgressView().frame(maxWidth: .infinity) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(verbatim: row.workerName + " · " + row.branchName))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -144,7 +145,7 @@ struct StationDetailSheet: View {
             }
             Spacer()
             if e.hasPhoto {
-                Image(systemName: "photo").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                BrandIcon("photo").font(.caption).foregroundStyle(BrandColor.inkMuted)
                     .accessibilityLabel(Text("ops.station.hasPhoto"))
             }
             Text(String(e.quantity)).monospacedDigit().bold()

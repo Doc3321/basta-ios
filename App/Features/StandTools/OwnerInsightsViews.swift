@@ -22,7 +22,6 @@ struct EarnMoreCard: View {
     /// One client uuid per suggestion and product, kept for retries (a replay creates nothing twice).
     @State private var uuids: [String: [UUID: String]] = [:]
     @State private var busy: String?
-    @State private var info = false
 
     private static let shown = 3
 
@@ -31,27 +30,22 @@ struct EarnMoreCard: View {
         if EarnMore.shows(control) {
             Card {
                 HStack(alignment: .top, spacing: Space.s3) {
-                    AccentChip(symbol: "chart.line.uptrend.xyaxis", color: BrandColor.success, size: 40)
+                    BrandIcon("chart.line.uptrend.xyaxis")
+                        .font(.sans(19))
+                        .foregroundStyle(BrandColor.meadowStrong)
+                        .frame(width: 40, height: 40)
+                        .background(BrandColor.meadowSoft, in: .circle)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: Space.s1) {
-                            Text("earn.title").font(.subheadline.weight(.medium)).foregroundStyle(BrandColor.ink)
-                            Button {
-                                info.toggle()
-                            } label: {
-                                Image(systemName: "info.circle")
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(BrandColor.inkMuted)
-                            .accessibilityLabel(Text("earn.infoLabel"))
+                            Text("earn.title").sectionTitle()
+                            InfoTip("earn.info")
                         }
                         Text("earn.total \(fmt.money((control.earnMoreShekels ?? 0) * 100))")
-                            .font(.system(.title, design: .rounded).weight(.bold))
+                            .font(.display(22, relativeTo: .title2))
                             .monospacedDigit()
-                            .foregroundStyle(BrandColor.ink)
+                            .foregroundStyle(BrandColor.meadowStrong)
                     }
-                }
-                if info {
-                    Text("earn.info").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 }
                 ForEach(list.prefix(Self.shown)) { s in
                     VStack(alignment: .leading, spacing: Space.s2) {
@@ -61,7 +55,7 @@ struct EarnMoreCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: Space.s2) {
                             Button("earn.details") { details(s) }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                                 .controlSize(.small)
                             if canAct {
                                 Button {
@@ -69,10 +63,10 @@ struct EarnMoreCard: View {
                                 } label: {
                                     HStack(spacing: Space.s1) {
                                         if busy == EarnMore.key(s) { ProgressView().controlSize(.small) }
-                                        Label("earn.approve", systemImage: "arrow.left.arrow.right")
+                                        Label("earn.approve", icon: "arrow.left.arrow.right")
                                     }
                                 }
-                                .buttonStyle(.glassProminent)
+                                .buttonStyle(.brandPrimary)
                                 .controlSize(.small)
                                 .disabled(busy != nil)
                             }
@@ -192,10 +186,10 @@ struct SupplierOrderView: View {
                         Button {
                             openURL(url)
                         } label: {
-                            Label("supplierOrder.send", systemImage: "paperplane.fill")
+                            Label("supplierOrder.send", icon: "paperplane.fill")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                     } else {
                         Text("supplierOrder.noPhone").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
@@ -207,7 +201,7 @@ struct SupplierOrderView: View {
                               systemImage: copied ? "checkmark" : "doc.on.doc")
                     }
                     ShareLink(item: text) {
-                        Label("supplierOrder.share", systemImage: "square.and.arrow.up")
+                        Label("supplierOrder.share", icon: "square.and.arrow.up")
                     }
                 } header: {
                     Text("supplierOrder.preview")
@@ -216,6 +210,7 @@ struct SupplierOrderView: View {
                 Section { ProgressView().frame(maxWidth: .infinity) }
             }
         }
+        .siteGround()
         .navigationTitle(Text("supplierOrder.title"))
         .refreshable { await model.load() }
         .task { await model.load() }
@@ -289,83 +284,84 @@ struct AccountantView: View {
     @Bindable var model: AccountantModel
 
     var body: some View {
-        Form {
-            Section {
-                Text("accountant.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-            }
-            Section {
-                TextField("accountant.email", text: $model.email)
-                    .keyboardType(.emailAddress)
-                    .ltrInput(.leading)
-                    .textContentType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button {
-                    Task { await model.save() }
-                } label: {
-                    HStack {
-                        if model.busy { ProgressView().controlSize(.small) }
-                        Label("accountant.save", systemImage: "envelope")
-                    }
+        SitePage(title: Text("accountant.title")) {
+            SiteSections {
+                Section {
+                    Text("accountant.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
                 }
-                .disabled(model.busy)
-                if model.report?.email != nil {
-                    Button("accountant.clear", role: .destructive) { Task { await model.save(clear: true) } }
-                        .disabled(model.busy)
-                }
-            } footer: {
-                if let report = model.report {
-                    if report.email != nil {
-                        Text("accountant.next \(fmt.day(report.nextStart))")
-                    } else {
-                        Text("accountant.none")
-                    }
-                }
-            }
-            if let notice = model.notice {
-                Section { NoticeBanner(text: noticeText(notice)) }
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
-                    }
-            }
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) }
-            }
-            Section {
-                if let last = model.report?.last {
-                    HStack {
-                        Text("accountant.lastRange \(SupplierOrderText.weekRange(last.start, last.end))")
-                        Spacer()
-                        ToneBadge(text: statusText(last.status), tone: AccountantStatus(last.status) == .failed ? .danger : .neutral)
-                    }
-                    if let sent = last.sentAt {
-                        Text("accountant.sentAt \(fmt.dateTime(sent))").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                    } else {
-                        Text("accountant.notSent").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                    }
-                    if let error = last.sendError, !error.isEmpty {
-                        Text(verbatim: error).font(.caption).foregroundStyle(BrandColor.danger)
-                    }
-                    if AccountantStatus(last.status) == .done {
-                        FilePreviewButton(title: "accountant.download", symbol: "tablecells") { await model.file() }
-                    }
-                } else if model.report != nil {
-                    Text("accountant.noReport").foregroundStyle(BrandColor.inkMuted)
-                }
-                if model.report?.email != nil {
+                Section {
+                    TextField("accountant.email", text: $model.email)
+                        .keyboardType(.emailAddress)
+                        .ltrInput(.leading)
+                        .textContentType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled().fieldStyle()
                     Button {
-                        Task { await model.sendNow() }
+                        Task { await model.save() }
                     } label: {
-                        Label("accountant.sendNow", systemImage: "paperplane")
+                        HStack {
+                            if model.busy { ProgressView().controlSize(.small) }
+                            Label("accountant.save", icon: "envelope")
+                        }
                     }
                     .disabled(model.busy)
+                    if model.report?.email != nil {
+                        Button("accountant.clear", role: .destructive) { Task { await model.save(clear: true) } }
+                            .disabled(model.busy)
+                    }
+                } footer: {
+                    if let report = model.report {
+                        if report.email != nil {
+                            Text("accountant.next \(fmt.day(report.nextStart))")
+                        } else {
+                            Text("accountant.none")
+                        }
+                    }
                 }
-            } header: {
-                Text("accountant.last")
+                if let notice = model.notice {
+                    Section { NoticeBanner(text: noticeText(notice)) }
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.notice = nil
+                        }
+                }
+                if let problem = model.problem {
+                    Section { ProblemBanner(error: problem) }
+                }
+                Section {
+                    if let last = model.report?.last {
+                        HStack {
+                            Text("accountant.lastRange \(SupplierOrderText.weekRange(last.start, last.end))")
+                            Spacer()
+                            ToneBadge(text: statusText(last.status), tone: AccountantStatus(last.status) == .failed ? .danger : .neutral)
+                        }
+                        if let sent = last.sentAt {
+                            Text("accountant.sentAt \(fmt.dateTime(sent))").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                        } else {
+                            Text("accountant.notSent").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                        }
+                        if let error = last.sendError, !error.isEmpty {
+                            Text(verbatim: error).font(.caption).foregroundStyle(BrandColor.danger)
+                        }
+                        if AccountantStatus(last.status) == .done {
+                            FilePreviewButton(title: "accountant.download", symbol: "tablecells") { await model.file() }
+                        }
+                    } else if model.report != nil {
+                        Text("accountant.noReport").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    if model.report?.email != nil {
+                        Button {
+                            Task { await model.sendNow() }
+                        } label: {
+                            Label("accountant.sendNow", icon: "paperplane")
+                        }
+                        .disabled(model.busy)
+                    }
+                } header: {
+                    Text("accountant.last")
+                }
             }
         }
-        .navigationTitle(Text("accountant.title"))
         .refreshable { await model.load() }
         .task { await model.load() }
     }
@@ -462,63 +458,65 @@ struct DayEndSummaryView: View {
     @State private var reader = SummaryReader()
 
     var body: some View {
-        Form {
-            Section {
-                DatePicker("dayVoice.day", selection: Binding(
-                    get: { JerusalemTime.start(of: model.day).addingTimeInterval(12 * 3600) },
-                    set: { model.day = JerusalemTime.day(of: $0) }),
-                    in: ...Date(), displayedComponents: .date)
-                    .environment(\.timeZone, JerusalemTime.zone)
-            }
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) { Task { await model.load() } } }
-            }
-            if let s = model.summary {
+        SitePage(title: Text("dayVoice.title")) {
+            SiteSections {
                 Section {
-                    LabeledContent("dayVoice.revenue") { Text(fmt.money(s.revenueAgorot)).monospacedDigit() }
-                    LabeledContent("dayVoice.units") { Text(String(s.units)).monospacedDigit() }
-                    LabeledContent("dayVoice.net") { Text(fmt.money(s.netAgorot)).font(.headline).monospacedDigit() }
-                    if let stand = s.bestStand { LabeledContent("dayVoice.bestStand") { Text(verbatim: stand) } }
-                    if let worker = s.bestWorker { LabeledContent("dayVoice.bestWorker") { Text(verbatim: worker) } }
-                    if s.missingUnits > 0 {
-                        LabeledContent("dayVoice.missing") {
-                            Text(String(s.missingUnits)).monospacedDigit().foregroundStyle(BrandColor.danger)
+                    DatePicker("dayVoice.day", selection: Binding(
+                        get: { JerusalemTime.start(of: model.day).addingTimeInterval(12 * 3600) },
+                        set: { model.day = JerusalemTime.day(of: $0) }),
+                        in: ...Date(), displayedComponents: .date)
+                        .environment(\.timeZone, JerusalemTime.zone)
+                }
+                if let problem = model.problem {
+                    Section { ProblemBanner(error: problem) { Task { await model.load() } } }
+                }
+                if let s = model.summary {
+                    Section {
+                        LabeledContent("dayVoice.revenue") { Text(fmt.money(s.revenueAgorot)).monospacedDigit() }
+                        LabeledContent("dayVoice.units") { Text(String(s.units)).monospacedDigit() }
+                        LabeledContent("dayVoice.net") { Text(fmt.money(s.netAgorot)).font(.headline).monospacedDigit() }
+                        if let stand = s.bestStand { LabeledContent("dayVoice.bestStand") { Text(verbatim: stand) } }
+                        if let worker = s.bestWorker { LabeledContent("dayVoice.bestWorker") { Text(verbatim: worker) } }
+                        if s.missingUnits > 0 {
+                            LabeledContent("dayVoice.missing") {
+                                Text(String(s.missingUnits)).monospacedDigit().foregroundStyle(BrandColor.danger)
+                            }
                         }
                     }
+                    Section {
+                        if SummaryReader.canSpeak(.current) {
+                            Button {
+                                reader.toggle(s.text(locale: AppLocale.current.rawValue), locale: .current)
+                            } label: {
+                                Label(reader.speaking ? LocalizedStringKey("dayVoice.stop") : LocalizedStringKey("dayVoice.listen"),
+                                      systemImage: reader.speaking ? "stop.fill" : "speaker.wave.2.fill")
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.brandPrimary)
+                        } else {
+                            Text("dayVoice.unsupported").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                        }
+                        Text(verbatim: s.text(locale: AppLocale.current.rawValue))
+                            .font(.body)
+                            .foregroundStyle(BrandColor.ink)
+                            .textSelection(.enabled)
+                    } header: {
+                        Text("dayVoice.summary")
+                    }
+                } else if model.loading {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
                 }
                 Section {
-                    if SummaryReader.canSpeak(.current) {
-                        Button {
-                            reader.toggle(s.text(locale: AppLocale.current.rawValue), locale: .current)
-                        } label: {
-                            Label(reader.speaking ? LocalizedStringKey("dayVoice.stop") : LocalizedStringKey("dayVoice.listen"),
-                                  systemImage: reader.speaking ? "stop.fill" : "speaker.wave.2.fill")
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.glassProminent)
-                    } else {
-                        Text("dayVoice.unsupported").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                    // The native End of Day for the same day (checklist, the close, reopen).
+                    NavigationLink {
+                        DayEndScreen(day: model.day)
+                    } label: {
+                        Label("dayVoice.closeDay", icon: "checkmark.seal")
                     }
-                    Text(verbatim: s.text(locale: AppLocale.current.rawValue))
-                        .font(.body)
-                        .foregroundStyle(BrandColor.ink)
-                        .textSelection(.enabled)
-                } header: {
-                    Text("dayVoice.summary")
-                }
-            } else if model.loading {
-                Section { ProgressView().frame(maxWidth: .infinity) }
-            }
-            Section {
-                // The native End of Day for the same day (checklist, the close, reopen).
-                NavigationLink {
-                    DayEndScreen(day: model.day)
-                } label: {
-                    Label("dayVoice.closeDay", systemImage: "checkmark.seal")
+                    .buttonStyle(SiteRowStyle())
                 }
             }
         }
-        .navigationTitle(Text("dayVoice.title"))
         .task(id: model.day) {
             reader.stop()
             await model.load()

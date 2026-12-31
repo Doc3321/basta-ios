@@ -14,10 +14,10 @@ struct BusinessSwitcherButton: View {
                 if let path = theme.logoPath {
                     RemoteImage(path: path, size: 26)
                 } else {
-                    Image(systemName: "building.2")
+                    BrandIcon("building.2")
                 }
                 if app.session.businesses.count > 1 {
-                    Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                    BrandIcon("chevron.down").font(.caption2.weight(.bold))
                 }
             }
         }
@@ -77,7 +77,7 @@ struct PortfolioSheet: View {
                                 if switching == b.slug {
                                     ProgressView()
                                 } else if b.id == app.session.business?.id {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                                    BrandIcon("checkmark.circle.fill").foregroundStyle(.tint)
                                 }
                                 if let alerts = figures?.alertsOpen, alerts > 0 {
                                     Text(String(alerts))
@@ -107,6 +107,7 @@ struct PortfolioSheet: View {
                     Text("portfolio.link.rowHint")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("portfolio.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -129,7 +130,7 @@ struct SwitchProblem: View {
         case .done:
             EmptyView()
         case .unsent(let count):
-            Label("switcher.unsent \(count)", systemImage: "icloud.and.arrow.up")
+            Label("switcher.unsent \(count)", icon: "icloud.and.arrow.up")
                 .font(.subheadline)
                 .foregroundStyle(BrandColor.danger)
                 .fixedSize(horizontal: false, vertical: true)

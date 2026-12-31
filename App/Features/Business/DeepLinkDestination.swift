@@ -63,7 +63,7 @@ struct DeepLinkDestination: View {
         case .workerPreview(let id): WorkerPreviewLinkScreen(workerID: id)
         case .reachCard(let id): ReachCardLinkScreen(branchID: id)
         case .account: AccountSettingsScreen()
-        case .controlCenter, .station, .calendar, .opsHub, .notifications:
+        case .controlCenter, .station, .stationClose, .calendar, .opsHub, .notifications:
             NotificationCenterView(scope: scope)
         }
     }
@@ -81,8 +81,6 @@ struct ProofsLinkView: View {
 
     var body: some View {
         ProofQueueView(model: model)
-            .background(Backdrop())
-            .navigationTitle(Text("ops.proofs"))
             .sheet(item: $open) { p in ProofReviewSheet(model: model, proofID: p.id) }
             .task { if open == nil, let openID { open = OpenProof(id: openID) } }
     }

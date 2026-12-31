@@ -44,10 +44,14 @@ public final class StandSupplyModel {
     }
 
     public func load() async {
+        let asked = day
         do {
-            supply = try await api.send(API.getStandSupply(branchID, day: day))
+            let out = try await api.send(API.getStandSupply(branchID, day: day))
+            guard asked == day else { return }
+            supply = out
             problem = nil
         } catch {
+            guard asked == day else { return }
             // Keep the last numbers on screen; the banner says they're stale.
             problem = APIError.from(error)
         }
@@ -120,6 +124,7 @@ public final class StandSupplyModel {
     /// Waste or a return recorded by the manager on a worker's station (idempotent per tap).
     @discardableResult
     public func adjust(_ kind: StockAdjustKind, product: UUID, worker: UUID, quantity: Int, reason: String?) async -> Bool {
+        guard !busy else { return false }
         guard quantity > 0 else { return false }
         busy = true
         defer { busy = false }
@@ -141,6 +146,7 @@ public final class StandSupplyModel {
     /// the server writes the difference with the note).
     @discardableResult
     public func correct(_ station: StandSupplyStationOut, counts: [UUID: Int], note: String) async -> Bool {
+        guard !busy else { return false }
         let lines = StandSupplyLogic.correctionLines(station.holdings, counts: counts)
         guard !lines.isEmpty else { return false }
         busy = true
@@ -166,6 +172,7 @@ public final class StandSupplyModel {
     /// "העברה לדוכן אחר": pending until the receiving stand confirms.
     @discardableResult
     public func move(product: UUID, to: UUID, quantity: Int) async -> Bool {
+        guard !busy else { return false }
         guard quantity > 0 else { return false }
         busy = true
         defer { busy = false }
@@ -184,6 +191,7 @@ public final class StandSupplyModel {
     }
 
     public func cancel(_ transfer: StandTransferOut) async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -198,6 +206,7 @@ public final class StandSupplyModel {
     /// "אישור שהגיע" on a transfer coming into this stand: the stock moves at once
     /// (`POST /transfers/{id}/complete`, `supply:manage`).
     public func complete(_ transfer: StandTransferOut) async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -212,6 +221,7 @@ public final class StandSupplyModel {
     /// Approve all (`quantity` = asked), part, or decline (0).
     @discardableResult
     public func decide(_ request: SupplyRequestOut, quantity: Int) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

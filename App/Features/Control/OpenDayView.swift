@@ -19,90 +19,37 @@ struct OpenDayView: View {
 
     var body: some View {
         let unit = model.unit(locale: locale)
-        Form {
+        SitePage(title: Text("control.openDay"), subtitle: "control.openDay.subtitle") {
             if let done = model.done {
-                Section {
-                    NoticeBanner(text: doneText(name: done.name, total: done.total, kind: done.kind, unit: unit))
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
+                NoticeBanner(text: doneText(name: done.name, total: done.total, kind: done.kind, unit: unit))
             }
-            Section {
-                Picker("control.openDay.worker", selection: Binding(get: { model.worker }, set: { model.pick(worker: $0) })) {
-                    Text("control.openDay.pickWorker").tag(UUID?.none)
-                    ForEach(model.workers) { w in
-                        Text(w.name).tag(UUID?.some(w.id))
-                    }
-                }
-                if model.worker != nil {
-                    Picker("control.openDay.stand", selection: Binding(get: { model.stand }, set: { model.branch = $0 })) {
-                        Text("control.openDay.pickStand").tag(UUID?.none)
-                        ForEach(model.workerStands) { b in
-                            Text(b.name).tag(UUID?.some(b.id))
-                        }
-                    }
-                }
-            } footer: {
-                if model.worker != nil && model.opened && !model.startsNewDay {
-                    Text("control.openDay.already \(model.chosenWorker?.name ?? "")")
+            who
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text("control.openDay.stock").font(.sansBold(16, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                if model.worker != nil && model.stand != nil { again }
+                if model.loading && model.products.isEmpty {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                } else if model.products.isEmpty && model.problem == nil {
+                    EmptyState(title: "control.openDay.noProducts", message: "control.openDay.noProductsBody", symbol: "camera.macro")
                 } else {
-                    Text("control.openDay.subtitle")
-                }
-            }
-            if model.locked, let name = model.chosenWorker?.name {
-                Section {
-                    DayLockNotice(locks: model.locks, name: name)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
-            }
-            if model.worker != nil && model.stand != nil {
-                // "כמו פעם שעברה": the last order fills the grid, then anything can change.
-                Section {
-                    Button { model.repeatLastIssue() } label: {
-                        Label("control.pack.lastTime", systemImage: "clock.arrow.circlepath")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.glass)
-                    .disabled(model.lastIssue?.lines.isEmpty ?? true)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                } footer: {
-                    if let day = model.lastIssue?.day {
-                        Text("control.pack.lastTimeOf \(Bidi.ltr(JerusalemTime.shortDate(day)))")
-                    } else if model.lastIssue != nil {
-                        Text("control.pack.lastTimeNone")
-                    }
-                }
-                Section {
                     StockStepperGrid(model: model)
-                        .listRowInsets(EdgeInsets(top: Space.s2, leading: Space.s2, bottom: Space.s2, trailing: Space.s2))
-                        .listRowBackground(Color.clear)
-                } header: {
-                    Text("control.openDay.stock")
                 }
             }
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) }
-            }
+            if let problem = model.problem { ProblemBanner(error: problem) }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.openDay"))
-        .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if model.worker != nil && model.stand != nil {
-                if model.locked {
-                    StockSubmitBar(total: model.total, unit: unit, busy: model.busy, enabled: model.canReopenAndSend,
-                                   title: "control.openDay.reopenAndSend") {
-                        confirmReopen = true
-                    }
-                } else {
-                    StockSubmitBar(total: model.total, unit: unit, busy: model.busy, enabled: model.canSubmit,
-                                   title: model.opened && !model.startsNewDay ? "control.openDay.addSubmit \(model.total) \(unit)" : "control.openDay.submit") {
-                        Task {
-                            if await model.submit(workerName: model.chosenWorker?.name ?? "") != nil { sent += 1 }
-                        }
+            if model.locked {
+                StockSubmitBar(total: model.total, unit: unit, busy: model.busy, enabled: model.canReopenAndSend,
+                               title: "control.openDay.reopenAndSend", icon: "lock.open", why: why) {
+                    confirmReopen = true
+                }
+            } else {
+                StockSubmitBar(total: model.total, unit: unit, busy: model.busy, enabled: model.canSubmit,
+                               title: model.opened && !model.startsNewDay ? "control.openDay.addSubmit \(model.total) \(unit)" : "control.openDay.submit",
+                               why: why) {
+                    Task {
+                        if await model.submit(workerName: model.chosenWorker?.name ?? "") != nil { sent += 1 }
                     }
                 }
             }
@@ -127,6 +74,67 @@ struct OpenDayView: View {
         .task(id: lockKey) {
             await model.loadLock()
             await model.loadLastIssue()
+        }
+    }
+
+    /// `.cc-open__who`: the face, then who and where, as the site's card.
+    private var who: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            if let w = model.chosenWorker { WorkerFace(name: w.name, photo: nil, size: 56, id: w.id) }
+            SiteSelect(
+                label: "control.openDay.worker", placeholder: "control.openDay.pickWorker",
+                value: Binding(get: { model.worker }, set: { model.pick(worker: $0) }),
+                options: model.workers.map { w in (w.id, w.number.map { "\(w.name) · \(Bidi.ltr("#\($0)"))" } ?? w.name) })
+            SiteSelect(
+                label: "control.openDay.stand", placeholder: "control.openDay.pickStand",
+                value: Binding(get: { model.stand }, set: { model.branch = $0 }),
+                options: model.workerStands.map { b in
+                    (b.id, b.takenBy.isEmpty ? b.name
+                        : String(localized: "control.openDay.standTaken \(b.name) \(b.takenBy.joined(separator: ", "))"))
+                })
+            if let w = model.chosenWorker, model.opened, !model.locked, !model.startsNewDay {
+                note("control.openDay.already \(w.name)")
+            }
+            if model.worker != nil && model.startsNewDay { note("control.openDay.newDayNotice") }
+            if model.locked, let name = model.chosenWorker?.name { DayLockNotice(locks: model.locks, name: name) }
+            if !model.loading && model.workers.isEmpty && model.problem == nil { note("control.openDay.noWorkers") }
+        }
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+    }
+
+    private func note(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.sansSemibold(16)).foregroundStyle(BrandColor.warning)
+    }
+
+    /// "כמו פעם שעברה": the last order fills the grid, then anything can change.
+    private var again: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Button { model.repeatLastIssue() } label: {
+                Label("control.pack.lastTime", icon: "clock.arrow.circlepath")
+            }
+            .buttonStyle(.brandSecondary)
+            .disabled(model.lastIssue?.lines.isEmpty ?? true)
+            Group {
+                if let day = model.lastIssue?.day {
+                    Text("control.pack.lastTimeOf \(Bidi.ltr(JerusalemTime.shortDate(day)))")
+                } else if model.lastIssue != nil {
+                    Text("control.pack.lastTimeNone")
+                }
+            }
+            .font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+        }
+    }
+
+    private var why: LocalizedStringKey? {
+        switch model.missing {
+        case .worker: "control.openDay.whyWorker"
+        case .stand: "control.openDay.whyStand"
+        case .quantity: "control.openDay.whyQty"
+        case .reopening: "control.openDay.whyLocked"
+        case nil: nil
         }
     }
 
@@ -185,7 +193,7 @@ struct DayLockNotice: View {
                     }
                 }
             } icon: {
-                Image(systemName: "lock.fill")
+                BrandIcon("lock.fill")
             }
         }
         .foregroundStyle(BrandColor.tintSkyInk)
@@ -255,124 +263,204 @@ struct AddStockSheet: View {
     }
 }
 
-/// A photo tile and a stepper per product, in the catalog's order.
+/// A photo tile and a stepper per product, in the catalog's order (`.cc-grid`: two on a phone).
 struct StockStepperGrid: View {
     @Bindable var model: StockIssueModel
 
-    private var locale: String { AppLocale.current.rawValue }
-
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())], spacing: Space.s3) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Space.s3, alignment: .top)], spacing: Space.s3) {
             ForEach(model.products) { p in
-                StockStepperTile(product: p, quantity: model.quantity(p.productId)) { value in
+                StockStepperTile(product: p, quantity: model.quantity(p.productId), busy: model.busy) { value in
                     model.set(p.productId, value)
+                } setPack: { pack in
+                    await model.setPack(p.productId, pack)
                 }
             }
         }
     }
 }
 
+/// `.cc-tile`: the photo, the name, − n +, and the product's buckets or cartons.
 struct StockStepperTile: View {
     let product: ProductCardOut
     let quantity: Int
+    let busy: Bool
     let set: (Int) -> Void
+    let setPack: (PackLogic.Pack?) async -> Bool
+    /// Counted in single units on this phone although it comes in packs.
+    @AppStorage private var inUnits: Bool
+    @State private var editing = false
+    @State private var unit: String
+    @State private var size: String
 
-    private var locale: String { AppLocale.current.rawValue }
-
-    /// The number on the tile: whole packs for a product that has one, else units.
-    private var shown: Int {
-        guard let pack = product.pack else { return quantity }
-        return PackLogic.packs(in: quantity, size: pack.size)
+    init(product: ProductCardOut, quantity: Int, busy: Bool, set: @escaping (Int) -> Void,
+         setPack: @escaping (PackLogic.Pack?) async -> Bool) {
+        self.product = product
+        self.quantity = quantity
+        self.busy = busy
+        self.set = set
+        self.setPack = setPack
+        _inUnits = AppStorage(wrappedValue: false, "stockUnits.\(product.productId.uuidString)")
+        _unit = State(initialValue: product.pack?.unit ?? "bucket")
+        _size = State(initialValue: product.pack.map { String($0.size) } ?? "")
     }
 
-    /// Units after one tap: a whole pack for a product that has one, else one unit.
-    private func step(_ by: Int) -> Int {
-        guard let pack = product.pack else { return quantity + by }
-        return PackLogic.units(forPacks: shown + by, current: quantity, size: pack.size)
-    }
+    private var name: String { product.name(locale: AppLocale.current.rawValue) }
+    /// The pack the stepper counts in; nil counts units.
+    private var pack: PackLogic.Pack? { inUnits ? nil : product.pack }
+    private var typed: PackLogic.Pack? { PackLogic.pack(size: Int(size), unit: unit) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(alignment: .top, spacing: Space.s2) {
-                ProductThumb(name: product.name(locale: locale), path: product.photoUrl, size: 56)
-                Text(product.name(locale: locale))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColor.ink)
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-            }
-            HStack(spacing: Space.s2) {
-                Button { set(step(-1)) } label: {
-                    Image(systemName: "minus").frame(width: 44, height: 44)
-                }
-                .buttonStyle(.glass)
-                .disabled(quantity <= 0)
-                .accessibilityLabel(Text("control.openDay.less"))
-                Text(String(shown))
-                    .font(.system(.title2, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity)
-                    .contentTransition(.numericText())
-                Button { set(step(1)) } label: {
-                    Image(systemName: "plus").frame(width: 44, height: 44)
-                }
-                .buttonStyle(.glass)
-                .accessibilityLabel(Text("control.openDay.more"))
-            }
-            // A product that comes in buckets/cartons counts in them; what is sent stays units.
-            if let pack = product.pack {
-                Group {
-                    if pack.unit == "carton" {
-                        Text("control.pack.cartons \(pack.size) \(quantity)")
-                    } else {
-                        Text("control.pack.buckets \(pack.size) \(quantity)")
-                    }
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(BrandColor.meadow)
-                .monospacedDigit()
+        VStack(spacing: Space.s2) {
+            ProductThumb(name: name, path: product.photoUrl, size: 72)
+            Text(name)
+                .font(.sansSemibold(16))
+                .foregroundStyle(BrandColor.ink)
+                .frame(minHeight: 42, alignment: .top)
+            if editing {
+                editor
+            } else {
+                CountStepper(value: Binding(get: { shown }, set: { set(units($0)) }), label: name,
+                             range: 0...(pack.map { 999 / $0.size } ?? 999))
+                packs
             }
         }
+        .multilineTextAlignment(.center)
         .padding(Space.s3)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg)
-            .strokeBorder(quantity > 0 ? BrandColor.meadow : BrandColor.line, lineWidth: quantity > 0 ? 2 : 1))
+        .frame(maxWidth: .infinity)
+        .background(quantity > 0 ? BrandColor.meadowSoft.opacity(0.45) : .clear)
+        .background(BrandColor.surfaceRaised)
+        .clipShape(.rect(cornerRadius: Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md)
+            .strokeBorder(quantity > 0 ? BrandColor.meadow.opacity(0.55) : BrandColor.line, lineWidth: 1))
         .accessibilityElement(children: .contain)
-        .accessibilityValue(Text(String(quantity)))
+    }
+
+    /// The number on the tile: whole packs for a product counted in them, else units.
+    private var shown: Int { pack.map { PackLogic.packs(in: quantity, size: $0.size) } ?? quantity }
+
+    private func units(_ n: Int) -> Int {
+        guard let pack else { return n }
+        return PackLogic.units(forPacks: n, current: quantity, size: pack.size)
+    }
+
+    @ViewBuilder
+    private var packs: some View {
+        if let pack {
+            Group {
+                if pack.unit == "carton" {
+                    Text("control.pack.cartons \(pack.size) \(quantity)")
+                } else {
+                    Text("control.pack.buckets \(pack.size) \(quantity)")
+                }
+            }
+            .font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.meadowStrong).monospacedDigit()
+            link("control.pack.toUnits") { inUnits = true }
+            link("control.pack.edit") { editing = true }
+        } else if let has = product.pack {
+            link(has.unit == "carton" ? "control.pack.toCartons \(has.size)" : "control.pack.toBuckets \(has.size)") { inUnits = false }
+        } else {
+            link("control.pack.convert") { editing = true }
+        }
+    }
+
+    private func link(_ title: LocalizedStringKey, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Text(title).font(.sansSemibold(14, relativeTo: .footnote)).underline()
+                .foregroundStyle(BrandColor.meadowStrong)
+                .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// "כמה יחידות בדלי": set once on the product, remembered from then on.
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SiteSegments(label: "control.pack.unit", value: $unit,
+                         options: [("bucket", "control.pack.bucket"), ("carton", "control.pack.carton")])
+            Text(unit == "carton" ? "control.pack.sizeCarton" : "control.pack.sizeBucket")
+                .font(.sansSemibold(14, relativeTo: .footnote))
+            TextField(text: $size) { Text(verbatim: "") }
+                .keyboardType(.numberPad)
+                .fieldStyle()
+                .accessibilityLabel(Text(unit == "carton" ? "control.pack.sizeCarton" : "control.pack.sizeBucket"))
+            if !size.isEmpty && typed == nil {
+                Text("control.pack.sizeHint").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.danger)
+            }
+            Button { save(typed) } label: { Text("action.save").frame(maxWidth: .infinity) }
+                .buttonStyle(.brandPrimary)
+                .disabled(typed == nil || busy)
+            Button { editing = false } label: { Text("action.cancel").frame(maxWidth: .infinity) }
+                .buttonStyle(.brandGhost)
+            if product.pack != nil { link("control.pack.clear") { save(nil) } }
+        }
+        .multilineTextAlignment(.leading)
+    }
+
+    private func save(_ pack: PackLogic.Pack?) {
+        Task {
+            guard await setPack(pack) else { return }
+            if pack != nil { inUnits = false }
+            editing = false
+        }
     }
 }
 
-/// The running total ("סה״כ 34 זרים") and the send button, floating over the grid.
+/// `.cc-open__bar`: what is still missing, the running total ("סה״כ 34 זרים") and the button.
 struct StockSubmitBar: View {
     let total: Int
     let unit: String
     let busy: Bool
     let enabled: Bool
     let title: LocalizedStringKey
+    var icon = "checkmark.circle"
+    var why: LocalizedStringKey? = nil
     let send: () -> Void
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            Text("control.openDay.total \(total) \(unit)")
-                .font(.headline)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-            Spacer(minLength: Space.s2)
-            Button(action: send) {
-                HStack(spacing: Space.s2) {
-                    if busy { ProgressView() }
-                    Text(title).lineLimit(1).minimumScaleFactor(0.8)
-                }
-                .frame(minHeight: 48)
-                .padding(.horizontal, Space.s2)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            if let why {
+                Text(why).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
             }
-            .buttonStyle(.glassProminent)
-            .disabled(!enabled)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s3) {
+                    sum
+                    Spacer(minLength: Space.s2)
+                    button
+                }
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    sum
+                    button
+                }
+            }
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.1), radius: 12, y: 4)
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    private var sum: some View {
+        Text("control.openDay.total \(total) \(unit)")
+            .font(.sansSemibold(18, relativeTo: .headline))
+            .foregroundStyle(BrandColor.ink)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+    }
+
+    private var button: some View {
+        Button(action: send) {
+            HStack(spacing: Space.s2) {
+                if busy { ProgressView() } else { BrandIcon(icon) }
+                Text(title).lineLimit(1).fixedSize()
+            }
+            .frame(minHeight: 52)
+        }
+        .buttonStyle(.brandPrimary)
+        .disabled(!enabled)
     }
 }

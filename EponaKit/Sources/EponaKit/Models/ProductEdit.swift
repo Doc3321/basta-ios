@@ -16,6 +16,9 @@ public struct ShopProductPatch: Codable, Sendable, Hashable {
     public var kind: String?
     public var nameEn: String?
     public var nameHe: String?
+    /// Units in one bucket/carton (2...1000), with `pack_unit`; `setPack(nil)` goes back to units.
+    public var packSize: Int?
+    public var packUnit: String?
     public var photoIds: [UUID]?
     public var posSectionId: UUID?
     public var posSoldOut: Bool?
@@ -27,6 +30,8 @@ public struct ShopProductPatch: Codable, Sendable, Hashable {
     public private(set) var clearsCategory = false
     /// "Set to null" for `pos_section_id`.
     public private(set) var clearsSection = false
+    /// "Set to null" for `pack_size` (the server drops the unit with it).
+    public private(set) var clearsPack = false
 
     public init() {}
 
@@ -45,12 +50,21 @@ public struct ShopProductPatch: Codable, Sendable, Hashable {
         clearsSection = id == nil
     }
 
+    /// How the product is packed, or nil for single units (sent as null).
+    public mutating func setPack(_ pack: PackLogic.Pack?) {
+        packSize = pack?.size
+        packUnit = pack?.unit
+        clearsPack = pack == nil
+    }
+
     enum CodingKeys: String, CodingKey, CaseIterable {
         case active
         case categoryId = "category_id"
         case kind
         case nameEn = "name_en"
         case nameHe = "name_he"
+        case packSize = "pack_size"
+        case packUnit = "pack_unit"
         case photoIds = "photo_ids"
         case posSectionId = "pos_section_id"
         case posSoldOut = "pos_sold_out"
@@ -76,6 +90,9 @@ extension ShopProductPatch {
         unitHe = try c.decodeIfPresent(String.self, forKey: .unitHe)
         clearsCategory = c.contains(.categoryId) && categoryId == nil
         clearsSection = c.contains(.posSectionId) && posSectionId == nil
+        packSize = try c.decodeIfPresent(Int.self, forKey: .packSize)
+        packUnit = try c.decodeIfPresent(String.self, forKey: .packUnit)
+        clearsPack = c.contains(.packSize) && packSize == nil
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -89,6 +106,12 @@ extension ShopProductPatch {
         try c.encodeIfPresent(kind, forKey: .kind)
         try c.encodeIfPresent(nameEn, forKey: .nameEn)
         try c.encodeIfPresent(nameHe, forKey: .nameHe)
+        if let packSize {
+            try c.encode(packSize, forKey: .packSize)
+            try c.encodeIfPresent(packUnit, forKey: .packUnit)
+        } else if clearsPack {
+            try c.encodeNil(forKey: .packSize)
+        }
         try c.encodeIfPresent(photoIds, forKey: .photoIds)
         if let posSectionId {
             try c.encode(posSectionId, forKey: .posSectionId)

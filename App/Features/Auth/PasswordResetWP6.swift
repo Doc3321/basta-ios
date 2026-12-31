@@ -34,6 +34,7 @@ private struct PasswordResetHost: View {
                 case .done: done
                 }
             }
+            .task { await app.session.loadProviders() }
             .navigationTitle(Text("signIn.forgot.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -70,6 +71,7 @@ private struct PasswordResetHost: View {
         AuthPrimaryButton(title: Text("signIn.forgot.submit"), busy: model.busy, enabled: model.canAsk) {
             Task { await model.requestCode() }
         }
+        otherWays
         Button("signIn.forgot.back", action: close)
             .font(.subheadline.weight(.medium))
             .buttonStyle(.borderless)
@@ -100,7 +102,7 @@ private struct PasswordResetHost: View {
             if !withCode {
                 // The emailed link expired or was used: ask again from here.
                 Button("signIn.reset.requestNew") { model.startOver() }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -109,10 +111,19 @@ private struct PasswordResetHost: View {
         }
         if withCode {
             AuthHint(text: Text("signIn.forgot.noCode"))
+            otherWays
             Button("signIn.forgot.startOver") { model.startOver() }
                 .font(.subheadline.weight(.medium))
                 .buttonStyle(.borderless)
                 .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// No verified mobile on the account means no code: Google and Apple open the same account.
+    @ViewBuilder private var otherWays: some View {
+        if app.session.phase == .signedOut, app.session.providers.any {
+            AuthHint(text: Text("signIn.forgot.otherWays"))
+            ProviderButtons(providers: app.session.providers)
         }
     }
 

@@ -132,6 +132,7 @@ public final class QrCheckoutModel {
 
     /// Opens the checkout for the cart (idempotent per `client_uuid`).
     public func start(items: [QrItemIn], branch: UUID?, shift: String?, clientUUID: String = ClientUUID.make("sale")) async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {

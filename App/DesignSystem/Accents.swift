@@ -42,11 +42,11 @@ struct AccentChip: View {
     var size: CGFloat = 32
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.47, weight: .semibold))
+        BrandIcon(symbol)
+            .font(.system(size: size * 0.5, weight: .medium))
             .foregroundStyle(color)
             .frame(width: size, height: size)
-            .background(AccentHue.background(for: color), in: .rect(cornerRadius: size * 0.3))
+            .background(AccentHue.background(for: color), in: .rect(cornerRadius: Radius.sm))
             .accessibilityHidden(true)
     }
 }

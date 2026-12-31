@@ -10,6 +10,8 @@ struct StationReceiptCard: View {
     let model: StationReceiptModel
     /// After a transfer is accepted the station's own numbers change.
     let changed: () -> Void
+    /// "לא הגיע" asks once: the goods may only be late.
+    @State private var declining: StandTransferOut?
 
     private var locale: String { AppLocale.current.rawValue }
 
@@ -24,78 +26,69 @@ struct StationReceiptCard: View {
                             model.notice = nil
                         }
                 }
-                if r.total > 0 { receipt(r) }
                 ForEach(r.incoming) { t in incoming(t) }
+                if r.total > 0 { receipt(r) }
+            }
+            .alert(Text("ws.receipt.declineTitle"), isPresented: Binding(get: { declining != nil }, set: { if !$0 { declining = nil } }),
+                   presenting: declining) { t in
+                Button("control.receipt.decline", role: .destructive) { Task { await model.decline(t) } }
+                Button("ws.receipt.wait", role: .cancel) {}
+            } message: { t in
+                Text("ws.receipt.declineBody \(String(t.quantity)) \(t.product(locale: locale)) \(Place.name(.from, t.fromName, locale: locale))")
             }
         }
     }
 
-    private func receipt(_ r: StationReceiptOut) -> some View {
-        let unit = r.unit(locale: locale)
-        // Already confirmed once and more was added since: only the new lines wait.
-        let addedLater = r.confirmedAt != nil && r.awaitingConfirmation
-        let lines = addedLater ? r.unconfirmed : r.lines
-        return VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: "shippingbox.fill").foregroundStyle(BrandColor.meadow)
-                if addedLater {
-                    Text("control.receipt.added \(r.unconfirmedTotal) \(unit)").font(.headline)
-                } else {
-                    Text("control.receipt.title \(r.total) \(unit)").font(.headline)
+    @ViewBuilder private func receipt(_ r: StationReceiptOut) -> some View {
+        if r.awaitingConfirmation {
+            let unit = r.unit(locale: locale)
+            // Already confirmed once and more was added since: only the new lines wait.
+            let addedLater = r.confirmedAt != nil
+            VStack(alignment: .leading, spacing: Space.s4) {
+                Group {
+                    if addedLater { Text("control.receipt.added \(r.unconfirmedTotal) \(unit)") }
+                    else { Text("control.receipt.title \(r.total) \(unit)") }
                 }
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s3) {
-                    ForEach(lines) { line in
+                .font(.display(24, relativeTo: .title2)).foregroundStyle(BrandColor.ink)
+                .accessibilityAddTraits(.isHeader)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: Space.s3, alignment: .top)], spacing: Space.s3) {
+                    ForEach(addedLater ? r.unconfirmed : r.lines) { line in
                         VStack(spacing: Space.s1) {
                             ProductThumb(name: line.name(locale: locale), path: line.photoUrl, size: 64)
-                                .overlay(alignment: .topTrailing) {
-                                    Text(String(line.quantity))
-                                        .font(.caption.weight(.bold))
-                                        .monospacedDigit()
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(BrandColor.meadow, in: .capsule)
-                                        .foregroundStyle(BrandColor.onMeadow)
-                                        .offset(x: 6, y: -6)
-                                }
-                            Text(line.name(locale: locale))
-                                .font(.caption)
+                            Text(verbatim: String(line.quantity)).font(.display(26, relativeTo: .title2)).monospacedDigit()
                                 .foregroundStyle(BrandColor.ink)
-                                .lineLimit(1)
-                                .frame(maxWidth: 76)
+                            Text(verbatim: line.name(locale: locale)).font(.sans(13, relativeTo: .footnote))
+                                .foregroundStyle(BrandColor.ink)
+                                .multilineTextAlignment(.center)
                         }
+                        .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .combine)
                     }
                 }
-                .padding(.vertical, Space.s2)
-                .padding(.horizontal, Space.s1)
-            }
-            if r.awaitingConfirmation {
                 Button {
                     Task { await model.confirm() }
                 } label: {
                     Label(addedLater ? LocalizedStringKey("control.receipt.confirmAdded") : LocalizedStringKey("control.receipt.confirm"),
-                          systemImage: "checkmark.circle.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                          icon: "checkmark.circle")
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.busy)
-            } else if let at = r.confirmedAt {
-                Label("control.receipt.confirmed \(fmt.clock(at))", systemImage: "checkmark.seal")
-                    .font(.footnote)
-                    .foregroundStyle(BrandColor.success)
             }
+            .padding(Space.s4)
+            .background(BrandColor.meadowSoft.opacity(0.4), in: .rect(cornerRadius: Radius.lg))
+            .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.meadow.opacity(0.3), lineWidth: 1))
+        } else if let at = r.confirmedAt {
+            Label("control.receipt.confirmed \(fmt.clock(at))", icon: "checkmark.circle")
+                .font(.sansSemibold(13, relativeTo: .footnote))
+                .foregroundStyle(BrandColor.meadowStrong)
         }
-        .padding(Space.s4)
-        .background(r.awaitingConfirmation ? BrandColor.meadowSoft : BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
     }
 
     private func incoming(_ t: StandTransferOut) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            Text("control.receipt.incomingTitle").font(.headline)
+            Label("control.receipt.incomingTitle", icon: "truck.box").font(.sansBold(16)).foregroundStyle(BrandColor.meadowStrong)
             HStack(spacing: Space.s3) {
                 ProductThumb(name: t.product(locale: locale), path: t.photoUrl, size: 56)
                 Text("control.receipt.incomingLine \(t.quantity) \(t.product(locale: locale)) \(Place.name(.from, t.fromName, locale: locale))")
@@ -111,18 +104,20 @@ struct StationReceiptCard: View {
                 } label: {
                     Text("control.receipt.accept").frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 Button(role: .destructive) {
-                    Task { await model.decline(t) }
+                    declining = t
                 } label: {
                     Text("control.receipt.decline").frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
             .disabled(model.busy)
         }
         .padding(Space.s4)
-        .background(BrandColor.hay, in: .rect(cornerRadius: Radius.lg))
+        .background(BrandColor.meadowSoft.opacity(0.4), in: .rect(cornerRadius: Radius.lg))
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.meadow.opacity(0.3), lineWidth: 1))
     }
 
     private func noticeText(_ n: StationReceiptModel.Notice) -> LocalizedStringResource {

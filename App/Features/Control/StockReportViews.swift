@@ -152,19 +152,19 @@ private struct StockReportRow: View {
                     } label: {
                         HStack(spacing: Space.s1) {
                             if model.deciding == r.id { ProgressView() }
-                            Label("stock.reports.approve", systemImage: "checkmark")
+                            Label("stock.reports.approve", icon: "checkmark")
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.meadow)
                     Button {
                         Task { await model.decide(r, approve: false) }
                     } label: {
-                        Label("stock.reports.reject", systemImage: "xmark")
+                        Label("stock.reports.reject", icon: "xmark")
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .disabled(model.deciding != nil)
                 Text("stock.reports.hint").font(.caption).foregroundStyle(BrandColor.inkMuted)
@@ -192,33 +192,6 @@ struct StockReportsActionRow: View {
                     try? await Task.sleep(for: .seconds(60))
                 }
             }
-    }
-}
-
-/// "דיווחי מלאי" as a More row, with the number waiting.
-struct StockReportsMoreLabel: View {
-    @Environment(AppModel.self) private var app
-    @State private var model: StockReportsModel?
-
-    var body: some View {
-        HStack {
-            Label("stock.reports.title", systemImage: "checklist")
-            Spacer()
-            if let n = model?.pendingCount, n > 0 {
-                Text(String(n))
-                    .font(.caption.weight(.bold))
-                    .monospacedDigit()
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 1)
-                    .background(BrandColor.gallop, in: .capsule)
-                    .foregroundStyle(BrandColor.onGallop)
-                    .accessibilityLabel(Text("stock.reports.waiting \(n)"))
-            }
-        }
-        .task {
-            if model == nil { model = StockReportsModel(api: app.api) }
-            await model?.loadPendingCount()
-        }
     }
 }
 

@@ -101,7 +101,7 @@ public enum FormNumber {
     public static func hoursToMinutes(_ text: String) -> Int? {
         let t = Bidi.strip(text).trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
         if t.isEmpty { return 0 }
-        guard let h = Double(t), h >= 0, h.isFinite else { return nil }
+        guard let h = Double(t), h >= 0, h <= 1_000 else { return nil }
         return Int((h * 60).rounded())
     }
 

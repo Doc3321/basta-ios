@@ -30,11 +30,9 @@ struct NotificationPrefsView: View {
     let isOwner: Bool
 
     var body: some View {
-        Form {
+        SitePage(title: Text("notifications.prefs.title")) {
             if model.notice {
                 NoticeBanner(text: "notifications.prefs.saved")
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                     .task {
                         try? await Task.sleep(for: .seconds(3))
                         model.notice = false
@@ -42,25 +40,21 @@ struct NotificationPrefsView: View {
             }
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load(withDigest: isOwner) } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
             }
-            if model.saved != nil {
-                channels
-                number
-                quiet
-                extras
-            }
-            if isOwner, let rules = model.rules {
-                digest(rules)
-            } else if isOwner, let problem = model.rulesProblem {
-                Section { ProblemBanner(error: problem) }
+            SiteSections {
+                if model.saved != nil {
+                    channels
+                    number
+                    quiet
+                    extras
+                }
+                if isOwner, let rules = model.rules {
+                    digest(rules)
+                } else if isOwner, let problem = model.rulesProblem {
+                    Section { ProblemBanner(error: problem).sitePlain() }
+                }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("notifications.prefs.title"))
-        .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if model.saved == nil && model.problem == nil { ProgressView() }
         }
@@ -79,7 +73,7 @@ struct NotificationPrefsView: View {
 
     private var channels: some View {
         Section {
-            Label("notifications.prefs.bell", systemImage: "bell")
+            Label("notifications.prefs.bell", icon: "bell")
                 .foregroundStyle(BrandColor.inkMuted)
             ForEach(NotificationPrefsLogic.channels, id: \.self) { c in
                 Toggle(isOn: Binding(get: { model.channel(c) }, set: { model.setChannel(c, $0) })) {
@@ -90,12 +84,13 @@ struct NotificationPrefsView: View {
                     }
                 }
             }
-            Picker("notifications.prefs.minSeverity", selection: Binding(
-                get: { model.draft.minSeverity ?? "info" },
-                set: { model.draft.minSeverity = $0 })) {
-                ForEach(NotificationPrefsLogic.severities, id: \.self) { s in
-                    Text(Self.severityName(s)).tag(s)
-                }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("notifications.prefs.minSeverity").font(.sansSemibold(14, relativeTo: .footnote))
+                    .accessibilityHidden(true)
+                SiteSegments(label: "notifications.prefs.minSeverity", value: Binding(
+                    get: { model.draft.minSeverity ?? "info" },
+                    set: { model.draft.minSeverity = $0 }),
+                    options: NotificationPrefsLogic.severities.map { ($0, Self.severityName($0)) })
             }
         } header: {
             Text("notifications.prefs.channels")
@@ -112,8 +107,9 @@ struct NotificationPrefsView: View {
                 .keyboardType(.phonePad)
                 .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
+                .fieldStyle()
             if NotificationPrefsLogic.needsNumber(model.draft) {
-                Label("notifications.prefs.needsNumber", systemImage: "exclamationmark.circle")
+                Label("notifications.prefs.needsNumber", icon: "exclamationmark.circle")
                     .font(.footnote)
                     .foregroundStyle(BrandColor.warning)
             }
@@ -190,12 +186,12 @@ struct NotificationPrefsView: View {
                 Task { await model.preview() }
             } label: {
                 HStack(spacing: Space.s2) {
-                    if model.busy == .preview { ProgressView().controlSize(.small) } else { Image(systemName: "eye") }
+                    if model.busy == .preview { ProgressView().controlSize(.small) } else { BrandIcon("eye") }
                     Text("notifications.prefs.digestPreview")
                 }
                 .frame(minHeight: 36)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(model.busy != nil)
             if let problem = model.rulesProblem { ProblemBanner(error: problem) }
             if let d = model.digest {
@@ -264,12 +260,12 @@ struct SettingsSaveBar: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!enabled || busy)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }

@@ -89,13 +89,19 @@ public struct ExtractionOut: Codable, Sendable, Hashable {
     /// The payment time printed on the confirmation.
     public let paidAt: Date?
     public let provider: String?
+    /// Who the money was sent to, as printed.
+    public let recipientName: String?
+    public let recipientPhone: String?
     public let reference: String?
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case amountAgorot = "amount_agorot"
         case confidence
         case paidAt = "paid_at"
-        case provider, reference
+        case provider
+        case recipientName = "recipient_name"
+        case recipientPhone = "recipient_phone"
+        case reference
     }
 }
 
@@ -152,6 +158,7 @@ public struct ProofOut: Codable, Sendable, Hashable, Identifiable {
     public let review: ProofReview?
     public let soldAt: Date?
     public var status: ProofStatus
+    public let workerId: UUID?
     public let workerName: String?
 
     enum CodingKeys: String, CodingKey, CaseIterable {
@@ -166,6 +173,7 @@ public struct ProofOut: Codable, Sendable, Hashable, Identifiable {
         case reasons, review
         case soldAt = "sold_at"
         case status
+        case workerId = "worker_id"
         case workerName = "worker_name"
     }
 }
@@ -282,14 +290,19 @@ public struct BulkReviewIn: Codable, Sendable, Hashable {
     /// needs_review | flagged | queue
     public let status: String?
     public let note: String?
+    public let branchId: UUID?
 
-    public init(decision: ProofReview? = .approved, status: String?, note: String?) {
+    public init(decision: ProofReview? = .approved, status: String?, note: String?, branchId: UUID? = nil) {
+        self.branchId = branchId
         self.decision = decision
         self.status = status
         self.note = note
     }
 
-    enum CodingKeys: String, CodingKey, CaseIterable { case decision, status, note }
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case decision, status, note
+        case branchId = "branch_id"
+    }
 }
 
 /// spec: BulkReviewOut

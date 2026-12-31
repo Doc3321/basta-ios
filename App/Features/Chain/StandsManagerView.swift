@@ -46,77 +46,70 @@ struct StandsManagerView: View {
     private var canStock: Bool { app.session.capabilities.ops || app.session.capabilities.supply }
 
     var body: some View {
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if !model.loaded {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 160)
-                    .listRowBackground(Color.clear)
-            } else if model.stands.isEmpty {
-                EmptyState(title: "stand.manage.emptyTitle", message: "stand.manage.emptyBody", symbol: "storefront")
-                    .listRowBackground(Color.clear)
-            }
-            if !model.stands.isEmpty {
-                Section {
-                    ForEach(model.stands) { stand in
-                        Button { editing = .stand(stand) } label: { StandManagerRow(stand: stand) }
-                            .buttonStyle(.plain)
-                            .swipeActions(edge: .leading) {
-                                if canStock, stand.active != false {
-                                    Button { supplyFor = stand.id } label: {
-                                        Label("control.standSupply.manage", systemImage: "shippingbox")
-                                    }
-                                    .tint(BrandColor.meadow)
-                                }
-                            }
-                            .contextMenu {
-                                if canStock, stand.active != false {
-                                    Button { supplyFor = stand.id } label: {
-                                        Label("control.standSupply.manage", systemImage: "shippingbox")
-                                    }
-                                }
-                            }
-                    }
-                } footer: {
-                    Text("stand.manage.hint")
+        SitePage(title: Text("hub.stands")) {
+            SiteSections {
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
                 }
-            }
-            if !model.archived.isEmpty {
-                Section {
-                    DisclosureGroup {
-                        ForEach(model.archived) { stand in
-                            HStack(spacing: Space.s3) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(stand.name).font(.body.weight(.semibold)).foregroundStyle(BrandColor.ink)
-                                    if let city = stand.city { Text(city).font(.footnote).foregroundStyle(BrandColor.inkMuted) }
+                if !model.loaded {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                        .sitePlain()
+                } else if model.stands.isEmpty {
+                    EmptyState(title: "stand.manage.emptyTitle", message: "stand.manage.emptyBody", symbol: "storefront")
+                        .sitePlain()
+                }
+                if !model.stands.isEmpty {
+                    Section {
+                        ForEach(model.stands) { stand in
+                            HStack(spacing: Space.s2) {
+                                Button { editing = .stand(stand) } label: { StandManagerRow(stand: stand) }
+                                    .buttonStyle(.plain)
+                                if canStock, stand.active != false {
+                                    Button { supplyFor = stand.id } label: { BrandIcon("shippingbox").frame(minWidth: 44, minHeight: 44) }
+                                        .buttonStyle(.plain)
+                                        .foregroundStyle(BrandColor.meadow)
+                                        .accessibilityLabel(Text("control.standSupply.manage"))
                                 }
-                                Spacer(minLength: Space.s2)
-                                Button("stand.manage.restore") {
-                                    Task { await model.restore(stand.id) }
-                                }
-                                .buttonStyle(.glass)
-                                .controlSize(.small)
-                                .disabled(model.busy)
                             }
-                            .frame(minHeight: 52)
                         }
-                    } label: {
-                        Label {
-                            Text("stand.manage.archived \(model.archived.count)")
-                        } icon: {
-                            Image(systemName: "archivebox")
-                        }
+                    } footer: {
+                        Text("stand.manage.hint")
                     }
-                } footer: {
-                    Text("stand.manage.archivedHint")
+                }
+                if !model.archived.isEmpty {
+                    Section {
+                        DisclosureGroup {
+                            ForEach(model.archived) { stand in
+                                HStack(spacing: Space.s3) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(stand.name).font(.body.weight(.semibold)).foregroundStyle(BrandColor.ink)
+                                        if let city = stand.city { Text(city).font(.footnote).foregroundStyle(BrandColor.inkMuted) }
+                                    }
+                                    Spacer(minLength: Space.s2)
+                                    Button("stand.manage.restore") {
+                                        Task { await model.restore(stand.id) }
+                                    }
+                                    .buttonStyle(.brandSecondary)
+                                    .controlSize(.small)
+                                    .disabled(model.busy)
+                                }
+                                .frame(minHeight: 52)
+                            }
+                        } label: {
+                            Label {
+                                Text("stand.manage.archived \(model.archived.count)")
+                            } icon: {
+                                BrandIcon("archivebox")
+                            }
+                        }
+                    } footer: {
+                        Text("stand.manage.archivedHint")
+                    }
                 }
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.stands"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("stand.manage.add", systemImage: "plus") { editing = .new }
@@ -134,7 +127,7 @@ struct StandsManagerView: View {
         .overlay(alignment: .bottom) {
             if let stand = archivedToast {
                 HStack(spacing: Space.s3) {
-                    Image(systemName: "archivebox").foregroundStyle(BrandColor.inkMuted).accessibilityHidden(true)
+                    BrandIcon("archivebox").foregroundStyle(BrandColor.inkMuted).accessibilityHidden(true)
                     Text("stand.manage.archivedToast \(stand.name)")
                         .font(.subheadline)
                         .foregroundStyle(BrandColor.ink)
@@ -149,7 +142,7 @@ struct StandsManagerView: View {
                 }
                 .padding(.horizontal, Space.s4)
                 .frame(minHeight: 52)
-                .glassEffect(.regular, in: .capsule)
+                .brandSurface(.regular, in: .capsule)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s4)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -281,12 +274,13 @@ struct StandSheet: View {
                         Button(role: .destructive) {
                             confirmDelete = true
                         } label: {
-                            Label("stand.manage.delete", systemImage: "trash").frame(maxWidth: .infinity, minHeight: 44)
+                            Label("stand.manage.delete", icon: "trash").frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .disabled(model.busy)
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(stand.map { Text(verbatim: $0.name) } ?? Text("stand.manage.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -80,6 +80,7 @@ struct ReplaceWorkerSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.replace.title \(name) \(branchName)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -103,11 +104,11 @@ struct ReplaceWorkerSheet: View {
                     } label: {
                         HStack {
                             if model.busy { ProgressView().controlSize(.small) }
-                            Label("control.replace.save", systemImage: "arrow.left.arrow.right")
+                            Label("control.replace.save", icon: "arrow.left.arrow.right")
                         }
                         .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(!model.canSave)
                     .padding(Space.s4)
                 }
@@ -173,7 +174,7 @@ struct WorkerAccessSection: View {
     private var pin: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack {
-                Label("control.access.pin", systemImage: "key.fill")
+                Label("control.access.pin", icon: "key.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BrandColor.ink)
                 Spacer()
@@ -196,7 +197,7 @@ struct WorkerAccessSection: View {
                 } label: {
                     Text("control.access.pinSave").frame(minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(!model.pinReady)
             }
             Text("control.access.pinHint")
@@ -234,7 +235,7 @@ struct WorkerAccessSection: View {
                     Text(model.hasLogin ? LocalizedStringKey("control.access.updateLogin") : LocalizedStringKey("control.access.grant"))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .tint(BrandColor.meadow)
                 .disabled(model.busy || !model.hasPhone)
                 if model.hasLogin {
@@ -243,7 +244,7 @@ struct WorkerAccessSection: View {
                     } label: {
                         Text("control.access.revoke").frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.busy)
                 }
             }

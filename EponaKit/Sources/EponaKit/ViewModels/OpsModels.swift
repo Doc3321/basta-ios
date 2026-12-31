@@ -51,6 +51,7 @@ public final class OpsModel {
     /// Approve all (`quantity` = asked), part, or decline (0).
     @discardableResult
     public func decide(_ request: SupplyRequestOut, quantity: Int, note: String? = nil) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -66,8 +67,33 @@ public final class OpsModel {
 
     // MARK: closes
 
-    public func loadCloses(day: LocalDate? = nil) async {
-        do { closes = try await api.send(API.listCloses(day: day)) } catch { problem = APIError.from(error) }
+    /// The day on the screen; nil = today, by the server's clock.
+    public private(set) var closesDay: LocalDate?
+    public private(set) var closesLoaded = false
+
+    public func loadCloses() async {
+        let day = closesDay
+        do {
+            let rows = try await api.send(API.listCloses(day: day))
+            // Another day was picked meanwhile: its own answer is on the way.
+            guard day == closesDay else { return }
+            closes = rows
+            closesLoaded = true
+            if !stationsOpen { problem = nil }
+        } catch {
+            guard day == closesDay else { return }
+            problem = APIError.from(error)
+        }
+    }
+
+    public func showCloses(day: LocalDate?) async {
+        guard day != closesDay else { return }
+        closesDay = day
+        closes = []
+        closesLoaded = false
+        stationsOpen = false
+        problem = nil
+        await loadCloses()
     }
 
     /// Station closes waiting for the branch close, per branch.
@@ -78,12 +104,20 @@ public final class OpsModel {
     /// employees haven't closed (`stationsOpen`).
     @discardableResult
     public func closeBranch(_ branch: UUID, force: Bool = false, clientUUID: String = ClientUUID.make("bclose")) async -> CloseOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
+        // The day on the screen, never today's by default: yesterday's list closes yesterday.
+        let shown = closesDay
+        let day = closes.first { $0.branchId == branch }?.day ?? shown
         do {
-            let out = try await api.send(API.closeBranchDay(BranchCloseIn(branchId: branch, clientUuid: clientUUID, force: force)))
+            let out = try await api.send(API.closeBranchDay(BranchCloseIn(branchId: branch, clientUuid: clientUUID, force: force, day: day)))
             stationsOpen = false
-            closes.insert(out, at: 0)
+            problem = nil
+            if shown == closesDay {
+                closes.removeAll { $0.id == out.id || ($0.scope == "branch" && $0.branchId == out.branchId) }
+                closes.insert(out, at: 0)
+            }
             return out
         } catch {
             let failure = APIError.from(error)
@@ -95,6 +129,7 @@ public final class OpsModel {
 
     @discardableResult
     public func approve(_ close: CloseOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -110,6 +145,7 @@ public final class OpsModel {
     /// Reopens a closed day so the stand can sell again (`ops:manage`, audited, reason needed).
     @discardableResult
     public func reopen(_ close: CloseOut, reason: String) async -> Bool {
+        guard !busy else { return false }
         let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             problem = .invalidInput
@@ -132,27 +168,68 @@ public final class OpsModel {
 
     public private(set) var rankings: StallLeaderboardOut?
     public var rankingsPeriod: StallPeriod = .week
+    /// One stand's table; nil: all of them.
+    public var rankingsBranch: UUID?
+    public private(set) var rankingsStands: [BranchOut] = []
 
     public func loadRankings() async {
-        do { rankings = try await api.send(API.getOpsLeaderboard(period: rankingsPeriod)) } catch { problem = APIError.from(error) }
+        let asked = (rankingsPeriod, rankingsBranch)
+        do {
+            let out = try await api.send(API.getOpsLeaderboard(period: asked.0, branch: asked.1))
+            guard asked == (rankingsPeriod, rankingsBranch) else { return }
+            rankings = out
+            problem = nil
+        } catch {
+            guard asked == (rankingsPeriod, rankingsBranch) else { return }
+            problem = APIError.from(error)
+        }
+        if rankingsStands.isEmpty, let list = try? await api.send(API.listShopBranches()) {
+            rankingsStands = list.filter { $0.archivedAt == nil }
+        }
     }
 
     // MARK: payment proofs
 
+    /// The site's filters over the list.
+    public enum ProofFilter: String, Sendable, CaseIterable, Hashable {
+        case queue, flagged, needsReview = "needs_review", awaitingPhoto = "awaiting_photo", reviewed, all
+    }
+
+    public private(set) var proofFilter: ProofFilter = .queue
+    public private(set) var proofBranch: UUID?
+    public private(set) var proofsLoaded = false
+
     public func loadProofs() async {
+        let (filter, branch) = (proofFilter, proofBranch)
         do {
-            async let list = api.send(API.listPaymentProofs())
+            async let list = api.send(API.listPaymentProofs(status: filter.rawValue, branch: branch))
             async let summary = api.send(API.getPaymentProofSummary())
-            proofs = try await list
-            proofSummary = try await summary
+            let (rows, counts) = try await (list, summary)
+            proofSummary = counts
+            guard filter == proofFilter, branch == proofBranch else { return }
+            proofs = rows
+            proofsLoaded = true
+            problem = nil
         } catch {
+            guard filter == proofFilter, branch == proofBranch else { return }
             problem = APIError.from(error)
         }
     }
 
-    /// The doubtful ones first (flagged, then needs review), newest first within each.
+    public func showProofs(_ filter: ProofFilter, branch: UUID?) async {
+        guard filter != proofFilter || branch != proofBranch else { return }
+        proofFilter = filter
+        proofBranch = branch
+        proofs = []
+        proofsLoaded = false
+        await loadProofs()
+    }
+
+    /// The queue: the doubtful ones first (flagged, then needs review), newest first within each.
+    /// The other lists as the server orders them.
     public var reviewQueue: [ProofOut] {
-        proofs.filter { $0.review == nil && ($0.status == .flagged || $0.status == .needsReview) }
+        guard proofFilter == .queue else { return proofs }
+        return proofs.filter { $0.review == nil && ($0.status == .flagged || $0.status == .needsReview) }
             .sorted { ($0.status == .flagged ? 0 : 1, $1.createdAt) < ($1.status == .flagged ? 0 : 1, $0.createdAt) }
     }
 
@@ -165,12 +242,17 @@ public final class OpsModel {
 
     @discardableResult
     public func review(_ proof: UUID, decision: ProofReview, note: String?) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
             let out = try await api.send(API.reviewPaymentProof(proof, ReviewIn(decision: decision, note: note?.isEmpty == true ? nil : note)))
-            proofs.removeAll { $0.id == out.id }
-            proofSummary = try? await api.send(API.getPaymentProofSummary())
+            if proofFilter == .queue {
+                proofs.removeAll { $0.id == out.id }
+                if let counts = try? await api.send(API.getPaymentProofSummary()) { proofSummary = counts }
+            } else {
+                await loadProofs()
+            }
             return true
         } catch {
             problem = APIError.from(error)
@@ -181,6 +263,7 @@ public final class OpsModel {
     /// Applies the current approval rules to the waiting receipts (from what was read, nothing
     /// charged), batch by batch; returns how many were approved, nil on a problem.
     public func recheckProofs() async -> Int? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         var after: UUID?
@@ -202,12 +285,13 @@ public final class OpsModel {
     /// Approves every waiting receipt in a status (`needs_review` or `flagged`), batch by batch;
     /// returns how many, nil on a problem.
     public func approveAllProofs(status: String, note: String?) async -> Int? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         var total = 0
         do {
             while true {
-                let out = try await api.send(API.reviewPaymentProofsBulk(BulkReviewIn(status: status, note: note?.isEmpty == true ? nil : note)))
+                let out = try await api.send(API.reviewPaymentProofsBulk(BulkReviewIn(status: status, note: note?.isEmpty == true ? nil : note, branchId: proofBranch)))
                 total += out.updated
                 if out.remaining == 0 || out.updated == 0 { break }
             }
@@ -222,7 +306,13 @@ public final class OpsModel {
     // MARK: live totals
 
     public func loadTotals() async {
-        do { totals = try await api.send(API.getPaymentLiveTotals()) } catch { problem = APIError.from(error) }
+        let branch = proofBranch
+        do {
+            let out = try await api.send(API.getPaymentLiveTotals(branch: branch))
+            if branch == proofBranch { totals = out }
+        } catch {
+            if branch == proofBranch { problem = APIError.from(error) }
+        }
     }
 
     /// Recorded + gateway per method, for the totals card (largest first).

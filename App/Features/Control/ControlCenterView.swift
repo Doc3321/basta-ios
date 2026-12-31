@@ -26,6 +26,16 @@ struct ControlCenterContent: View {
     @State private var showSold = false
     /// "עוד נתונים": the secondary tiles, the map, the latest alerts and the tills.
     @State private var moreOpen = false
+    @State private var allStands = false
+    @State private var allActions = false
+    /// Counts "רענון" taps that worked, for the short confirmation.
+    @State private var refreshed = 0
+    @State private var showRefreshed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// As many as the site lists before "all" / "N more".
+    private static let standsShown = 6
+    private static let actionsShown = 3
     /// A route an action pushes (the links push by value).
     @State private var path: ControlRoute?
 
@@ -54,24 +64,31 @@ struct ControlCenterContent: View {
                             model.notice = nil
                         }
                 }
+                // The website's home, in its order: header, the day's buttons, what is unusual today,
+                // the money, the units, the leading stand, the stands live, what needs a hand.
+                header(model.control)
+                dayButtons
+                if showRefreshed {
+                    NoticeBanner(text: "home.refreshed")
+                        .task(id: refreshed) {
+                            try? await Task.sleep(for: .seconds(3))
+                            if !Task.isCancelled { showRefreshed = false }
+                        }
+                }
                 if let c = model.control {
-                    // Read top-down like the web's home: the day's two buttons, the weather,
-                    // what needs a hand now, the money, the stands; the rest folds away.
-                    if app.session.capabilities.isOwner, c.demoLoaded == true {
-                        DemoChip { await model.load() }
-                    }
-                    header(c)
                     if let closed = c.dayClosed { DayClosedBanner(closed: closed) }
-                    dayButtons
+                    if c.scoped {
+                        Text("control.scoped").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                    }
                     ActiveHoursBanner()
                     if let line = scope.factors.factors.flatMap({ WeatherLine.of($0, on: c.day) }) {
                         WeatherChip(line: line)
                     }
-                    // The web's order: money in, by method, the day's numbers, the stands, then what
-                    // needs a hand now.
                     hero(c)
                     methods(c)
                     moneyTiles(c)
+                    unitTiles(c)
+                    lead(c)
                     stands(c)
                     actions(c, proxy: proxy)
                     if !c.pendingTransfers.isEmpty {
@@ -83,32 +100,16 @@ struct ControlCenterContent: View {
                         canAct: app.session.capabilities.supply || app.session.capabilities.manageOps
                     ) { suggestion = $0 }
                     if quickLinks { links }
-                    // The AI helper and today's likely mistakes, before the folded extras (the web's order).
                     CopilotCard { Task { await model.load() } }
-                    DisclosureGroup(isExpanded: $moreOpen) {
-                        VStack(alignment: .leading, spacing: Space.s4) {
-                            forecast(c)
-                            moreTiles(c)
-                            map(c)
-                            recentAlerts
-                            tills(c)
-                        }
-                        .padding(.top, Space.s2)
-                    } label: {
-                        Text("control.moreData")
-                            .font(.headline)
-                            .foregroundStyle(BrandColor.ink)
-                            .frame(minHeight: 44)
-                    }
-                    .padding(.horizontal, Space.s3)
-                    .padding(.vertical, Space.s1)
-                    .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+                    moreData(c)
                     DecisionsStrip(model: scope.decisions)
                 } else if model.loading || model.problem == nil {
                     ControlSkeleton()
                 }
             }
         }
+        .onChange(of: refreshed) { _, _ in showRefreshed = true }
+        .sensoryFeedback(.success, trigger: refreshed)
         .task {
             if !scope.inbox.loaded { await scope.inbox.load() }
             // The weather line (hidden without a provider or the permission to read it).
@@ -154,102 +155,94 @@ struct ControlCenterContent: View {
 
     // MARK: header
 
-    /// "יום ב׳, 5 באוקטובר 2026 · עודכן 13:59" under the large title.
-    private func header(_ c: ControlOut) -> some View {
-        HStack(spacing: Space.s2) {
-            LiveDot()
-            Text(verbatim: fmt.longDay(c.day))
-                .lineLimit(1)
-            Text(verbatim: "·")
-            Text("control.updated \(fmt.clock(c.asOf))")
-                .lineLimit(1)
-            if c.scoped {
+    /// `.cc-hhead`: the title, the day, the last update and the sample-data chip on one side,
+    /// "רענון" and the bell on the other.
+    private func header(_ c: ControlOut?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                titles(c)
                 Spacer(minLength: Space.s2)
-                Text("control.scoped")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(BrandColor.ink)
-                    .padding(.horizontal, Space.s2)
-                    .padding(.vertical, 2)
-                    .background(BrandColor.surfaceSunken, in: .capsule)
+                headerButtons
+            }
+            VStack(alignment: .leading, spacing: Space.s3) {
+                titles(c)
+                headerButtons
             }
         }
-        .font(.footnote)
-        .foregroundStyle(BrandColor.inkMuted)
-        .accessibilityElement(children: .combine)
+        .padding(.top, Space.s4)
     }
 
-    // MARK: the forecast
+    private var headerButtons: some View {
+        HStack(spacing: Space.s2) {
+            RefreshPill { await refresh() }
+            BellButton(round: true)
+        }
+    }
 
-    /// The forecast on a gentle brand gradient (the accent at a low opacity over the raised
-    /// surface, so the number keeps full contrast in both themes).
-    private func forecast(_ c: ControlOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                HStack(spacing: Space.s2) {
-                    AccentChip(symbol: "chart.line.uptrend.xyaxis", color: AccentHue.sun.color, size: 28)
-                    Text("control.forecast")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(BrandColor.ink)
-                }
-                Text(fmt.money(ControlMoney.whole(c.forecastAgorot)))
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .monospacedDigit()
+    private func titles(_ c: ControlOut?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("control.title")
+                .font(.display(28, relativeTo: .title))
+                .foregroundStyle(BrandColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let c {
+                Text(verbatim: fmt.weekdayDate(c.day))
+                    .font(.sansSemibold(15, relativeTo: .subheadline))
                     .foregroundStyle(BrandColor.ink)
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if let pct = model.forecastChangePct {
-                    Label {
-                        Text("control.forecastVs \(Bidi.ltr(NumberText.signed(Double(pct), locale: fmt.locale, maxFraction: 0) + "%")) \(fmt.weekdayName(c.day))")
-                    } icon: {
-                        Image(systemName: pct >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(BrandColor.inkMuted)
-                } else {
-                    Text(c.forecastBasis == "stock" ? "control.forecastFromStock" : "control.forecastHint")
-                        .font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                HStack(spacing: 6) {
+                    Circle().fill(BrandColor.meadow).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text("home.updated \(fmt.clock(c.asOf))")
+                }
+                .font(.sans(13, relativeTo: .caption))
+                .foregroundStyle(BrandColor.inkMuted)
+                if app.session.capabilities.isOwner, c.demoLoaded == true {
+                    DemoChip { await model.load() }.padding(.top, 2)
                 }
             }
         }
-        .padding(Space.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
-            RoundedRectangle(cornerRadius: Radius.lg).fill(AccentHue.sun.soft.opacity(0.45))
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// Everything on the home again, from the server (nothing is sent or reset).
+    private func refresh() async {
+        await model.load()
+        await scope.inbox.load()
+        if app.session.capabilities.chain {
+            await scope.chain.load()
+            await scope.factors.load()
         }
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(AccentHue.sun.color.opacity(0.18), lineWidth: 1))
-        .accessibilityElement(children: .combine)
+        if model.problem == nil { refreshed += 1 }
     }
 
     // MARK: the numbers
 
-    /// "הכנסה בפועל היום": the big number on the brand gradient (meadow into sky, `.cc-fc`).
+    /// `.cc-hero`: "הכנסה בפועל היום", the big number on meadow into sky.
     private func hero(_ c: ControlOut) -> some View {
-        VStack(spacing: Space.s2) {
-            Text("control.actualToday")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(BrandColor.ink)
-            Text(verbatim: fmt.money(ControlMoney.whole(model.actualAgorot)))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
+        VStack(alignment: .leading, spacing: Space.s1) {
+            HStack(spacing: Space.s1) {
+                Text("control.actualToday").font(.sansSemibold(15, relativeTo: .subheadline))
+                InfoTip("home.actualInfo")
+            }
+            .foregroundStyle(BrandColor.ink)
+            Text(verbatim: fmt.whole(model.actualAgorot))
+                .font(.display(44, relativeTo: .largeTitle))
                 .monospacedDigit()
                 .foregroundStyle(BrandColor.ink)
                 .contentTransition(.numericText())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             if c.heldAgorot > 0 {
-                Label {
-                    Text("control.heldShort \(fmt.money(ControlMoney.whole(c.heldAgorot)))")
-                } icon: {
-                    Image(systemName: "clock")
+                HStack(spacing: 6) {
+                    BrandIcon("clock").font(.sans(13))
+                    Text("home.heldVerify \(fmt.whole(c.heldAgorot))")
                 }
-                .font(.footnote.weight(.medium))
+                .font(.sansSemibold(14, relativeTo: .footnote))
                 .foregroundStyle(BrandColor.inkMuted)
             }
         }
         .padding(.vertical, Space.s6)
         .padding(.horizontal, Space.s4)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
             RoundedRectangle(cornerRadius: Radius.lg).fill(LinearGradient(
@@ -257,185 +250,230 @@ struct ControlCenterContent: View {
                 startPoint: .topLeading, endPoint: .bottomTrailing))
         }
         .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(AccentHue.meadow.color.opacity(0.18), lineWidth: 1))
-        .accessibilityElement(children: .combine)
     }
 
-    /// Cash, Bit and PayBox side by side: confirmed money, what waits for its photo check under it.
+    private static let mainMethods = ["cash", "bit", "paybox"]
+
+    /// `.cc-methods`: cash, Bit and PayBox side by side; any other method in a line under them.
     @ViewBuilder
     private func methods(_ c: ControlOut) -> some View {
-        if let confirmed = c.confirmedByMethod {
-            HStack(alignment: .top, spacing: Space.s2) {
-                ForEach(["cash", "bit", "paybox"], id: \.self) { method in
-                    let held = c.heldByMethod?[method] ?? 0
-                    VStack(alignment: .leading, spacing: Space.s2) {
-                        PaymentMark(method: method, compact: true)
-                        Text(verbatim: fmt.money(ControlMoney.whole(confirmed[method] ?? 0)))
-                            .font(.headline)
-                            .monospacedDigit()
-                            .foregroundStyle(BrandColor.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        if held > 0 {
-                            Label {
-                                Text(verbatim: fmt.money(ControlMoney.whole(held)))
-                            } icon: {
-                                Image(systemName: "clock")
-                            }
-                            .font(.caption)
-                            .foregroundStyle(BrandColor.inkMuted)
-                            .accessibilityLabel(Text("control.heldShort \(fmt.money(ControlMoney.whole(held)))"))
-                        }
-                    }
-                    .padding(Space.s3)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                    .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
-                    .accessibilityElement(children: .combine)
+        let confirmed = c.confirmedByMethod ?? [:]
+        let others = confirmed.filter { !Self.mainMethods.contains($0.key) && $0.value != 0 }.sorted { $0.key < $1.key }
+        VStack(alignment: .leading, spacing: Space.s2) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: Space.s2)) : AnyLayout(HStackLayout(spacing: Space.s2))
+            layout {
+                ForEach(Self.mainMethods, id: \.self) { m in
+                    HomeMethodCard(method: m, amount: confirmed[m] ?? 0, held: c.heldByMethod?[m] ?? 0)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            if !others.isEmpty {
+                HStack(spacing: Space.s2) {
+                    Text("home.otherMethods")
+                    ForEach(others, id: \.key) { m, amount in
+                        PaymentMark(method: m, compact: true)
+                        Text(verbatim: fmt.whole(amount)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                    }
+                }
+                .font(.sans(13, relativeTo: .caption))
+                .foregroundStyle(BrandColor.inkMuted)
+            }
         }
     }
 
-    /// The four tiles in the web's colours: expected (meadow) · value left (lilac), active stands
-    /// (sky) · people at work (sun). Equal heights per row (`Grid`).
+    /// Expected and the stock's value left; stands and people at work.
+    @ViewBuilder
     private func moneyTiles(_ c: ControlOut) -> some View {
         let unit = c.thresholds.unit(locale: locale)
         let units = c.allocatedUnits ?? 0
         let active = c.standsActive ?? 0
-        return Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-            GridRow {
-                StatTile(
-                    value: fmt.money(ControlMoney.whole(model.expectedAgorot)),
-                    label: Text("control.expected"),
-                    detail: units > 0 ? Text("control.expectedSub \(units) \(unit)") : Text("control.expectedNone"),
-                    hue: .meadow, symbol: "target")
-                Button {
-                    showLeft = true
-                } label: {
-                    StatTile(
-                        value: fmt.money(ControlMoney.whole(c.remainingValueAgorot ?? 0)),
-                        label: Text("control.remaining"),
-                        detail: Text("control.remainingTap"),
-                        hue: .lilac, symbol: "wallet.bifold")
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("control.remainingTap"))
+        HomePair {
+            HomeTile(hue: .meadow, symbol: "target", label: Text("home.expectedShort"), info: "home.expectedInfo",
+                     value: fmt.whole(model.expectedAgorot),
+                     sub: units > 0 ? Text("home.expectedSub \(fmt.count(units)) \(unit)") : Text("control.expectedNone"))
+            Button { showLeft = true } label: {
+                HomeTile(hue: .lilac, symbol: "wallet.bifold", label: Text("home.remainingValue"),
+                         value: fmt.whole(c.remainingValueAgorot ?? 0), sub: Text("control.remainingTap"))
             }
-            GridRow {
-                StatTile(
-                    value: Bidi.ltr("\(active) / \(c.standsTotal ?? c.stands.count)"),
-                    label: Text("control.standsActive"),
-                    detail: active > 0 ? Text("control.standsActiveSub") : Text("control.standsActiveNone"),
-                    hue: .sky, symbol: "storefront")
-                Button { path = .employees } label: {
-                    StatTile(
-                        value: String(c.workersActive),
-                        label: Text("control.active"),
-                        detail: Text("control.activeDetail"),
-                        hue: .sun, symbol: "person.2")
-                }
-                .buttonStyle(.plain)
+            .buttonStyle(.plain)
+        }
+        HomePair {
+            HomeTile(hue: .sky, symbol: "storefront", label: Text("control.standsActive"),
+                     value: Bidi.ltr("\(active) / \(c.standsTotal ?? c.stands.count)"),
+                     sub: active > 0 ? Text("control.standsActiveSub") : Text("control.standsActiveNone"))
+            Button { path = .employees } label: {
+                HomeTile(hue: .sun, symbol: "person.2", label: Text("control.active"),
+                         value: fmt.count(c.workersActive), sub: Text("control.activeDetail"))
             }
+            .buttonStyle(.plain)
         }
     }
 
-    /// Under "עוד נתונים": how the expected is computed, value and bunches left, the top stand
-    /// and who's on shift.
-    private func moreTiles(_ c: ControlOut) -> some View {
-        let unit = c.thresholds.unit(locale: locale)
-        return Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-            GridRow {
-                ExpectedBreakdownView(lines: c.expectedLines ?? [], unit: unit)
-                    .gridCellColumns(2)
-            }
-            GridRow {
-                StatTile(
-                    value: String(c.bunchesLeft),
-                    label: Text("control.leftLabel \(unit)"),
-                    detail: c.bunchesSupplied > 0 ? Text("control.ofSupplied \(c.bunchesSupplied)") : Text("control.status.none"),
-                    hue: .rose, symbol: "camera.macro")
-                StatTile(
-                    value: c.topStand.map { fmt.money(ControlMoney.whole($0.salesAgorot)) } ?? "—",
-                    label: c.topStand.map { Text(verbatim: $0.name) } ?? Text("control.topNone"),
-                    detail: Text("control.top"),
-                    hue: .meadow, symbol: "trophy")
-            }
-            if let groups = c.inventory?.byUnit, groups.count > 1 {
-                // Strawberry boxes and bunches apart: one line per counting word.
-                GridRow {
+    /// `.cc-units`: the units left and sold, with the opening and the additions under them. More
+    /// than one counting word (bunches, strawberry boxes): a pair per word, never one sum.
+    @ViewBuilder
+    private func unitTiles(_ c: ControlOut) -> some View {
+        let groups = c.inventory?.byUnit ?? []
+        if groups.count > 1 {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                ForEach(groups) { g in
+                    let word = g.unit(locale: locale)
                     VStack(alignment: .leading, spacing: Space.s1) {
-                        ForEach(groups) { g in
-                            Text("control.unitTotals \(g.unit(locale: AppLocale.current.rawValue)) \(g.sold ?? 0) \(g.supplied ?? 0) \(g.left ?? 0)")
-                                .font(.subheadline).monospacedDigit()
+                        unitPair(word: word, left: g.left ?? 0, sold: g.sold ?? 0,
+                                 sub: Text("home.unitsOutOf \(fmt.count(g.supplied ?? 0)) \(word)"))
+                        unitLine(Text("home.unitsLine \(fmt.count(g.opening ?? 0)) \(fmt.count(g.added ?? 0)) \(word)"))
+                        if let removed = g.removed, removed > 0 {
+                            unitLine(Text("home.unitsRemoved \(fmt.count(removed)) \(word)"))
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Space.s3)
-                    .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
-                    .gridCellColumns(2)
                 }
             }
-            GridRow {
-                // "מה נמכר היום": each product sold, in its own word (strawberries apart).
-                Button { showSold = true } label: {
-                    Label("control.soldOpen", systemImage: "chart.bar")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 48)
+        } else {
+            let word = c.thresholds.unit(locale: locale)
+            let inv = c.inventory
+            let sales = c.salesCount
+            VStack(alignment: .leading, spacing: Space.s1) {
+                unitPair(word: word, left: inv?.left ?? c.bunchesLeft,
+                         sold: inv?.sold ?? max(0, c.bunchesSupplied - c.bunchesLeft),
+                         sub: sales > 0
+                            ? Text("home.soldSub \(fmt.count(sales)) \(fmt.whole(model.actualAgorot / sales))")
+                            : Text("control.salesNone"),
+                         info: "home.unitsLeftInfo")
+                if let inv {
+                    unitLine(Text("home.unitsLine \(fmt.count(inv.opening ?? 0)) \(fmt.count(inv.added ?? 0)) \(word)"))
+                    if let removed = inv.removed, removed > 0 {
+                        unitLine(Text("home.unitsRemoved \(fmt.count(removed)) \(word)"))
+                    }
+                    if let moved = inv.movedNet, moved != 0 {
+                        unitLine(Text("home.unitsMoved \(fmt.signedCount(moved)) \(word)"))
+                    }
+                    if let gap = inv.unaccounted, gap != 0 {
+                        HStack(spacing: 6) {
+                            BrandIcon("exclamationmark.circle").foregroundStyle(BrandColor.warning)
+                            Text("home.unitsGap \(fmt.count(abs(gap))) \(word)").foregroundStyle(BrandColor.ink)
+                        }
+                        .font(.sansSemibold(13, relativeTo: .caption))
+                        .padding(.horizontal, Space.s1)
+                    }
                 }
-                .buttonStyle(.glass)
-                .gridCellColumns(2)
             }
         }
     }
 
-    /// The day's two buttons where an owner looks first: open the day (`supply:manage`) and
-    /// close the day (whoever sees the money, like the web's home and employees screen).
+    private func unitPair(word: String, left: Int, sold: Int, sub: Text, info: LocalizedStringResource? = nil) -> some View {
+        HomePair {
+            HomeTile(hue: .rose, symbol: "camera.macro", label: Text("home.unitsLeft \(word)"), info: info,
+                     value: fmt.count(left))
+            Button { showSold = true } label: {
+                HomeTile(hue: .meadow, symbol: "receipt", label: Text("home.unitsSold \(word)"),
+                         value: fmt.count(sold), sub: sub)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.bottom, Space.s1)
+    }
+
+    private func unitLine(_ text: Text) -> some View {
+        text
+            .font(.sans(13, relativeTo: .caption))
+            .monospacedDigit()
+            .foregroundStyle(BrandColor.inkMuted)
+            .padding(.horizontal, Space.s1)
+    }
+
+    @ViewBuilder
+    private func lead(_ c: ControlOut) -> some View {
+        let card = HomeLeadCard(top: c.topStand, unit: c.thresholds.unit(locale: locale))
+        if let top = c.topStand, app.session.capabilities.chain {
+            NavigationLink(value: ControlRoute.stand(top.branchId)) { card }.buttonStyle(.plain)
+        } else {
+            card
+        }
+    }
+
+    /// "עוד נתונים": how the expected is computed, the map, the latest alerts and the tills.
+    private func moreData(_ c: ControlOut) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.snappy(duration: 0.2)) { moreOpen.toggle() } } label: {
+                HStack {
+                    Text("control.moreData").font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
+                    Spacer()
+                    BrandIcon("chevron.down").foregroundStyle(BrandColor.inkMuted)
+                        .rotationEffect(.degrees(moreOpen ? 180 : 0))
+                }
+                .padding(.horizontal, Space.s4)
+                .frame(minHeight: 52)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(moreOpen ? "home.open" : "home.closed"))
+            if moreOpen {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    ExpectedBreakdownView(lines: c.expectedLines ?? [], unit: c.thresholds.unit(locale: locale))
+                    map(c)
+                    recentAlerts
+                    tills(c)
+                }
+                .padding(.horizontal, Space.s3)
+                .padding(.bottom, Space.s4)
+            }
+        }
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+    }
+
+    /// `.cc-daybtns`: open the day across the whole width; closing it and moving stock between
+    /// stands half each (a lone one takes the row).
     @ViewBuilder
     private var dayButtons: some View {
         let caps = app.session.capabilities
-        if caps.supply || caps.profit || caps.manageOps {
+        let moves = caps.supply || caps.manageOps
+        if caps.supply || caps.profit || moves {
             VStack(spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
                 if caps.supply {
                     NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
-                        Label("control.openDay", systemImage: "shippingbox.and.arrow.backward")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 48)
+                        dayLabel("control.openDay", "shippingbox.and.arrow.backward")
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                 }
-                if caps.profit {
-                    NavigationLink(value: ControlRoute.dayEnd) {
-                        Label("control.dayEnd", systemImage: "checkmark.seal")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.glass)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.s2) { otherDayButtons(caps, moves: moves) }
+                    VStack(spacing: Space.s2) { otherDayButtons(caps, moves: moves) }
                 }
-            }
-            // A manager moves bouquets between stands whenever they choose (manual transfer).
-            if caps.supply || caps.manageOps {
-                NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
-                    Label("control.manualTransfer", systemImage: "arrow.left.arrow.right")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.glass)
-            }
             }
         }
+    }
+
+    @ViewBuilder
+    private func otherDayButtons(_ caps: Capabilities, moves: Bool) -> some View {
+        if caps.profit {
+            NavigationLink(value: ControlRoute.dayEnd) { dayLabel("control.dayEnd", "checkmark.seal") }
+                .buttonStyle(.brandSecondary)
+        }
+        if moves {
+            NavigationLink(value: ControlRoute.manualTransfer(from: nil, to: nil)) {
+                dayLabel("control.manualTransfer", "arrow.left.arrow.right")
+            }
+            .buttonStyle(.brandSecondary)
+        }
+    }
+
+    private func dayLabel(_ title: LocalizedStringKey, _ icon: String) -> some View {
+        Label(title, icon: icon)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 44)
     }
 
     /// Branch managers' layout (no Employees / Stock tabs): the everyday link to the team.
     private var links: some View {
         HStack(spacing: Space.s2) {
             NavigationLink(value: ControlRoute.employees) {
-                Label("control.allEmployees", systemImage: "person.2")
+                Label("control.allEmployees", icon: "person.2")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
         }
     }
 
@@ -445,15 +483,11 @@ struct ControlCenterContent: View {
     private func map(_ c: ControlOut) -> some View {
         let points = StandPoints.join(c.stands, scope.chain.today?.branches ?? [])
         if !points.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                HStack {
-                    Text("control.mapTitle").sectionTitle()
-                    Spacer()
-                    if app.session.capabilities.chain {
-                        NavigationLink(value: ControlRoute.map) { Text("action.seeAll") }
-                            .font(.subheadline.weight(.medium))
-                    }
+            HomeSection(title: "control.mapTitle", trailing: {
+                if app.session.capabilities.chain {
+                    NavigationLink(value: ControlRoute.map) { Text("home.allAlerts") }.buttonStyle(.brandGhost).controlSize(.small)
                 }
+            }) {
                 StandMapCard(points: points) { id in
                     if app.session.capabilities.chain { path = .stand(id) }
                 }
@@ -465,26 +499,30 @@ struct ControlCenterContent: View {
 
     private func actions(_ c: ControlOut, proxy: ScrollViewProxy) -> some View {
         // Kinds this build doesn't know yet are left out (one tap each needs a known target).
-        let shown = Array(c.actions.filter { $0.kind != .unknown }.prefix(5))
-        return VStack(alignment: .leading, spacing: Space.s2) {
-            Text("control.actionsTitle").sectionTitle()
-            if shown.isEmpty {
-                Label("control.actionsNone", systemImage: "checkmark.seal")
-                    .font(.subheadline)
+        let known = c.actions.filter { $0.kind != .unknown }
+        let shown = allActions ? known : Array(known.prefix(Self.actionsShown))
+        return HomeSection(title: "control.actionsTitle") {
+            if known.isEmpty {
+                Text("control.actionsNone")
+                    .font(.sansSemibold(15, relativeTo: .subheadline))
                     .foregroundStyle(BrandColor.inkMuted)
-                    .padding(.vertical, Space.s2)
+                    .padding(.vertical, Space.s1)
             } else {
                 VStack(spacing: 0) {
                     ForEach(shown) { a in
-                        ControlActionRow(action: a, unit: c.thresholds.unit(locale: locale), busy: model.busy,
-                                         suggestion: c.suggestion(for: a)) {
+                        ControlActionRow(action: a, unit: c.thresholds.unit(locale: locale), busy: model.busy) {
                             run(a, in: c, proxy: proxy)
                         }
-                        if a.id != shown.last?.id { Divider().padding(.leading, Space.s12) }
+                        if a.id != shown.last?.id { Divider().overlay(BrandColor.line) }
                     }
                 }
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+            }
+            if known.count > Self.actionsShown {
+                Button { withAnimation(.snappy(duration: 0.2)) { allActions.toggle() } } label: {
+                    if allActions { Text("home.actionsLess") } else { Text("home.actionsMore \(fmt.count(known.count - Self.actionsShown))") }
+                }
+                .buttonStyle(.brandGhost)
+                .controlSize(.small)
             }
         }
     }
@@ -540,89 +578,78 @@ struct ControlCenterContent: View {
     private var recentAlerts: some View {
         let items = Array(scope.inbox.items.prefix(3))
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                HStack {
-                    Text("control.recentAlerts").sectionTitle()
-                    Spacer()
-                    Button("action.seeAll") { bell = true }
-                        .font(.subheadline.weight(.medium))
-                }
+            HomeSection(title: "control.recentAlerts", trailing: {
+                Button("home.allAlerts") { bell = true }.buttonStyle(.brandGhost).controlSize(.small)
+            }) {
                 VStack(spacing: 0) {
                     ForEach(items) { item in
                         Button { bell = true } label: { RecentAlertRow(item: item) }
                             .buttonStyle(.plain)
-                        if item.id != items.last?.id { Divider().padding(.leading, Space.s8) }
+                        if item.id != items.last?.id { Divider().overlay(BrandColor.line) }
                     }
                 }
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
             }
         }
     }
 
     // MARK: stands
 
+    @ViewBuilder
     private func stands(_ c: ControlOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text("control.standsTitle").sectionTitle()
-            if c.nothingHandedOut {
-                // Empty state with its one action.
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Text("control.emptyTitle").font(.headline).foregroundStyle(BrandColor.ink)
-                    Text("control.emptyBody").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    if app.session.capabilities.supply {
-                        NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
-                            Text("control.openDay").frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.glassProminent)
-                    }
+        if c.nothingHandedOut, c.stands.isEmpty {
+            // Empty state with its one action.
+            VStack(spacing: Space.s2) {
+                AccentChip(symbol: "storefront", color: BrandColor.tintMeadowInk, size: 48)
+                Text("control.emptyTitle").font(.title3).foregroundStyle(BrandColor.ink)
+                Text("control.emptyBody").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                if app.session.capabilities.supply {
+                    NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) { Text("control.openDay") }
+                        .buttonStyle(.brandPrimary)
+                        .padding(.top, Space.s2)
                 }
-                .padding(Space.s4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
-            } else {
-                let unit = c.thresholds.unit(locale: locale)
-                let rows = model.stands
-                VStack(spacing: 0) {
-                    ForEach(rows) { s in
-                        standRow(s, unit: unit)
-                        if s.id != rows.last?.id { Divider().padding(.leading, Space.s8) }
-                    }
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .brandSection()
+        } else {
+            let t = c.thresholds
+            let unit = t.unit(locale: locale)
+            let all = model.stands
+            let rows = allStands ? all : Array(all.prefix(Self.standsShown))
+            HomeSection(title: "home.liveTitle",
+                        info: "home.standsInfo \(String(t.greenPct)) \(String(t.redPct)) \(String(t.redUnits)) \(unit)",
+                        live: true) {
+                VStack(spacing: Space.s2) {
+                    ForEach(rows) { s in standRow(s) }
                 }
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
-                Text("control.standsInfo \(c.thresholds.greenPct) \(c.thresholds.redPct) \(c.thresholds.redUnits) \(unit)")
-                    .font(.caption)
-                    .foregroundStyle(BrandColor.inkMuted)
+                if all.count > Self.standsShown {
+                    Button { withAnimation(.snappy(duration: 0.2)) { allStands.toggle() } } label: {
+                        if allStands { Text("home.standsLess") } else { Text("home.standsAll \(fmt.count(all.count))") }
+                    }
+                    .buttonStyle(.brandGhost)
+                    .controlSize(.small)
+                }
             }
         }
     }
 
     @ViewBuilder
-    private func standRow(_ s: ControlStandOut, unit: String) -> some View {
-        let row = ControlStandRow(stand: s, unit: unit)
+    private func standRow(_ s: ControlStandOut) -> some View {
         if app.session.capabilities.chain {
-            NavigationLink(value: ControlRoute.stand(s.branchId)) { row }.buttonStyle(.plain)
+            NavigationLink(value: ControlRoute.stand(s.branchId)) { LiveStandCard(stand: s) }.buttonStyle(.plain)
         } else {
-            row
+            LiveStandCard(stand: s)
         }
     }
 
     // MARK: transfers waiting for a stand
 
     private func pending(_ c: ControlOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack {
-                Text("control.pendingTitle").sectionTitle()
-                Spacer()
-                NavigationLink(value: ControlRoute.transfers) { Text("action.seeAll") }
-                    .font(.subheadline.weight(.medium))
-            }
+        HomeSection(title: "control.pendingTitle", trailing: {
+            NavigationLink(value: ControlRoute.transfers) { Text("home.allAlerts") }.buttonStyle(.brandGhost).controlSize(.small)
+        }) {
             ForEach(c.pendingTransfers) { t in
-                PendingTransferRow(transfer: t, canCancel: app.session.capabilities.supply, busy: model.busy) {
-                    Task { await model.cancel(t) }
-                }
+                NavigationLink(value: ControlRoute.transfers) { PendingTransferLine(transfer: t) }.buttonStyle(.plain)
             }
         }
     }
@@ -630,20 +657,25 @@ struct ControlCenterContent: View {
     // MARK: tills
 
     private func tills(_ c: ControlOut) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text("control.tills").sectionTitle()
+        HomeSection(title: "control.tills", info: "home.tillsInfo") {
             TillGrid(till: c.till)
-            Label {
-                if c.discountsAgorot > 0 {
-                    Text("control.discounts \(fmt.money(ControlMoney.whole(c.discountsAgorot)))")
-                } else {
-                    Text("control.discountsNone")
+            NavigationLink { DiscountsReportScreen() } label: {
+                HStack(spacing: 6) {
+                    BrandIcon("percent")
+                    Group {
+                        if c.discountsAgorot > 0 {
+                            Text("control.discounts \(fmt.whole(c.discountsAgorot))")
+                        } else {
+                            Text("control.discountsNone")
+                        }
+                    }
+                    .underline()
                 }
-            } icon: {
-                Image(systemName: "percent")
+                .font(.sansSemibold(14, relativeTo: .footnote))
+                .foregroundStyle(BrandColor.meadowStrong)
+                .frame(minHeight: 44)
             }
-            .font(.footnote)
-            .foregroundStyle(BrandColor.inkMuted)
+            .buttonStyle(.plain)
         }
     }
 }
@@ -667,7 +699,7 @@ struct StatTile: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text(verbatim: value)
-                    .font(.system(.title2, design: .rounded).weight(.bold))
+                    .font(.sansBold(22, relativeTo: .title2).weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(BrandColor.ink)
                     .contentTransition(.numericText())
@@ -744,10 +776,9 @@ struct RecentAlertRow: View {
 struct ControlSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
-            Text(verbatim: "יום ב׳, 5 באוקטובר · 13:59").font(.footnote)
             Card {
                 Text(verbatim: "צפי הכנסה היום").font(.subheadline)
-                Text(verbatim: "₪12,480").font(.system(.largeTitle, design: .rounded).weight(.bold))
+                Text(verbatim: "₪12,480").font(.display(32, relativeTo: .largeTitle))
                 Text(verbatim: "לפי הקצב עד עכשיו").font(.footnote)
             }
             Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
@@ -767,101 +798,41 @@ struct ControlSkeleton: View {
     }
 }
 
-/// One stand: dot, name, "12 מתוך 34 זרים", who is on shift. Red first (the list's order).
-struct ControlStandRow: View {
-    @Environment(\.fmt) private var fmt
-    let stand: ControlStandOut
-    let unit: String
-
-    var body: some View {
-        HStack(spacing: Space.s3) {
-            StatusDot(status: stand.status)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(stand.name).font(.body.weight(.semibold)).foregroundStyle(BrandColor.ink)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Group {
-                    if stand.workers.isEmpty {
-                        Text("control.nobody")
-                    } else {
-                        Text(stand.workers.joined(separator: ", "))
-                    }
-                }
-                .font(.footnote)
-                .foregroundStyle(BrandColor.inkMuted)
-                .lineLimit(1)
-                if let expected = stand.expectedAgorot, expected > 0 {
-                    Text("control.standMoney \(fmt.money(ControlMoney.whole(expected))) \(fmt.money(ControlMoney.whole(stand.actualAgorot ?? 0)))")
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(BrandColor.inkMuted)
-                        .lineLimit(1)
-                }
-                if let soon = stand.soonest {
-                    HStack(spacing: Space.s1) {
-                        Text(soon.name(locale: AppLocale.current.rawValue))
-                            .foregroundStyle(BrandColor.ink)
-                        EtaLabel(minutes: soon.etaMin, at: soon.etaAt, confidence: soon.confidence)
-                    }
-                    .font(.caption)
-                    .lineLimit(1)
-                }
-            }
-            Spacer(minLength: Space.s2)
-            StockFraction(left: stand.left, supplied: stand.supplied, unit: unit)
-                .font(.subheadline)
-                .foregroundStyle(BrandColor.ink)
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .frame(minHeight: 48)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// One thing to do now: what, in a line, and the one tap that does it.
 struct ControlActionRow: View {
     @Environment(\.fmt) private var fmt
     let action: ControlActionOut
     let unit: String
     let busy: Bool
-    /// For a transfer: the suggestion it points at (the server's sentence, "המלצה חכמה", pace).
-    var suggestion: StandTransferSuggestionOut? = nil
     let go: () -> Void
 
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            // The kind's own colour in a chip; the exception's colour stays on the thin edge.
-            AccentChip(symbol: symbol, color: kindColor, size: 32)
-            VStack(alignment: .leading, spacing: Space.s1) {
-                if let suggestion {
-                    SmartTransferTags(suggestion: suggestion)
-                    Text(suggestion.sentence(locale: locale))
-                } else if let sentence = action.sentence(locale: locale) {
-                    // The server's line, from the numbers only.
-                    Text(verbatim: sentence)
-                } else {
-                    text
-                }
+        HStack(alignment: .top, spacing: Space.s3) {
+            BrandIcon(symbol)
+                .font(.sans(17))
+                .foregroundStyle(kindColor)
+                .frame(width: 36, height: 36)
+                .background(AccentHue.background(for: kindColor), in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.s2) {
+                // The server's line, from the numbers only; else the same words from its facts.
+                (action.sentence(locale: locale).map { Text(verbatim: $0) } ?? text)
+                    .font(.sansSemibold(15, relativeTo: .subheadline))
+                    .foregroundStyle(BrandColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(action: go) { Text(button).frame(minWidth: 60) }
+                    .buttonStyle(.brandSecondary)
+                    .controlSize(.small)
+                    .disabled(busy)
             }
-            .font(.subheadline)
-            .foregroundStyle(BrandColor.ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: go) {
-                Text(button).font(.subheadline.weight(.semibold)).frame(minHeight: 32)
-            }
-            .buttonStyle(.glass)
-            .disabled(busy)
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, Space.s3)
+        .padding(.leading, Space.s3)
         .padding(.vertical, Space.s3)
-        .overlay(alignment: .leading) {
-            // A thin edge in the exception's colour (red / orange); never the only signal.
-            Rectangle().fill(tone.color).frame(width: 3).padding(.vertical, Space.s2)
-        }
+        // The exception's colour on a thin edge; never the only signal.
+        .overlay(alignment: .leading) { tone.color.frame(width: 3) }
     }
 
     /// A decorative colour per kind, as on the web (`tints.ts::actionTint`). A proof is a problem.
@@ -974,6 +945,28 @@ struct ControlActionRow: View {
     }
 }
 
+/// `.cc-pending__row`: "2 זר חמניות מתל אביב לנתניה", and that it waits for the other stand.
+/// Cancelling is on the transfers' own screen, one tap away.
+private struct PendingTransferLine: View {
+    let transfer: StandTransferOut
+
+    private var locale: String { AppLocale.current.rawValue }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            BrandIcon("arrow.left.arrow.right").font(.sans(16)).foregroundStyle(BrandColor.inkMuted)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("control.pendingLine \(transfer.quantity) \(transfer.product(locale: locale)) \(Place.name(.from, transfer.fromName, locale: locale)) \(Place.name(.to, transfer.toName, locale: locale))")
+                    .font(.sansSemibold(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.ink)
+                Text("control.pendingWaiting").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// "3 גרברות ממחנה 80 ל-BIG · מחכה שהתחנה תאשר שהגיע", with cancel for `supply:manage`.
 struct PendingTransferRow: View {
     let transfer: StandTransferOut
@@ -999,7 +992,7 @@ struct PendingTransferRow: View {
             Spacer(minLength: 0)
             if canCancel && transfer.status == .pending {
                 Button("control.transfer.cancel", role: .destructive, action: cancel)
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
                     .disabled(busy)
             }
@@ -1065,6 +1058,7 @@ struct SoldTodaySheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.soldTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1091,7 +1085,7 @@ struct RemainingSheet: View {
             List {
                 Section {
                     Text(fmt.money(ControlMoney.whole(control.remainingValueAgorot ?? 0)))
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(.display(32, relativeTo: .largeTitle))
                         .monospacedDigit()
                         .foregroundStyle(BrandColor.ink)
                 } footer: {
@@ -1135,6 +1129,7 @@ struct RemainingSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.leftTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1171,17 +1166,18 @@ struct WeatherChip: View {
 
     var body: some View {
         HStack(spacing: Space.s2) {
-            Image(systemName: symbol)
+            BrandIcon(symbol)
             Text(title)
             if let temp = line.temp {
-                Text(verbatim: "· " + Bidi.ltr("\(temp)°"))
+                Text(verbatim: "·")
+                Text(verbatim: Bidi.ltr("\(temp)°"))
             }
             if let pct = line.pct {
                 Text(verbatim: "·")
                 Text("control.weather.effect \(Bidi.ltr(NumberText.signed(Double(pct), locale: fmt.locale, maxFraction: 0) + "%"))")
             }
         }
-        .font(.subheadline.weight(.semibold))
+        .font(.sansSemibold(14, relativeTo: .footnote))
         .foregroundStyle(BrandColor.tintSkyInk)
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s1)

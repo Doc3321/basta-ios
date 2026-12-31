@@ -31,10 +31,10 @@ struct ForecastApplySection: View {
                 Button {
                     confirming = .all
                 } label: {
-                    Label("forecast.apply.all", systemImage: "shippingbox.and.arrow.backward")
+                    Label("forecast.apply.all", icon: "shippingbox.and.arrow.backward")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model?.busy ?? true)
                 if branches.count > 1 {
                     Picker("forecast.apply.branch", selection: Binding(
@@ -82,7 +82,7 @@ struct ForecastApplySection: View {
                     Text("forecast.apply.working").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 }
             } else if let n = model.updated {
-                Label("forecast.apply.done \(n)", systemImage: "checkmark.circle.fill")
+                Label("forecast.apply.done \(n)", icon: "checkmark.circle.fill")
                     .font(.footnote)
                     .foregroundStyle(BrandColor.success)
             }
@@ -187,6 +187,7 @@ struct BriefingSettingsSheet: View {
             }
             .disabled(!model.draft.enabled)
         }
+        .siteGround()
     }
 
     private func timeBinding(_ minutes: Binding<Int>) -> Binding<Date> {

@@ -23,7 +23,7 @@ struct StarPicker: View {
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(n <= stars ? .regular.tint(BrandColor.gallopSoft).interactive() : .regular.interactive(),
+                    .brandSurface(n <= stars ? .regular.tint(BrandColor.gallopSoft).interactive() : .regular.interactive(),
                                  in: .circle)
                     .accessibilityIdentifier("rating.star.\(n)")
                     .accessibilityLabel(Text("rating.stars \(n)"))
@@ -57,8 +57,7 @@ struct RatingCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button("rating.card.notNow", systemImage: "xmark") { app.rating.cardDismissed() }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
+                    .buttonStyle(.brandRound)
                     .controlSize(.small)
             }
             StarPicker(stars: $stars, size: 30) { picked in
@@ -71,7 +70,7 @@ struct RatingCard: View {
         }
         .padding(Space.s4)
         .frame(maxWidth: 440)
-        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .brandSurface(.regular, in: .rect(cornerRadius: 28))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, sizeClass == .compact ? 76 : Space.s6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -105,7 +104,7 @@ struct RatingSheet: View {
                         thanks
                     } else {
                         VStack(spacing: Space.s2) {
-                            Image(systemName: "storefront")
+                            BrandIcon("storefront")
                                 .font(.system(size: 34, weight: .semibold))
                                 .foregroundStyle(app.theme.accent)
                                 .accessibilityHidden(true)
@@ -151,7 +150,7 @@ struct RatingSheet: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(sending)
                     .padding(.horizontal, Space.s6)
                     .padding(.bottom, Space.s3)

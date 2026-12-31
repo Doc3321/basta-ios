@@ -25,6 +25,7 @@ struct MakeOwnerSheet: View {
                     Section { ProblemBanner(error: problem) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.workerAdmin.ownerTitle \(model.name)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,7 +89,7 @@ struct MakeOwnerSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .tint(BrandColor.meadow)
             .disabled(model.busy)
             .listRowBackground(Color.clear)
@@ -136,7 +137,7 @@ struct MakeOwnerSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .tint(BrandColor.meadow)
             .disabled(!model.canVerify)
             .listRowBackground(Color.clear)
@@ -176,7 +177,7 @@ struct MakeOwnerSheet: View {
                     .textSelection(.enabled)
                 if let url = URL(string: link) {
                     ShareLink(item: url) {
-                        Label("control.invite.share", systemImage: "square.and.arrow.up")
+                        Label("control.invite.share", icon: "square.and.arrow.up")
                     }
                 }
                 Button {
@@ -235,12 +236,12 @@ struct ArchivedWorkersSheet: View {
                                         if model.busyID == w.id {
                                             ProgressView()
                                         } else {
-                                            Image(systemName: "arrow.uturn.backward")
+                                            BrandIcon("arrow.uturn.backward")
                                         }
                                         Text("control.workerAdmin.restore")
                                     }
                                 }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                                 .controlSize(.small)
                                 .tint(BrandColor.meadow)
                                 .disabled(model.busyID != nil)
@@ -254,6 +255,7 @@ struct ArchivedWorkersSheet: View {
                     Text("control.workerAdmin.archiveHint")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.workerAdmin.archiveTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -276,7 +278,7 @@ struct NoticeBannerText: View {
         Label {
             text
         } icon: {
-            Image(systemName: "checkmark.circle.fill")
+            BrandIcon("checkmark.circle.fill")
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(BrandColor.ink)

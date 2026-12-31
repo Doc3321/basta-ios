@@ -15,7 +15,7 @@ struct BusinessPlanLink: View {
                 NavigationLink {
                     BusinessPlanScreen()
                 } label: {
-                    Label("plan.title", systemImage: "creditcard")
+                    Label("plan.title", icon: "creditcard")
                 }
                 .accessibilityIdentifier("settings.plan")
             }
@@ -31,7 +31,6 @@ struct BusinessPlanScreen: View {
         Group {
             if let model { BusinessPlanView(model: model) } else { ProgressView() }
         }
-        .navigationTitle(Text("plan.title"))
         .task {
             if model == nil { model = PlanModel(api: app.api, store: app.plans) }
             await model?.load()
@@ -49,7 +48,7 @@ struct BusinessPlanView: View {
     private static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
     var body: some View {
-        Form {
+        SitePage(title: Text("plan.title")) { SiteSections {
             messages
             if let sub = model.subscription, let billing = model.billing {
                 currentSection(sub, billing)
@@ -61,12 +60,9 @@ struct BusinessPlanView: View {
                     accountSection(billing)
                 }
             } else if model.problem == nil {
-                Section { ProgressView().frame(maxWidth: .infinity, minHeight: 160) }
-                    .listRowBackground(Color.clear)
+                ProgressView().frame(maxWidth: .infinity, minHeight: 160).sitePlain()
             }
-        }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
+        } }
         .refreshable { await model.load() }
         .sensoryFeedback(.success, trigger: model.notice) { _, new in new == .bought || new == .restored }
         .manageSubscriptionsSheet(isPresented: $managing)
@@ -86,20 +82,17 @@ struct BusinessPlanView: View {
     @ViewBuilder
     private var messages: some View {
         if let notice = model.notice {
-            Section { NoticeBannerText(text: Text(Self.copy(notice))) }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+            NoticeBannerText(text: Text(Self.copy(notice))).sitePlain()
         }
         if model.unconfirmed != nil {
             Section {
                 Label("plan.unconfirmed", systemImage: "clock.badge.exclamationmark")
                 Button("plan.unconfirmed.retry") { Task { await model.retry() } }
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.busy != nil)
             }
         } else if let problem = model.problem {
-            Section { ProblemBanner(error: problem) { Task { await model.load() } } }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+            ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain()
         }
     }
 
@@ -118,7 +111,7 @@ struct BusinessPlanView: View {
     private func currentSection(_ sub: BusinessSubscriptionOut, _ billing: AppleBillingOut) -> some View {
         Section {
             HStack(spacing: Space.s2) {
-                Text(verbatim: sub.plan.name(.current)).font(.title3.weight(.semibold))
+                Text(verbatim: sub.plan.name(.current)).font(.display(20, relativeTo: .title3)).foregroundStyle(BrandColor.ink)
                 Spacer()
                 if sub.status == "trialing" {
                     ToneBadge(text: Text("plan.status.trial"), tone: .info)
@@ -137,7 +130,7 @@ struct BusinessPlanView: View {
                 if model.isShort, let paid = units.paidFor { shortNote(units, paid: paid) }
             }
             if billing.secondPayment {
-                Label("plan.secondPayment", systemImage: "exclamationmark.triangle.fill")
+                Label("plan.secondPayment", icon: "exclamationmark.triangle.fill")
                     .foregroundStyle(BrandColor.danger)
             }
         } header: {
@@ -181,7 +174,7 @@ struct BusinessPlanView: View {
                 Text("plan.size.full \(paid)")
             }
         } icon: {
-            Image(systemName: "info.circle")
+            BrandIcon("info.circle")
         }
         .accessibilityIdentifier("plan.short")
     }
@@ -194,7 +187,7 @@ struct BusinessPlanView: View {
                 Stepper(value: $model.size, in: sizes) {
                     let n = fmt.number(Double(model.size))
                     Text(units.unit == .barber ? "plan.size.barbers \(n)" : "plan.size.stands \(n)")
-                        .font(.headline)
+                        .font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
                 }
                 .disabled(model.busy != nil)
                 .accessibilityIdentifier("plan.size")
@@ -219,13 +212,13 @@ struct BusinessPlanView: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             // The amount charged stays the most prominent line, also with free days (App Store 3.1.2).
             Text("plan.price.month \(Bidi.ltr(offer.product.displayPrice))")
-                .font(.title2.weight(.bold))
+                .font(.display(24, relativeTo: .title2)).foregroundStyle(BrandColor.ink)
             if offer.product.displayPrice.contains("₪") {  // in Israel the App Store's price has VAT in it
-                Text("plan.size.vat").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                Text("plan.size.vat").font(.sans(14, relativeTo: .subheadline)).foregroundStyle(BrandColor.inkMuted)
             }
             if let days = offer.freeDays, !offer.current {
                 Text("plan.size.free \(fmt.number(Double(days)))")
-                    .font(.subheadline)
+                    .font(.sans(14, relativeTo: .subheadline))
                     .foregroundStyle(BrandColor.inkMuted)
             }
             if offer.current {
@@ -241,7 +234,7 @@ struct BusinessPlanView: View {
     private var storeFailed: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Label("plan.storeFailed", systemImage: "wifi.exclamationmark")
-            Button("action.retry") { Task { await model.loadPrices() } }
+            Button("action.retry") { Task { await model.loadPrices() } }.buttonStyle(.brandSecondary)
         }
     }
 
@@ -254,9 +247,9 @@ struct BusinessPlanView: View {
                     Text(model.billing?.paysWith == .apple ? LocalizedStringKey("plan.switch") : LocalizedStringKey("plan.subscribe"))
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .buttonStyle(.brandPrimary)
         .disabled(model.busy != nil || model.unconfirmed != nil)
     }
 
@@ -290,19 +283,19 @@ struct BusinessPlanView: View {
     private func row(_ offer: PlanModel.Offer) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(spacing: Space.s2) {
-                Text(verbatim: offer.plan.name(.current)).font(.headline)
+                Text(verbatim: offer.plan.name(.current)).font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
                 Spacer()
                 if offer.plan.mostPopular { ToneBadge(text: Text("plan.popular"), tone: .info) }
             }
             // What is charged, and how often: the most prominent line (App Store 3.1.2).
             Text(price(offer.product.displayPrice))
-                .font(.title2.weight(.bold))
+                .font(.display(24, relativeTo: .title2)).foregroundStyle(BrandColor.ink)
             VStack(alignment: .leading, spacing: 2) {
                 if let n = offer.plan.clients { Text("plan.clients \(fmt.number(Double(n)))") }
                 if let n = offer.plan.aiCredits { Text("plan.credits \(fmt.number(Double(n)))") }
                 if let n = offer.plan.staffSeats { Text("plan.seats \(fmt.number(Double(n)))") }
             }
-            .font(.subheadline)
+            .font(.sans(14, relativeTo: .subheadline))
             .foregroundStyle(BrandColor.inkMuted)
             if offer.current {
                 ToneBadge(text: Text("plan.yours"), tone: .success)
@@ -325,7 +318,7 @@ struct BusinessPlanView: View {
                 Task { await model.restore() }
             } label: {
                 HStack {
-                    Label("plan.restore", systemImage: "arrow.clockwise")
+                    Label("plan.restore", icon: "arrow.clockwise")
                     if model.busy == "restore" {
                         Spacer()
                         ProgressView()
@@ -337,6 +330,7 @@ struct BusinessPlanView: View {
         } footer: {
             if billing.paysWith == .apple || billing.secondPayment { Text("plan.manageHint") }
         }
+        .buttonStyle(SiteRowStyle())
     }
 
     private var termsSection: some View {
@@ -346,5 +340,6 @@ struct BusinessPlanView: View {
         } footer: {
             Text("plan.renewal")
         }
+        .buttonStyle(SiteRowStyle())
     }
 }

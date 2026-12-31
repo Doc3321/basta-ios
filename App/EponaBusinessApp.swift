@@ -7,14 +7,18 @@ struct EponaBusinessApp: App {
     @State private var app = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() { BrandType.install() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(app)
                 .environment(app.theme)
                 .environment(\.fmt, app.fmt)
+                .environment(\.font, .body)
                 .environment(\.openURL, InAppBrowser.action)
                 .tint(app.theme.accent)
+                .modifier(AppearanceModifier())
                 // Universal links on the office host (Associated Domains): invites, password
                 // reset, email verification, and office paths for the signed-in app.
                 .onOpenURL { url in app.handle(universalLink: url) }

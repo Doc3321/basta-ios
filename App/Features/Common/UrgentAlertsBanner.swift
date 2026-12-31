@@ -84,7 +84,7 @@ struct UrgentAlertsBanner: View {
             }
             HStack(spacing: Space.s3) {
                 if let branch = alert.branch {
-                    Label { Text(verbatim: branch) } icon: { Image(systemName: "mappin.and.ellipse") }
+                    Label { Text(verbatim: branch) } icon: { BrandIcon("mappin.and.ellipse") }
                 }
                 Text(verbatim: fmt.clock(alert.createdAt))
                     .monospacedDigit()

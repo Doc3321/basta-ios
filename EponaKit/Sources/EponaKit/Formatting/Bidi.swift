@@ -5,11 +5,18 @@ import Foundation
 /// (U+2066 … U+2069) so "−0.06" or "09:30–10:15" never reorder.
 public enum Bidi {
     public static let lri = "\u{2066}"
+    public static let rli = "\u{2067}"
     public static let pdi = "\u{2069}"
     static let marks: Set<Character> = ["\u{200E}", "\u{200F}", "\u{061C}"]
     static let isolates: Set<Character> = ["\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}"]
 
     public static func ltr(_ text: String) -> String { lri + text + pdi }
+
+    /// A Hebrew amount as it reads on the site: the number, then the symbol to its left. One
+    /// right-to-left unit wherever it stands, also inside a left-to-right sum.
+    static func hebrewAmount(_ number: String, _ symbol: String) -> String {
+        rli + ltr(number) + "\u{00A0}" + symbol + pdi
+    }
 
     /// Removes bidi marks and isolates (comparisons, plain-text exports, the share sheet).
     public static func strip(_ text: String) -> String {

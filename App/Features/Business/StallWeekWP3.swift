@@ -47,7 +47,7 @@ struct StallWeekView: View {
                     }
                     if model.overlap {
                         Section {
-                            Label("stallToday.week.overlap", systemImage: "exclamationmark.triangle.fill")
+                            Label("stallToday.week.overlap", icon: "exclamationmark.triangle.fill")
                                 .foregroundStyle(BrandColor.warning)
                         }
                     }
@@ -86,7 +86,7 @@ struct StallWeekView: View {
                 StallPlacesView(model: model)
             } label: {
                 HStack {
-                    Label("stallToday.places.title", systemImage: "mappin.and.ellipse")
+                    Label("stallToday.places.title", icon: "mappin.and.ellipse")
                     Spacer()
                     Text(String(model.places.count)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
                 }
@@ -183,7 +183,7 @@ struct StallSlotRow: View {
             .font(.subheadline)
             .environment(\.timeZone, JerusalemTime.zone)
             if overnight {
-                Label("stallToday.week.overnight", systemImage: "moon.stars")
+                Label("stallToday.week.overnight", icon: "moon.stars")
                     .font(.caption)
                     .foregroundStyle(BrandColor.inkMuted)
             }
@@ -345,6 +345,7 @@ struct StallPlaceSheet: View {
                     TextField("stallToday.places.note", text: $note, prompt: Text("stallToday.places.notePlaceholder"))
                 }
             }
+            .siteGround()
             .navigationTitle(place == nil ? Text("stallToday.places.add") : Text("stallToday.places.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

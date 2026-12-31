@@ -139,6 +139,7 @@ struct ManualDocumentSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
+        .siteGround()
         .navigationTitle(Text("invoices.manual.title"))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(saving)
@@ -194,6 +195,7 @@ struct CreditNoteSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
+        .siteGround()
         .navigationTitle(Text("invoices.credit.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -315,13 +317,13 @@ struct InvoicingSettingsView: View {
             Label {
                 Text("invoices.settings.vat \(percent(r.vatRateBps))")
             } icon: {
-                Image(systemName: "checkmark.shield").foregroundStyle(BrandColor.meadow)
+                BrandIcon("checkmark.shield").foregroundStyle(BrandColor.meadow)
             }
             if let threshold = r.allocationThresholdAgorot {
                 Label {
                     Text("invoices.settings.threshold \(fmt.money(threshold))")
                 } icon: {
-                    Image(systemName: "checkmark.shield").foregroundStyle(BrandColor.meadow)
+                    BrandIcon("checkmark.shield").foregroundStyle(BrandColor.meadow)
                 }
             }
             if let on = r.nextThresholdOn, let amount = r.nextThresholdAgorot {
@@ -453,7 +455,7 @@ private struct InvoicingProviderSection: View {
                     Text("invoices.settings.connect")
                 }
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canConnect)
             Button {
                 Task { await model.runTest() }
@@ -463,11 +465,11 @@ private struct InvoicingProviderSection: View {
                     Text("invoices.settings.test")
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(model.busy != nil)
             if settings.connected {
                 Button("invoices.settings.disconnect", role: .destructive, action: disconnect)
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.busy != nil)
             }
         }
@@ -492,7 +494,7 @@ private struct InvoicingProviderSection: View {
     private func testText(ok: Bool, message: String) -> some View {
         Group {
             if ok {
-                Label("invoices.settings.testOk", systemImage: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                Label("invoices.settings.testOk", icon: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
             } else {
                 Label {
                     Text("invoices.settings.testFailed \(message)")

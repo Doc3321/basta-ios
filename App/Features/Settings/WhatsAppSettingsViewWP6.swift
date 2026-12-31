@@ -37,7 +37,7 @@ private struct WhatsAppSettingsView: View {
     var body: some View {
         Form {
             if model.saveFailed {
-                Label("settings.whatsapp.saveFailed", systemImage: "exclamationmark.triangle.fill")
+                Label("settings.whatsapp.saveFailed", icon: "exclamationmark.triangle.fill")
                     .font(.subheadline)
                     .foregroundStyle(BrandColor.danger)
                     .listRowBackground(Color.clear)
@@ -303,12 +303,13 @@ private struct OwnNumberSheet: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(!model.canConnect)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
             }
+            .siteGround()
             .navigationTitle(Text("settings.whatsapp.dialogTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

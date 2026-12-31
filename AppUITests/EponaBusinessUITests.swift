@@ -85,12 +85,17 @@ final class EponaBusinessUITests: XCTestCase {
     func testSignInForScreenshots() throws {
         let account = try reviewAccount()
         app.launch()
-        if !app.tabBars.firstMatch.waitForExistence(timeout: 8) {
+        if !anyTab.waitForExistence(timeout: 8) {
             signIn(account)
         }
         let later = app.buttons["pushPrimer.later"]
         if later.waitForExistence(timeout: 8) { later.tap() }
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "The tabs did not open after sign-in")
+        XCTAssertTrue(anyTab.waitForExistence(timeout: 10), "The tabs did not open after sign-in")
+    }
+
+    /// "עוד", which every layout has: in the site's bar (`tab.more`) or the system's.
+    private var anyTab: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier == 'tab.more' OR label == 'עוד'")).firstMatch
     }
 
     // MARK: steps
@@ -115,7 +120,7 @@ final class EponaBusinessUITests: XCTestCase {
     private func signIn(_ account: Account) {
         let email = app.textFields["signIn.email"]
         XCTAssertTrue(email.waitForExistence(timeout: 30),
-                      app.tabBars.firstMatch.exists ? "Already signed in: the run needs a fresh simulator (see the command)" : "The sign-in screen did not appear")
+                      anyTab.exists ? "Already signed in: the run needs a fresh simulator (see the command)" : "The sign-in screen did not appear")
         snapshot("1a-sign-in-empty")
         paste(account.email, into: email, what: "the email")
         let password = app.secureTextFields["signIn.password"].exists
@@ -125,7 +130,7 @@ final class EponaBusinessUITests: XCTestCase {
 
         // The second factor: the review account's code comes by "SMS" (fixed, none is sent).
         let code = app.textFields["mfa.code"]
-        let tabs = app.tabBars.firstMatch
+        let tabs = anyTab
         XCTAssertTrue(code.waitForExistence(timeout: 30), "The second-factor screen did not appear (wrong email or password?)")
         let send = app.buttons["mfa.sendCode"]
         if send.waitForExistence(timeout: 3) {
@@ -144,20 +149,21 @@ final class EponaBusinessUITests: XCTestCase {
     }
 
     private func openTill() {
+        if app.buttons["tab.sale"].exists { app.buttons["tab.sale"].tap(); return }
         let bar = app.tabBars.firstMatch
         for label in ["רישום מכירה", "קופה"] where bar.buttons[label].exists {
             bar.buttons[label].tap()
             return
         }
         // Owners whose bar is full find the till in More.
-        bar.buttons["עוד"].tap()
+        anyTab.tap()
         let till = app.buttons["קופה"]
         XCTAssertTrue(scrollTo(till), "No till in the tab bar or in More")
         till.tap()
     }
 
     private func openSettings() {
-        app.tabBars.firstMatch.buttons["עוד"].tap()
+        anyTab.tap()
         let settings = element("more.settings")
         XCTAssertTrue(scrollTo(settings), "No Settings in More")
         settings.tap()

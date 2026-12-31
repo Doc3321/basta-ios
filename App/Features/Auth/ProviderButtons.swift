@@ -53,7 +53,7 @@ struct ProviderButtons: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 40)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .controlSize(.large)
                 .disabled(app.session.busy)
             }

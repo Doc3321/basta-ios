@@ -91,6 +91,7 @@ public final class DayEndModel {
     /// "סגור יום" (or the manager's "סגירה בכל זאת" when a checklist line is open).
     @discardableResult
     public func close() async -> Bool {
+        guard !busy else { return false }
         guard let report = data?.report else { return false }
         let blocked = report.blocked == true
         if blocked && !DayEndLogic.overrideValid(overrideReason) { return false }
@@ -121,6 +122,7 @@ public final class DayEndModel {
 
     @discardableResult
     public func reopen(reason: String) async -> Bool {
+        guard !busy else { return false }
         guard let closing = data?.closing else { return false }
         busy = true
         defer { busy = false }
@@ -183,6 +185,7 @@ public final class DayEndClosingModel {
 
     @discardableResult
     public func reopen(reason: String) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

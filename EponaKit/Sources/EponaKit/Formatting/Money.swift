@@ -2,8 +2,8 @@ import Foundation
 
 /// Money is integer agorot (1 ₪ = 100 agorot), as the API stores it. Formatting matches the
 /// web's `formatMoney`: whole shekels drop ".00" (`auto`), English puts ₪ first ("₪129.90"),
-/// Hebrew after ("129.90 ₪"). Hebrew amounts are isolated LTR so a negative or a range never
-/// reorders inside a Hebrew sentence.
+/// Hebrew after it, which on a right-to-left line is to its left, as on the site. The number
+/// itself is isolated left to right so a sign never moves to its other side.
 public enum Money {
     public static let symbol = "₪"
 
@@ -27,9 +27,7 @@ public enum Money {
         case .en:
             return (negative ? "-" : "") + symbol + amount
         case .he:
-            // The number keeps its sign in front; the symbol follows, inside the isolate so the
-            // whole amount moves as one unit in RTL text.
-            return Bidi.ltr((negative ? "-" : "") + amount + "\u{00A0}" + symbol)
+            return Bidi.hebrewAmount((negative ? "-" : "") + amount, symbol)
         }
     }
 
@@ -37,7 +35,11 @@ public enum Money {
     public static func signed(_ agorot: Int, locale: AppLocale) -> String {
         if agorot == 0 { return format(0, locale: locale) }
         let body = Bidi.strip(format(abs(agorot), locale: locale))
-        return Bidi.ltr((agorot > 0 ? "+" : NumberText.minus) + body)
+        let sign = agorot > 0 ? "+" : NumberText.minus
+        if locale == .he {
+            return Bidi.hebrewAmount(sign + body.replacingOccurrences(of: "\u{00A0}" + symbol, with: ""), symbol)
+        }
+        return Bidi.ltr(sign + body)
     }
 
     /// Compact amounts for chart axes and tiles: "₪12.4K" / "12.4K ₪".
@@ -49,7 +51,7 @@ public enum Money {
             : (shekels, "")
         let body = NumberText.decimal(value, maxFraction: suffix.isEmpty ? 0 : 1) + suffix
         let sign = shekels < 0 ? "-" : ""
-        return locale == .en ? sign + symbol + body : Bidi.ltr(sign + body + "\u{00A0}" + symbol)
+        return locale == .en ? sign + symbol + body : Bidi.hebrewAmount(sign + body, symbol)
     }
 
     /// Parses what a cashier types ("120", "120.5", "1,250.90", "₪80") into agorot. nil when it

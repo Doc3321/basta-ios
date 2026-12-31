@@ -164,14 +164,21 @@ public struct PingThrottle: Sendable, Hashable {
 
 /// "ייגמר בעוד כ־40 דק׳": the pace suggestion's minutes, rounded the way people say them.
 public enum RunsOut: Sendable, Hashable {
+    case now
     case minutes(Int)
-    case hours(Int)
+    /// "בעוד כשעה".
+    case hour
+    /// Halves too: 1.5, 2, 2.5…
+    case hours(Double)
 
+    /// The website's rounding (`control-logic.ts::runsOutWhen`): five-minute steps up to an hour,
+    /// then half hours.
     public static func of(minutes: Int) -> RunsOut {
-        let m = max(1, minutes)
-        if m <= 10 { return .minutes(m) }
-        if m < 60 { return .minutes(Int((Double(m) / 5).rounded()) * 5) }
-        if m < 90 { return .minutes(Int((Double(m) / 10).rounded()) * 10) }
-        return .hours(Int((Double(m) / 60).rounded()))
+        if minutes <= 0 { return .now }
+        if minutes < 60 {
+            return .minutes(minutes < 5 ? minutes : Int((Double(minutes) / 5).rounded()) * 5)
+        }
+        let hours = (Double(minutes) / 60 * 2).rounded() / 2
+        return hours <= 1 ? .hour : .hours(hours)
     }
 }

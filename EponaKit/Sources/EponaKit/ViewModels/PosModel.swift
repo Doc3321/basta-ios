@@ -266,7 +266,7 @@ public final class PosModel {
     }
 
     public func selectBranch(_ id: UUID) async {
-        guard id != branchID else { return }
+        guard id != branchID, !paying else { return }
         branchID = id
         shift = nil
         shiftUUID = nil
@@ -305,6 +305,7 @@ public final class PosModel {
     }
 
     public func addCombo(_ combo: PosCatalogCombo) {
+        guard !paying else { return }
         cart.addCombo(combo)
     }
 
@@ -316,7 +317,7 @@ public final class PosModel {
 
     /// Swaps the suggested components for the combination.
     public func applyComboSuggestion() {
-        guard let s = comboSuggestion, let picked = self.combo(for: s.comboId) else { return }
+        guard !paying, let s = comboSuggestion, let picked = self.combo(for: s.comboId) else { return }
         cart.apply(s, combo: picked)
     }
 
@@ -361,6 +362,8 @@ public final class PosModel {
     /// checkout's); the till keeps a receipt and starts a new cart.
     @discardableResult
     public func completeQrSale(_ checkout: QrCheckoutOut) -> Receipt {
+        // The sheet may report the same payment twice (its poll and its return).
+        if let done = receipts.first(where: { $0.id == checkout.clientUuid }) { return done }
         let loc = locale()
         let receipt = Receipt(
             id: checkout.clientUuid,
@@ -382,6 +385,18 @@ public final class PosModel {
     private var activeToken: String? {
         guard let w = worker, w.expiresAt > now() else { return nil }
         return w.token
+    }
+
+    /// The PIN sign-in ran out (it lasts a shift): the till never goes on selling under the
+    /// device owner's name while the worker's still shows. Asks who sells instead.
+    private func workerRanOut() -> Bool {
+        guard let w = worker, w.expiresAt <= now() else { return false }
+        worker = nil
+        shift = nil
+        shiftUUID = nil
+        save()
+        problem = .problem(Problem(type: "urn:epona:problem:pos-worker-invalid", title: "", status: 401))
+        return true
     }
 
     /// `POST /v1/pos/workers/switch`: five wrong PINs lock the worker for 15 minutes (429).
@@ -449,6 +464,7 @@ public final class PosModel {
     @discardableResult
     public func pay(_ method: PayMethod) async -> Receipt? {
         guard !cart.isEmpty, !paying else { return nil }
+        guard !workerRanOut() else { return nil }
         guard discountsReady else {
             problem = .problem(Problem(type: "urn:epona:problem:discount-reason-required", title: "", status: 422))
             return nil
@@ -480,8 +496,20 @@ public final class PosModel {
             lines: itemLines + comboLines,
             totalAgorot: dueAgorot, method: method, soldAt: soldAt,
             workerName: worker?.worker.name, queued: false)
+        // On the phone before it's on the way: closing the app before the answer never loses it
+        // (a gift card sale needs the server: never kept).
+        let write = QueuedWrite.from(endpoint, id: uuid, kind: .sale,
+                                     summary: "\(Money.format(receipt.totalAgorot, locale: loc)) · \(method.rawValue)")
+        var kept = false
+        if giftCard == nil {
+            do {
+                try await queue.hold(write)
+                kept = true
+            } catch {}
+        }
         do {
             let sale = try await api.send(endpoint)
+            await queue.settle(uuid, waits: false)
             // The server's total is what was collected: after a gift card, or an earlier try of this
             // same sale that did go through.
             if giftCard != nil || sale.clientUuid == uuid {
@@ -492,15 +520,13 @@ public final class PosModel {
         } catch {
             let failure = APIError.from(error)
             // A gift card sale needs the server (it takes the card's amount): never queued.
-            guard failure.isTransient, giftCard == nil else {
+            // A 401 signs the session out with the sale kept for the same person's next sign-in.
+            var signedOut = false
+            if case .unauthenticated = failure { signedOut = true }
+            let waits = kept && (failure.isTransient || signedOut)
+            await queue.settle(uuid, waits: waits)
+            guard waits, failure.isTransient else {
                 problem = failure
-                return nil
-            }
-            do {
-                try await queue.enqueue(.from(endpoint, id: uuid, kind: .sale,
-                                              summary: "\(Money.format(receipt.totalAgorot, locale: loc)) · \(method.rawValue)"))
-            } catch {
-                problem = .network
                 return nil
             }
             receipt.queued = true
@@ -533,8 +559,14 @@ public final class PosModel {
 
     public var shiftOpen: Bool { shiftUUID != nil }
 
+    /// A clock-in or clock-out is on its way: a second tap waits for it.
+    public private(set) var clocking = false
+
     /// Clock in with the opening float. Works offline (queued with its `client_uuid`).
     public func clockIn(floatAgorot: Int) async {
+        guard !clocking, !shiftOpen, !workerRanOut() else { return }
+        clocking = true
+        defer { clocking = false }
         problem = nil
         let uuid = ClientUUID.make("shift")
         let body = ClockInIn(clientUuid: uuid, openedAt: now(), openingFloatAgorot: max(0, floatAgorot), branchId: branchID)
@@ -564,7 +596,9 @@ public final class PosModel {
     /// Returns the closed shift when online (nil when it was queued).
     @discardableResult
     public func clockOut(countedAgorot: Int) async -> PosShiftOut? {
-        guard let shiftKey = shift?.clientUuid ?? shiftUUID else { return nil }
+        guard !clocking, let shiftKey = shift?.clientUuid ?? shiftUUID else { return nil }
+        clocking = true
+        defer { clocking = false }
         problem = nil
         let closeUUID = ClientUUID.make("close")
         let body = ClockOutIn(closeUuid: closeUUID, closedAt: now(), countedCashAgorot: max(0, countedAgorot), shiftUuid: shiftKey)

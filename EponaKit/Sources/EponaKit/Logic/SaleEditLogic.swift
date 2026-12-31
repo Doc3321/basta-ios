@@ -79,7 +79,7 @@ public struct SaleDraft: Sendable, Hashable {
     }
 }
 
-public enum SaleDraftProblem: Sendable, Hashable { case reason, empty, amount, unchanged }
+public enum SaleDraftProblem: Sendable, Hashable { case reason, empty, price, amount, unchanged }
 
 /// The one-tap reasons, worded on the screen (`sale.edit.quick.*`); the API stores the text.
 public enum SaleQuickReason: String, Sendable, CaseIterable, Hashable {
@@ -255,7 +255,7 @@ public enum SaleEditLogic {
     }
 
     private static func shekels(_ clean: String) -> Int? {
-        guard !clean.isEmpty, let n = Double(clean), n.isFinite, n >= 0 else { return nil }
+        guard !clean.isEmpty, let n = Double(clean), n >= 0, n <= 10_000_000 else { return nil }
         return Int((n * 100).rounded())
     }
 

@@ -19,6 +19,8 @@ struct MainTabView: View {
     /// A push's screen that isn't a tab, shown over the tabs with its own navigation.
     @State private var routeSheet: DeepLink?
     @State private var followed = false
+    /// How often each tab was tapped again: a new number opens the tab at its first screen.
+    @State private var resets: [AppTab: Int] = [:]
 
     init(scope: BusinessScope) {
         self.scope = scope
@@ -38,7 +40,8 @@ struct MainTabView: View {
                 // No bottom accessory here: the stand layout's own sale tab shows the shift, and a
                 // floating pill over the control center hid the alerts under it.
                 standTabs(caps)
-                    .tabBarMinimizeBehavior(.onScrollDown)
+            } else if caps.employee {
+                employeeTabs(caps)
             } else {
                 roleTabs(caps)
                     .tabBarMinimizeBehavior(.onScrollDown)
@@ -138,11 +141,17 @@ struct MainTabView: View {
     /// A tab when the route is one (the control center is the home tab), else the screen over
     /// the tabs; without that tab (another role) the notification centre.
     private func follow(_ route: DeepLink, tabs: [AppTab]) {
+        // A link followed from an opened screen: that screen leaves, else it covers the tab.
+        routeSheet = nil
         switch route {
         case .controlCenter:
             if tabs.contains(.today) { tab = .today } else { routeSheet = .notifications }
         case .station:
             if tabs.contains(.station) { tab = .station } else { routeSheet = .notifications }
+        case .stationClose:
+            if tabs.contains(.closeDay) { tab = .closeDay } else { routeSheet = .notifications }
+        case .performance where tabs.contains(.me): tab = .me
+        case .mySales where tabs.contains(.wallet): tab = .wallet
         case .calendar:
             if tabs.contains(.calendar) { tab = .calendar } else { routeSheet = .notifications }
         case .opsHub:
@@ -165,14 +174,13 @@ struct MainTabView: View {
 
     private var calendarTabs: some View {
         TabView(selection: $tab) {
-            Tab("tab.calendar", systemImage: "calendar", value: AppTab.calendar) {
-                AppointmentsView()
-            }
-            Tab("tab.more", systemImage: "ellipsis", value: AppTab.more) {
-                MoreView(scope: scope, salon: true)
-            }
-            .badge(scope.inbox.unread)
+            Tab(value: AppTab.calendar) { AppointmentsView().siteTab(tab: .calendar, resets) }
+            Tab(value: AppTab.more) { MoreView(scope: scope, salon: true).siteTab(tab: .more, resets) }
         }
+        .siteTabBar(SiteTabBar(items: [
+            .init(tab: .calendar, key: "calendar", title: "tab.calendar", symbol: "calendar"),
+            .init(tab: .more, key: "more", title: "tab.more", symbol: "ellipsis", badge: scope.inbox.unread),
+        ], selection: $tab) { again in resets[again, default: 0] += 1 })
     }
 
     // MARK: the stand layout
@@ -180,33 +188,24 @@ struct MainTabView: View {
     private func standTabs(_ caps: Capabilities) -> some View {
         let tabs = caps.standTabs
         return TabView(selection: $tab) {
-            Tab("tab.home", systemImage: "house", value: AppTab.today) {
-                ChainTodayView(model: scope.chain)
+            Tab(value: AppTab.today) {
+                ChainTodayView(model: scope.chain).siteTab(tab: .today, resets)
             }
-            .badge(scope.control.control?.actions.count ?? 0)
             if tabs.contains(.employees) {
-                Tab("tab.employees", systemImage: "person.2", value: AppTab.employees) {
-                    EmployeesTab(scope: scope)
-                }
-                .badge(EmployeeFilter.counts(scope.employees.employees?.rows ?? [])[.refill] ?? 0)
+                Tab(value: AppTab.employees) { EmployeesTab(scope: scope).siteTab(tab: .employees, resets) }
             }
             if tabs.contains(.sale) {
-                // The prominent middle tab: a filled "+" with its label.
-                Tab("tab.sale", systemImage: "plus.circle.fill", value: AppTab.sale) {
-                    SaleEntryView(model: scope.pos, proofs: scope.proofs)
-                }
+                Tab(value: AppTab.sale) { SaleEntryView(model: scope.pos, proofs: scope.proofs).siteTab(tab: .sale, resets) }
             }
             if tabs.contains(.stock) {
-                Tab("tab.stock", systemImage: "shippingbox", value: AppTab.stock) {
-                    StockHubView(scope: scope)
-                }
-                .badge(scope.control.control?.pendingTransfers.count ?? 0)
+                Tab(value: AppTab.stock) { StockHubView(scope: scope).siteTab(tab: .stock, resets) }
             }
-            Tab("tab.more", systemImage: "ellipsis", value: AppTab.more) {
-                MoreView(scope: scope, standMode: true)
-            }
-            .badge(scope.inbox.unread + scope.officeTickets.unread)
+            Tab(value: AppTab.more) { MoreView(scope: scope, standMode: true).siteTab(tab: .more, resets) }
         }
+        .siteTabBar(SiteTabBar(items: standItems(tabs), selection: $tab) { again in
+            // A sale half filled in stays; the other tabs go back to their first screen.
+            if again != .sale { resets[again, default: 0] += 1 }
+        })
         // The requests' badge on עוד (managers who answer them), every minute.
         .task {
             guard caps.isOwner || caps.manageOps || caps.manageStaff else { return }
@@ -215,6 +214,52 @@ struct MainTabView: View {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+    }
+
+    private func standItems(_ tabs: [AppTab]) -> [SiteTabBar<AppTab>.Item] {
+        let all: [SiteTabBar<AppTab>.Item] = [
+            .init(tab: .today, key: "today", title: "stand.tab.home", symbol: "house"),
+            .init(tab: .employees, key: "employees", title: "stand.tab.employees", symbol: "person.2"),
+            .init(tab: .sale, key: "sale", title: "stand.tab.sell", symbol: "plus.circle", raised: true),
+            .init(tab: .stock, key: "stock", title: "stand.tab.stock", symbol: "shippingbox"),
+            // The site's one count: requests nobody answered yet.
+            .init(tab: .more, key: "more", title: "stand.tab.more", symbol: "ellipsis", badge: scope.officeTickets.unread),
+        ]
+        return all.filter { tabs.contains($0.tab) || $0.tab == .more }
+    }
+
+    // MARK: a stand employee
+
+    /// The site's bar on `/station`: הדוכן שלי · ביצועים · מכירה · ארנק · סגירת קופה.
+    private func employeeTabs(_ caps: Capabilities) -> some View {
+        TabView(selection: $tab) {
+            Tab(value: AppTab.station) {
+                StationHomeView(model: scope.station, scope: scope).siteTab(tab: .station, resets)
+            }
+            Tab(value: AppTab.me) { MeView(model: scope.station, scope: scope).siteTab(tab: .me, resets) }
+            if caps.sell {
+                Tab(value: AppTab.pos) {
+                    SaleEntryView(model: scope.pos, proofs: scope.proofs, station: scope).siteTab(tab: .pos, resets)
+                }
+            }
+            Tab(value: AppTab.wallet) { WalletView(model: scope.station, scope: scope).siteTab(tab: .wallet, resets) }
+            Tab(value: AppTab.closeDay) { StationCloseTab(station: scope.station, scope: scope).siteTab(tab: .closeDay, resets) }
+        }
+        .siteTabBar(SiteTabBar(items: employeeItems(caps), selection: $tab) { again in
+            // A sale or a close half filled in stays; the other tabs go back to their first screen.
+            if again != .pos, again != .closeDay { resets[again, default: 0] += 1 }
+        })
+    }
+
+    private func employeeItems(_ caps: Capabilities) -> [SiteTabBar<AppTab>.Item] {
+        let all: [SiteTabBar<AppTab>.Item] = [
+            .init(tab: .station, key: "station", title: "ws.tab.station", symbol: "house", badge: stationBadge),
+            .init(tab: .me, key: "me", title: "ws.tab.performance", symbol: "trophy"),
+            .init(tab: .pos, key: "pos", title: "ws.tab.sell", symbol: "plus.circle", raised: true),
+            .init(tab: .wallet, key: "wallet", title: "ws.tab.wallet", symbol: "banknote"),
+            .init(tab: .closeDay, key: "close", title: "ws.tab.close", symbol: "lock"),
+        ]
+        return all.filter { $0.tab != .pos || caps.sell }
     }
 
     // MARK: the role's tabs
@@ -231,12 +276,6 @@ struct MainTabView: View {
     private func roleTabs(_ caps: Capabilities) -> some View {
         let tabs = caps.tabs
         return TabView(selection: $tab) {
-            if tabs.contains(.station) {
-                Tab("tab.station", systemImage: "tray.full", value: AppTab.station) {
-                    StationHomeView(model: scope.station, scope: scope)
-                }
-                .badge(stationBadge)
-            }
             if tabs.contains(.today) {
                 Tab("tab.today", systemImage: "square.grid.2x2", value: AppTab.today) {
                     ChainTodayView(model: scope.chain)
@@ -265,15 +304,17 @@ struct MainTabView: View {
                     InsightsHubView(scope: scope)
                 }
             }
-            if tabs.contains(.me) {
-                Tab("tab.me", systemImage: "chart.bar.xaxis", value: AppTab.me) {
-                    MeView(model: scope.station)
-                }
-            }
             Tab("tab.more", systemImage: "ellipsis.circle", value: AppTab.more) {
                 MoreView(scope: scope)
             }
         }
+    }
+}
+
+private extension View {
+    /// A tab of the site's bar: the system's own bar hidden, back at the start when tapped again.
+    func siteTab(tab: AppTab, _ resets: [AppTab: Int]) -> some View {
+        id(resets[tab, default: 0]).toolbarVisibility(.hidden, for: .tabBar)
     }
 }
 
@@ -310,7 +351,7 @@ struct StatusAccessory: View {
     var body: some View {
         HStack(spacing: Space.s2) {
             if app.session.offline || pos.pending > 0 {
-                Image(systemName: "icloud.and.arrow.up")
+                BrandIcon("icloud.and.arrow.up")
                     .foregroundStyle(BrandColor.warning)
                 Text("status.pending \(pos.pending)")
                     .lineLimit(1)
@@ -326,7 +367,7 @@ struct StatusAccessory: View {
                         .labelStyle(.titleAndIcon)
                         .foregroundStyle(BrandColor.success)
                 } else {
-                    Label("status.offShift", systemImage: "clock")
+                    Label("status.offShift", icon: "clock")
                         .foregroundStyle(BrandColor.inkMuted)
                 }
             }

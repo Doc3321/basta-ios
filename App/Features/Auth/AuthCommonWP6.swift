@@ -43,7 +43,7 @@ struct AuthProblemBanner: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             if let copy = AuthProblemCopy.text(for: error) {
                 HStack(alignment: .top, spacing: Space.s3) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    BrandIcon("exclamationmark.triangle.fill")
                         .foregroundStyle(BrandColor.danger)
                     Text(copy)
                         .font(.subheadline)
@@ -51,7 +51,7 @@ struct AuthProblemBanner: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let retry {
                         Button("action.retry", action: retry)
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                             .controlSize(.small)
                     }
                 }
@@ -71,7 +71,7 @@ struct AuthProblemBanner: View {
                     Label("signIn.captcha.web", systemImage: "safari")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
         }
     }
@@ -167,7 +167,7 @@ struct AuthPrimaryButton: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .buttonStyle(.brandPrimary)
         .controlSize(.extraLarge)
         .disabled(busy || !enabled)
     }
@@ -199,7 +199,7 @@ struct AuthCodeField: View {
             .keyboardType(.numberPad)
             .ltrInput(.leading)
             .textContentType(.oneTimeCode)
-            .font(.system(.title2, design: .rounded).monospacedDigit())
+            .font(.sansBold(22, relativeTo: .title2).monospacedDigit())
             .fieldStyle()
             .onChange(of: text) { _, value in
                 let clean = AuthInput.code(value)

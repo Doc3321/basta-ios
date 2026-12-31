@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 // The sign-in flows beyond email + password, as the web's `SmsLoginForm`, `PasswordResetForms`,
-// `VerifyEmailForm`, `InviteAcceptForm`, `EmployeeJoin`, `PartnerJoin` and `TeamJoin`. Each ends
+// `InviteAcceptForm`, `EmployeeJoin`, `PartnerJoin` and `TeamJoin`. Each ends
 // in the same cookie session as the password sign-in (`SessionModel.adopt`), so the second-factor
 // phases follow exactly as after a password.
 
@@ -181,55 +181,6 @@ public final class PasswordResetModel {
         confirm = ""
         issues = []
         problem = nil
-    }
-}
-
-// MARK: email verification
-
-/// The emailed link's landing: confirming takes a tap (mail scanners that open links don't use
-/// up the single-use token).
-@MainActor
-@Observable
-public final class EmailVerifyModel {
-    public let token: String
-    public private(set) var done = false
-    public private(set) var busy = false
-    /// A new link went to the signed-in account's email.
-    public private(set) var resent = false
-    public var problem: APIError?
-
-    private let api: APIClient
-
-    public init(api: APIClient, token: String) {
-        self.api = api
-        self.token = token
-    }
-
-    public func confirm() async {
-        guard !busy, !done else { return }
-        busy = true
-        problem = nil
-        defer { busy = false }
-        do {
-            _ = try await api.send(API.confirmEmailVerification(EmailVerifyIn(token: token)))
-            done = true
-        } catch {
-            problem = APIError.from(error)
-        }
-    }
-
-    /// Signed in only: a fresh link (the old one expired or was used).
-    public func resend() async {
-        guard !busy else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            _ = try await api.send(API.sendEmailVerification())
-            resent = true
-            problem = nil
-        } catch {
-            problem = APIError.from(error)
-        }
     }
 }
 

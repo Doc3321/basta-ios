@@ -345,3 +345,102 @@ struct WaitAndShiftTests {
         #expect(model.station != nil)
     }
 }
+
+/// Answers a sale only when told to, so a test can look at the phone while it is on its way.
+private final class SlowSaleTransport: HTTPTransport, @unchecked Sendable {
+    let inner: MockTransport
+    let onSale: @Sendable () async -> Void
+
+    init(_ inner: MockTransport, onSale: @escaping @Sendable () async -> Void) {
+        self.inner = inner
+        self.onSale = onSale
+    }
+
+    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        if request.url?.path == "/api/v1/pos/sales" { await onSale() }
+        return try await inner.send(request)
+    }
+}
+
+@Suite("The till in the middle of things")
+@MainActor
+struct TillEdgeTests {
+    private func routes() -> MockTransport {
+        let t = MockTransport()
+        t.on("GET", "/v1/shop/branches", .json(200, Sample.branches))
+        t.on("GET", "/v1/pos/catalog", .json(200, Sample.catalog))
+        t.on("GET", "/v1/pos/workers", .json(200, "[]"))
+        t.on("GET", "/v1/pos/shifts/current", .json(200, "null"))
+        t.on("POST", "/v1/pos/sales", .json(201, Sample.sale))
+        return t
+    }
+
+    @Test func aSaleIsOnThePhoneBeforeItsAnswer() async throws {
+        let storage = MemoryQueueStorage()
+        let cipher = QueueCipher(key: SymmetricKey(size: .bits256))
+        let queue = OfflineQueue(storage: storage, cipher: cipher)
+        let inner = routes()
+        let flusher = makeClient(inner)
+        // Mid-request: a relaunched app finds the sale and would send it; this one's flush doesn't.
+        let slow = SlowSaleTransport(inner) {
+            #expect(await OfflineQueue(storage: storage, cipher: cipher).pendingCount == 1)
+            #expect(await queue.pendingCount == 0)
+            #expect(await queue.flush(using: flusher).sent == 0)
+        }
+        let pos = PosModel(api: APIClient(environment: .production, transport: slow), queue: queue,
+                           store: MemorySecureStore(), locale: { .he }, now: { fixedNow })
+        await pos.load()
+        pos.add(try #require(pos.items.last))
+        let receipt = try #require(await pos.pay(.cash))
+        #expect(!receipt.queued)
+        #expect(inner.requests(to: "/v1/pos/sales").count == 1)
+        #expect(await queue.all.isEmpty)
+        #expect(try storage.load() == nil)
+    }
+
+    @Test func aRefusedSaleLeavesNothingWaiting() async throws {
+        let t = MockTransport()
+        t.on("GET", "/v1/pos/catalog", .json(200, Sample.catalog))
+        t.on("POST", "/v1/pos/sales", problem(409, "over-supply"))
+        let queue = memoryQueue()
+        let pos = PosModel(api: makeClient(t), queue: queue, store: MemorySecureStore(), locale: { .he }, now: { fixedNow })
+        await pos.load()
+        pos.add(try #require(pos.items.last))
+        #expect(await pos.pay(.cash) == nil)
+        #expect(await queue.all.isEmpty)
+        #expect(!pos.cart.isEmpty)
+    }
+
+    @Test func anExpiredWorkerNeverSellsAsTheDevicesOwner() async throws {
+        let t = routes()
+        t.on("POST", "/v1/pos/workers/switch", .json(200, #"{"expires_in":60,"token":"w-1","worker":{"id":"7a100000-0000-4000-8000-000000000001","name":"נועה"}}"#))
+        let clock = Clock(fixedNow)
+        let pos = PosModel(api: makeClient(t), queue: memoryQueue(), store: MemorySecureStore(), locale: { .he }, now: { clock.now })
+        await pos.load()
+        #expect(await pos.switchWorker(UUID(uuidString: "7a100000-0000-4000-8000-000000000001")!, pin: "4821"))
+        pos.add(try #require(pos.items.last))
+        clock.now = fixedNow.addingTimeInterval(61)
+        #expect(await pos.pay(.cash) == nil)
+        #expect(pos.worker == nil)
+        #expect(pos.problem?.problem?.key == "pos-worker-invalid")
+        #expect(!pos.cart.isEmpty)
+        #expect(t.requests(to: "/v1/pos/sales").isEmpty)
+    }
+
+    @Test func aSecondTapDoesNotOpenASecondShift() async throws {
+        let t = routes()
+        t.setOffline(true)
+        let queue = memoryQueue()
+        let pos = PosModel(api: makeClient(t), queue: queue, store: MemorySecureStore(), locale: { .he }, now: { fixedNow })
+        async let one: Void = pos.clockIn(floatAgorot: 0)
+        async let two: Void = pos.clockIn(floatAgorot: 0)
+        _ = await (one, two)
+        #expect(pos.shiftOpen)
+        #expect(await queue.all.count == 1)
+    }
+
+    private final class Clock: @unchecked Sendable {
+        var now: Date
+        init(_ now: Date) { self.now = now }
+    }
+}

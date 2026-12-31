@@ -48,7 +48,7 @@ struct StationPreordersCard: View {
                 .foregroundStyle(BrandColor.ink)
                 let window = ReachLogic.window(order.windowStart, order.windowEnd)
                 if !window.isEmpty {
-                    Label { Text(verbatim: window) } icon: { Image(systemName: "clock") }
+                    Label { Text(verbatim: window) } icon: { BrandIcon("clock") }
                         .font(.caption)
                         .foregroundStyle(BrandColor.inkMuted)
                 }
@@ -66,7 +66,7 @@ struct StationPreordersCard: View {
             }
             Spacer(minLength: Space.s2)
             if order.collected {
-                Label("preorders.station.collected", systemImage: "checkmark.circle.fill")
+                Label("preorders.station.collected", icon: "checkmark.circle.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(BrandColor.success)
             } else {
@@ -80,7 +80,7 @@ struct StationPreordersCard: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(minWidth: 72, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.collecting != nil)
             }
         }
@@ -99,7 +99,7 @@ struct CashCountSection: View {
     @State private var used = false
 
     var body: some View {
-        Section {
+        SiteCard(title: "cashCount.title", subtitle: "cashCount.hint") {
             if let data = model.cashPhoto, let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
@@ -129,13 +129,10 @@ struct CashCountSection: View {
                 camera = true
             } label: {
                 Label(model.cashCount == nil ? LocalizedStringKey("cashCount.take") : LocalizedStringKey("cashCount.retake"),
-                      systemImage: "camera")
+                      icon: "camera")
             }
+            .buttonStyle(.brandSecondary)
             .disabled(model.countingCash || !CameraCapture.hasCamera)
-        } header: {
-            Text("cashCount.title")
-        } footer: {
-            Text("cashCount.hint")
         }
         .fullScreenCover(isPresented: $camera) {
             CameraCapture { photo in
@@ -165,19 +162,19 @@ struct CashCountSection: View {
         HStack {
             switch CashCountRules.kind(count.differenceAgorot) {
             case .even:
-                Label("cashCount.even", systemImage: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                Label("cashCount.even", icon: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
             case .short:
                 Label {
                     Text("cashCount.short \(fmt.money(-count.differenceAgorot, always: true))")
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    BrandIcon("exclamationmark.triangle.fill")
                 }
                 .foregroundStyle(BrandColor.danger)
             case .over:
                 Label {
                     Text("cashCount.over \(fmt.money(count.differenceAgorot, always: true))")
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    BrandIcon("exclamationmark.triangle.fill")
                 }
                 .foregroundStyle(BrandColor.gallopInk)
             }

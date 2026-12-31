@@ -247,13 +247,13 @@ struct FilePreviewButton: View {
                     Text(title)
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(loading)
             if let url {
                 ShareLink(item: url) {
-                    Image(systemName: "square.and.arrow.up")
+                    BrandIcon("square.and.arrow.up")
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .accessibilityLabel(Text("action.share"))
             }
         }
@@ -265,26 +265,39 @@ struct FilePreviewButton: View {
 /// the notification centre as a sheet.
 struct BellButton: View {
     @Environment(AppModel.self) private var app
+    /// The home's own round bell; elsewhere it sits in the navigation bar, which draws the count.
+    var round = false
+    /// In the site's top bar the round bell stands without its circle.
+    var plain = false
     @State private var open = false
 
     var body: some View {
         let unread = app.scope?.inbox.unread ?? 0
-        Button {
-            open = true
-        } label: {
-            Image(systemName: unread > 0 ? "bell.badge" : "bell")
-                .symbolRenderingMode(unread > 0 ? .multicolor : .monochrome)
-                .overlay(alignment: .topTrailing) {
-                    if unread > 0 {
-                        Text(unread > 99 ? "99+" : String(unread))
-                            .font(.caption2.weight(.bold))
-                            .monospacedDigit()
-                            .padding(.horizontal, 4)
-                            .background(BrandColor.danger, in: .capsule)
-                            .foregroundStyle(.white)
-                            .offset(x: 10, y: -8)
-                    }
+        Group {
+            if round, plain {
+                Button { open = true } label: {
+                    BrandIcon("bell").font(.sans(20))
+                        .foregroundStyle(BrandColor.ink)
+                        .frame(width: 44, height: 44)
+                        .overlay(alignment: .topTrailing) {
+                            if unread > 0 { CountBadge(count: unread).offset(x: 4, y: 0) }
+                        }
+                        .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+            } else if round {
+                Button { open = true } label: {
+                    BrandIcon("bell").font(.sans(19))
+                        .frame(width: 48, height: 48)
+                }
+                .buttonStyle(.brandRound)
+                .overlay(alignment: .topTrailing) {
+                    if unread > 0 { CountBadge(count: unread).offset(x: 4, y: -2).allowsHitTesting(false) }
+                }
+            } else {
+                Button { open = true } label: { BrandIcon("bell") }
+                    .badge(unread)
+            }
         }
         .accessibilityLabel(Text("bellCenter.title"))
         .accessibilityValue(Text("bellCenter.unread \(unread)"))

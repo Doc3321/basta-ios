@@ -13,8 +13,21 @@ public enum Writes {
     /// with its idempotency key, like the web's `sendOrQueue`. A 4xx is the API's answer.
     public static func sendOrQueue<R>(
         _ api: APIClient, _ queue: OfflineQueue, _ endpoint: Endpoint<R>, id: String,
-        kind: QueuedWrite.Kind, summary: String = ""
+        kind: QueuedWrite.Kind, summary: String = "", afterWaiting: Bool = false
     ) async -> WriteOutcome<R> {
+        if afterWaiting, await queue.pendingCount > 0 {
+            // The day's end never overtakes the sales kept on this phone (the server would put
+            // them on the next business day): they go first, or it waits behind them.
+            _ = await queue.flush(using: api)
+            if await queue.pendingCount > 0 {
+                do {
+                    try await queue.enqueue(.from(endpoint, id: id, kind: kind, summary: summary))
+                    return .queued
+                } catch {
+                    return .refused(.network)
+                }
+            }
+        }
         do {
             return .sent(try await api.send(endpoint))
         } catch {
@@ -91,6 +104,7 @@ public final class StationModel {
     public private(set) var queuedWrites = 0
     public var problem: APIError?
     public var period: StallPeriod = .week
+    public var walletPeriod: StallPeriod = .week
 
     private let api: APIClient
     private let queue: OfflineQueue
@@ -178,16 +192,29 @@ public final class StationModel {
     public func loadMe() async {
         do {
             async let perf = api.send(API.getMyPerformance())
-            async let purse = api.send(API.getMyWallet(period: period))
             async let board = api.send(API.getStationLeaderboard(period: period))
             performance = try await perf
-            wallet = try await purse
             leaderboard = try await board
             problem = nil
         } catch {
             problem = APIError.from(error)
         }
         await loadCompetitions()
+    }
+
+    /// The wallet: today's takings, and the estimate for `walletPeriod`. A slower answer for the
+    /// period picked before never replaces the one on screen.
+    public func loadWallet() async {
+        let asked = walletPeriod
+        do {
+            let out = try await api.send(API.getMyWallet(period: asked))
+            guard asked == walletPeriod else { return }
+            wallet = out
+            problem = nil
+        } catch {
+            guard asked == walletPeriod else { return }
+            problem = APIError.from(error)
+        }
     }
 
     /// The competitions I'm in (`/v1/station/competitions`); quietly empty when none or not
@@ -319,6 +346,7 @@ public final class CloseDayModel {
     public enum PhotoKind: Sendable { case till, zReport }
 
     public var lines: [CloseCountLine]
+    /// What was typed per method; nothing typed = no value (`amounts` says what that means).
     public var reported: [CloseMethod: Int] = [:]
     public var expenses: [ExpenseDraft] = []
     public var note = ""
@@ -332,21 +360,68 @@ public final class CloseDayModel {
     public private(set) var phase: Phase = .editing
     public var problem: APIError?
 
-    public let station: StationOut
+    public private(set) var station: StationOut
     /// One key for this close, kept across retries and the offline replay.
     public let clientUUID: String
     private let api: APIClient
     private let queue: OfflineQueue
     private let uploader: PhotoUploader
+    private let locale: AppLocale
 
     public init(station: StationOut, api: APIClient, queue: OfflineQueue, locale: AppLocale, clientUUID: String = ClientUUID.make("close")) {
         self.station = station
+        self.locale = locale
         self.api = api
         self.queue = queue
         self.uploader = PhotoUploader(api: api)
         self.clientUUID = clientUUID
         lines = station.products.map {
             CloseCountLine(productId: $0.productId, name: $0.name(locale: locale.rawValue), expected: $0.expected)
+        }
+    }
+
+    /// The same open day at the same stand: what was counted and typed here still holds.
+    public func continues(_ now: StationOut) -> Bool {
+        guard now.day == station.day, now.branchId == station.branchId else { return false }
+        switch phase {
+        case .editing, .submitting, .queued: return !now.isClosed || phase != .editing
+        // Closed from here, and reopened by a manager since: start over.
+        case .done: return now.isClosed
+        }
+    }
+
+    /// Sales, stock or expenses since the form was opened: what is expected moves, and a count
+    /// nobody touched moves with it; a count that was changed by hand stays.
+    public func follow(_ now: StationOut) {
+        if phase == .queued, now.isClosed, let close = now.close {
+            // The close that waited on the phone went through.
+            station = now
+            phase = .done(close)
+            return
+        }
+        guard phase == .editing, now != station else { return }
+        station = now
+        lines = now.products.map { p in
+            var line = CloseCountLine(productId: p.productId, name: p.name(locale: locale.rawValue), expected: p.expected)
+            if let old = lines.first(where: { $0.productId == p.productId }), old.counted != old.expected { line.counted = old.counted }
+            return line
+        }
+    }
+
+    /// The close that waited was refused when it went out (the day changed, a manager closed it):
+    /// back to the form with the reason, everything typed still there.
+    public func checkQueued() async {
+        guard phase == .queued, let refused = await queue.refused.first(where: { $0.id == clientUUID }) else { return }
+        try? await queue.dismiss(clientUUID)
+        phase = .editing
+        problem = .problem(Problem(type: "urn:epona:problem:\(refused.failure ?? "invalid")", title: "", status: 409))
+    }
+
+    /// A photo is on this form but not on the server: closing now goes without it.
+    public var photosFailed: Bool {
+        ([till, zReport] + expenses.map(\.receipt)).contains {
+            if case .failed = $0.state { return true }
+            return false
         }
     }
 
@@ -361,7 +436,13 @@ public final class CloseDayModel {
     public var expected: [CloseMethod: Int] {
         CloseMath.expected(sales: station.byMethod, floatAgorot: station.openingFloatAgorot, expensesAgorot: expensesAgorot)
     }
-    public var gaps: [CloseMethod: Int] { CloseMath.gaps(expected: expected, reported: reported) }
+    /// What the close reports: blank cash is 0, blank Bit / PayBox / card is as recorded.
+    public var amounts: [CloseMethod: Int] { CloseMath.amounts(typed: reported, expected: expected) }
+    public var gaps: [CloseMethod: Int] { CloseMath.gaps(expected: expected, reported: amounts) }
+    /// Cash is expected and nobody counted it yet.
+    public var cashUntyped: Bool { reported[.cash] == nil && (expected[.cash] ?? 0) > 0 }
+    /// The methods the screen asks about: the card only on a day that has card money.
+    public var methods: [CloseMethod] { CloseMethod.allCases.filter { $0 != .card || (expected[.card] ?? 0) > 0 } }
 
     public var uploading: Bool {
         till.isUploading || zReport.isUploading || countingCash || expenses.contains { $0.receipt.isUploading }
@@ -412,6 +493,8 @@ public final class CloseDayModel {
         slot.state = .uploading
         set(kind, slot)
         slot.state = await upload(jpeg)
+        // A newer photo was taken meanwhile: this answer isn't its.
+        guard (kind == .till ? till : zReport).jpeg == jpeg else { return }
         set(kind, slot)
     }
 
@@ -421,6 +504,8 @@ public final class CloseDayModel {
         slot.state = .uploading
         set(kind, slot)
         slot.state = await upload(jpeg)
+        // A newer photo was taken meanwhile: this answer isn't its.
+        guard (kind == .till ? till : zReport).jpeg == jpeg else { return }
         set(kind, slot)
     }
 
@@ -429,7 +514,7 @@ public final class CloseDayModel {
         expenses[i].receipt.jpeg = jpeg
         expenses[i].receipt.state = .uploading
         let state = await upload(jpeg)
-        if let j = expenses.firstIndex(where: { $0.id == expense }) { expenses[j].receipt.state = state }
+        if let j = expenses.firstIndex(where: { $0.id == expense }), expenses[j].receipt.jpeg == jpeg { expenses[j].receipt.state = state }
     }
 
     private func set(_ kind: PhotoKind, _ slot: PhotoSlot) {
@@ -453,7 +538,7 @@ public final class CloseDayModel {
         CloseIn(
             clientUuid: clientUUID,
             counts: lines.map { CloseCountIn(productId: $0.productId, counted: $0.counted) },
-            reported: CloseReportedIn(reported),
+            reported: CloseReportedIn(amounts),
             expenses: expenses.map {
                 ExpenseIn(amountAgorot: $0.amountAgorot, category: $0.category, note: $0.note.isEmpty ? nil : $0.note,
                           photoId: $0.receipt.fileID, clientUuid: $0.id)
@@ -467,7 +552,7 @@ public final class CloseDayModel {
         guard phase == .editing, !uploading else { return }
         phase = .submitting
         problem = nil
-        switch await Writes.sendOrQueue(api, queue, API.closeMyDay(body), id: clientUUID, kind: .close, summary: "close") {
+        switch await Writes.sendOrQueue(api, queue, API.closeMyDay(body), id: clientUUID, kind: .close, summary: "close", afterWaiting: true) {
         case .sent(let close):
             phase = .done(close)
         case .queued:
@@ -538,6 +623,17 @@ public final class RestockModel {
 
     public nonisolated static func clamp(_ value: Int) -> Int { max(0, min(maxQuantity, value)) }
 
+    /// The site's order: what ran out today, then what's left (least first), then the rest.
+    public nonisolated static func ordered(_ rows: [RestockProductOut]) -> [RestockProductOut] {
+        func group(_ r: RestockProductOut) -> Int { r.held <= 0 && r.soldToday > 0 ? 0 : r.held > 0 ? 1 : 2 }
+        return rows.enumerated().sorted { a, b in
+            let (x, y) = (group(a.element), group(b.element))
+            if x != y { return x < y }
+            if x == 1, a.element.held != b.element.held { return a.element.held < b.element.held }
+            return a.offset < b.offset
+        }.map(\.element)
+    }
+
     /// The lines to send, in the list's order.
     public var lines: [RestockLineIn] {
         (options?.products ?? []).compactMap { p in
@@ -550,6 +646,7 @@ public final class RestockModel {
 
     @discardableResult
     public func send() async -> Bool {
+        guard !sending else { return false }
         guard canSend else { return false }
         sending = true
         defer { sending = false }

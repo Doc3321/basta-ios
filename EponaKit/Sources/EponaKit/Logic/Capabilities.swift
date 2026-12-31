@@ -85,7 +85,7 @@ public struct Capabilities: Sendable, Hashable {
     /// Every tab this person could have, in order.
     private var candidates: [AppTab] {
         if calendarOnly { return [.calendar] }
-        if employee { return [.station] + (sell ? [.pos] : []) + [.me] }
+        if employee { return [.station, .me] + (sell ? [.pos] : []) + [.wallet, .closeDay] }
         var out: [AppTab] = []
         if chain { out.append(.today) }
         if stallManager { out.append(.ops) }
@@ -99,6 +99,8 @@ public struct Capabilities: Sendable, Hashable {
     /// into its own "More". When there are more, the till steps into More first (owners and
     /// managers rarely sell), then the last ones. "Ask your business" lives at the top of Insights.
     public var tabs: [AppTab] {
+        // The website's bar on /station: five tabs, no More (the top bar holds the rest).
+        if employee { return candidates }
         var out = candidates
         while out.count > 4 {
             if let till = out.firstIndex(of: .pos) { out.remove(at: till) } else { out.removeLast() }
@@ -141,4 +143,6 @@ public enum AppTab: String, Sendable, Hashable, CaseIterable {
     case employees, sale, stock
     /// "תורים": a barber's only tab, and a barbershop's first.
     case calendar
+    /// A stand employee's own: "ארנק" and "סגירת קופה".
+    case wallet, closeDay
 }

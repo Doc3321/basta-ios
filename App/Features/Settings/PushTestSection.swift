@@ -41,13 +41,13 @@ struct PushTestSection: View {
     private func resultText(_ result: PushTestResult) -> some View {
         switch result {
         case .sent(let n):
-            Label { Text("settings.pushTest.sent \(n)") } icon: { Image(systemName: "checkmark.circle.fill") }
+            Label { Text("settings.pushTest.sent \(n)") } icon: { BrandIcon("checkmark.circle.fill") }
                 .foregroundStyle(BrandColor.success)
         case .undelivered:
-            Label { Text("settings.pushTest.undelivered") } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+            Label { Text("settings.pushTest.undelivered") } icon: { BrandIcon("exclamationmark.triangle.fill") }
                 .foregroundStyle(BrandColor.warning)
         case .notRegistered:
-            Label { Text("settings.pushTest.notRegistered") } icon: { Image(systemName: "bell.slash") }
+            Label { Text("settings.pushTest.notRegistered") } icon: { BrandIcon("bell.slash") }
                 .foregroundStyle(BrandColor.warning)
         case .failed:
             Label { Text("settings.pushTest.failed") } icon: { Image(systemName: "wifi.slash") }

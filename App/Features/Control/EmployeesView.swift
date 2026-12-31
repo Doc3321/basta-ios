@@ -18,8 +18,9 @@ struct EmployeesTab: View {
                         StandDetailView(model: StandDetailModel(api: app.api, branchID: id))
                     }
                 }
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() }
+                .siteTopBar {
+                    await scope.employees.load()
+                    await scope.control.load()
                 }
         }
     }
@@ -32,11 +33,17 @@ struct EmployeesTab: View {
 /// wait on top ("ממתינים לאישור": approve or reject).
 struct EmployeesView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.fmt) private var fmt
     @Bindable var model: EmployeesModel
     /// "ממתינים לאישור" (`staff:manage` only).
     @State private var joins: JoinRequestsModel?
     @State private var rejecting: JoinRequestOut?
     @State private var newWorker = false
+    @State private var searching = false
+    @State private var partners = false
+    @FocusState private var typing: Bool
+    /// Today's discounts per worker, for the chip on their card.
+    @State private var discounts: [String: Int] = [:]
     /// "צור תחנה" (owners and `shop:manage`): the stands manager's new-stand form.
     @State private var newStand = false
     @State private var inviting: InviteTarget?
@@ -72,132 +79,40 @@ struct EmployeesView: View {
 
     var body: some View {
         let caps = app.session.capabilities
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let removed = model.removed {
-                NoticeBannerText(text: removed.archived
-                    ? Text("control.workerAdmin.archivedToast \(removed.name)")
-                    : Text("control.workerAdmin.deletedToast \(removed.name)"))
-                    .listRowBackground(Color.clear)
-                    .task(id: removed) {
-                        try? await Task.sleep(for: .seconds(5))
-                        model.removed = nil
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                if let closed = model.employees?.dayClosed { DayClosedBanner(closed: closed) }
+                heading
+                if searching { searchField }
+                notices
+                if let d = model.employees, !d.rows.isEmpty { total(d) }
+                EmployeeChips(model: model)
+                adds(caps)
+                if let joins { joinSection(joins) }
+                if model.employees != nil {
+                    people(caps)
+                    idlePeople(caps)
+                    if let control = app.scope?.control, let stands = control.control?.stands, !stands.isEmpty {
+                        allStands(stands, unit: control.unit(locale: locale))
                     }
-            }
-            if let joins {
-                joinSection(joins)
-            }
-            if model.employees != nil {
-                let unit = model.unit(locale: locale)
-                let rows = model.visible
-                Section {
-                    EmployeeChips(model: model)
-                        .listRowInsets(EdgeInsets(top: Space.s1, leading: 0, bottom: Space.s1, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-                Section {
-                    if rows.isEmpty { empty(caps) }
-                    ForEach(rows) { row in
-                        NavigationLink(value: ControlRoute.employee(row.workerId)) {
-                            EmployeeRow(row: row, unit: unit, invite: caps.manageShop ? model.inviteState(row.workerId) : .none,
-                                        absences: model.presenceRows[row.workerId]?.absencesToday)
-                        }
-                        .contextMenu { inviteMenu(row.workerId, name: row.name, caps: caps) }
-                    }
-                }
-                let idle = model.visibleIdle
-                if !idle.isEmpty {
-                    Section {
-                        ForEach(idle) { w in
-                            IdleWorkerRow(worker: w, invite: caps.manageShop ? model.inviteState(w.workerId) : .none,
-                                          canOpen: caps.supply)
-                                .contextMenu { inviteMenu(w.workerId, name: w.name, caps: caps) }
-                        }
-                    } header: {
-                        Text("control.employees.idleTitle")
-                    }
-                }
-                if let control = app.scope?.control, let stands = control.control?.stands, !stands.isEmpty {
-                    allStands(stands, unit: control.unit(locale: locale))
-                }
-                if caps.manageStaff {
-                    Section {
-                        Button {
-                            reset = ResetSheet(model: StandResetModel(api: app.api))
-                        } label: {
+                    if caps.manageStaff {
+                        Button { reset = ResetSheet(model: StandResetModel(api: app.api)) } label: {
                             StockActionRow(title: "control.standReset.title", detail: "control.standReset.rowDetail",
                                            symbol: "calendar.badge.clock", color: AccentHue.sky.color)
+                                .brandSection()
                         }
                         .buttonStyle(.plain)
                     }
+                } else if model.loading || model.problem == nil {
+                    EmployeeRowsSkeleton()
                 }
-            } else if model.loading || model.problem == nil {
-                EmployeeRowsSkeleton()
             }
+            .padding(Space.s4)
         }
-        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .background(Backdrop())
         .navigationTitle(Text("control.employees.title"))
-        .searchable(text: $model.query, prompt: Text("control.employees.search"))
-        .toolbar {
-            // סגירת יום (owners and `finance:read`, like the web's button beside "צור בסטה").
-            if caps.profit {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: ControlRoute.dayEnd) {
-                        Label("control.dayEnd.title", systemImage: "checklist")
-                            .labelStyle(.titleAndIcon)
-                    }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Picker("control.employees.sort", selection: $model.sort) {
-                        Text("control.employees.sort.urgency").tag(EmployeeSort.urgency)
-                        Text("control.employees.sort.fewest").tag(EmployeeSort.fewest)
-                        Text("control.employees.sort.name").tag(EmployeeSort.name)
-                        Text("control.employees.sort.stand").tag(EmployeeSort.stand)
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                }
-                .accessibilityLabel(Text("control.employees.sort"))
-            }
-            if caps.manageShop || caps.supply || caps.manageStaff || caps.manageStands {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if caps.manageShop {
-                            Button("control.worker.new", systemImage: "person.badge.plus") { newWorker = true }
-                        }
-                        if caps.manageStands {
-                            Button("control.workerAdmin.newStand", systemImage: "storefront") { newStand = true }
-                        }
-                        if caps.manageStaff {
-                            Button("control.team.new", systemImage: "person.3") {
-                                team = TeamSheet(model: TeamInviteModel(api: app.api), list: false)
-                            }
-                            Button("control.team.listTitle", systemImage: "link") {
-                                team = TeamSheet(model: TeamInviteModel(api: app.api), list: true)
-                            }
-                            Button("control.workerAdmin.archiveOpen", systemImage: "archivebox") {
-                                archive = ArchiveSheet(model: ArchivedWorkersModel(api: app.api))
-                            }
-                        }
-                        if caps.supply {
-                            NavigationLink(value: ControlRoute.openDay(worker: nil, branch: nil)) {
-                                Label("control.openDay", systemImage: "shippingbox.and.arrow.backward")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel(Text("control.employees.add"))
-                }
-            }
-        }
+        .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             await model.load()
             if caps.manageShop { await model.loadWorkers() }
@@ -206,6 +121,7 @@ struct EmployeesView: View {
         .task { await model.live() }
         // "כל התחנות" reads the control center's own payload (polled like the web's, every 20 s).
         .task { await app.scope?.control.live() }
+        .task { await loadDiscounts() }
         .task(id: model.employees?.awaitingCount ?? 0) {
             guard caps.manageStaff else { return }
             if joins == nil { joins = JoinRequestsModel(api: app.api) }
@@ -263,23 +179,244 @@ struct EmployeesView: View {
         }
     }
 
-    /// "כל התחנות": every stand with who works there today, what's left of what was supplied and
-    /// its status (the control center's `stands`), each opening that stand's supply screen.
+    // MARK: the head
+
+    /// `.cc-phead`: sort on one side, search on the other, the title and what the order means.
+    private var heading: some View {
+        HStack(spacing: Space.s3) {
+            Button { model.sort = model.sort == .name ? .urgency : .name } label: {
+                BrandIcon("arrow.up.arrow.down").font(.sans(18))
+            }
+            .buttonStyle(BrandRoundButtonStyle(on: model.sort == .name))
+            .accessibilityLabel(model.sort == .name ? Text("people.sortByStatus") : Text("people.sortByName"))
+            VStack(spacing: 0) {
+                Text("control.employees.title")
+                    .font(.display(26, relativeTo: .title)).foregroundStyle(BrandColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Group {
+                    if model.sort == .name {
+                        Text("people.subtitleName")
+                    } else {
+                        Text("people.subtitleStatus \(model.unit(locale: locale))")
+                    }
+                }
+                .font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            Button {
+                searching.toggle()
+                if !searching { model.query = "" }
+            } label: {
+                BrandIcon(searching ? "xmark" : "magnifyingglass").font(.sans(18))
+            }
+            .buttonStyle(BrandRoundButtonStyle(on: searching))
+            .accessibilityLabel(Text("people.search"))
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: Space.s2) {
+            BrandIcon("magnifyingglass").foregroundStyle(BrandColor.inkMuted)
+            TextField("people.searchPlaceholder", text: $model.query)
+                .focused($typing)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+        }
+        .padding(.horizontal, Space.s4)
+        .frame(minHeight: 48)
+        .background(BrandColor.surfaceRaised, in: .capsule)
+        .overlay(Capsule().strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+        .onAppear { typing = true }
+    }
+
+    @ViewBuilder private var notices: some View {
+        if let problem = model.problem {
+            ProblemBanner(error: problem) { Task { await model.load() } }
+        }
+        if let removed = model.removed {
+            NoticeBannerText(text: removed.archived
+                ? Text("control.workerAdmin.archivedToast \(removed.name)")
+                : Text("control.workerAdmin.deletedToast \(removed.name)"))
+                .task(id: removed) {
+                    try? await Task.sleep(for: .seconds(5))
+                    model.removed = nil
+                }
+        }
+    }
+
+    /// `.cc-emp-total`: "634 זרים נשארו אצל העובדים מתוך 1,079 שחולקו היום".
+    private func total(_ d: EmployeesOut) -> some View {
+        let left = d.totalLeft ?? d.rows.reduce(0) { $0 + $1.left }
+        let supplied = d.totalSupplied ?? d.rows.reduce(0) { $0 + $1.supplied }
+        return HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Text(verbatim: fmt.count(left)).font(.sansBold(28, relativeTo: .title)).monospacedDigit()
+            Text("people.totalLeft \(model.unit(locale: locale)) \(fmt.count(supplied))")
+                .font(.sansSemibold(16)).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(BrandColor.tintMeadowInk)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .background(BrandColor.tintMeadow, in: .rect(cornerRadius: Radius.lg))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: actions
+
+    /// `.cc-adds`: a new employee and the team link; the day's close and the requests as quiet
+    /// links; the rest under "עוד".
     @ViewBuilder
-    private func allStands(_ stands: [ControlStandOut], unit: String) -> some View {
-        Section {
-            ForEach(stands) { stand in
-                NavigationLink(value: ControlRoute.standSupply(stand.branchId)) {
-                    AllStandsRow(stand: stand, unit: unit)
+    private func adds(_ caps: Capabilities) -> some View {
+        let answers = caps.manageOps || caps.manageStaff
+        VStack(alignment: .leading, spacing: Space.s2) {
+            if caps.manageShop || caps.manageStaff {
+                HStack(spacing: Space.s2) {
+                    if caps.manageShop {
+                        Button { newWorker = true } label: {
+                            Label("people.add", icon: "person.badge.plus").lineLimit(1).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.brandPrimary)
+                    }
+                    if caps.manageStaff {
+                        Button { team = TeamSheet(model: TeamInviteModel(api: app.api), list: false) } label: {
+                            Label("people.team", icon: "person.3").lineLimit(1).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.brandSecondary)
+                    }
                 }
             }
-        } header: {
-            Label {
-                Text("control.allStands.title \(stands.count)")
-            } icon: {
-                Image(systemName: "storefront")
+            HStack(spacing: Space.s2) {
+                if caps.profit {
+                    NavigationLink(value: ControlRoute.dayEnd) { quiet("control.dayEnd", "checkmark.seal") }
+                        .buttonStyle(.plain)
+                }
+                if answers {
+                    NavigationLink { TicketListView(area: .office) } label: {
+                        quiet("people.requests", "text.bubble", badge: app.scope?.officeTickets.unread ?? 0)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if caps.manageStands || caps.isOwner || caps.manageStaff { moreMenu(caps) }
             }
         }
+        .navigationDestination(isPresented: $partners) { PartnersView() }
+    }
+
+    private func moreMenu(_ caps: Capabilities) -> some View {
+        Menu {
+            if caps.manageStands {
+                Button("control.workerAdmin.newStand", systemImage: "storefront") { newStand = true }
+            }
+            if caps.isOwner {
+                Button("people.partners", systemImage: "person.2") { partners = true }
+            }
+            if caps.manageStaff {
+                Button("control.team.listTitle", systemImage: "link") {
+                    team = TeamSheet(model: TeamInviteModel(api: app.api), list: true)
+                }
+                Button("control.workerAdmin.archiveOpen", systemImage: "archivebox") {
+                    archive = ArchiveSheet(model: ArchivedWorkersModel(api: app.api))
+                }
+            }
+        } label: {
+            Label("people.more", icon: "ellipsis")
+                .font(.sansSemibold(15, relativeTo: .subheadline))
+                .foregroundStyle(BrandColor.meadowStrong)
+                .lineLimit(1)
+                .padding(.horizontal, Space.s2)
+                .frame(minHeight: 44)
+        }
+    }
+
+    private func quiet(_ title: LocalizedStringKey, _ icon: String, badge: Int = 0) -> some View {
+        HStack(spacing: 6) {
+            BrandIcon(icon)
+            Text(title).lineLimit(1)
+            if badge > 0 { CountBadge(count: badge) }
+        }
+        .font(.sansSemibold(16))
+        .foregroundStyle(BrandColor.ink)
+        .padding(.horizontal, Space.s3)
+        .frame(minHeight: 44)
+        .background(BrandColor.surfaceRaised, in: .capsule)
+        .overlay(Capsule().strokeBorder(BrandColor.line, lineWidth: 1))
+        .contentShape(.capsule)
+    }
+
+    // MARK: the people
+
+    @ViewBuilder
+    private func people(_ caps: Capabilities) -> some View {
+        let rows = model.visible
+        let unit = model.unit(locale: locale)
+        let onlyIdle = (model.employees?.rows.isEmpty ?? true) && !model.idle.isEmpty
+            && model.query.isEmpty && model.filter == .all
+        if !rows.isEmpty {
+            LazyVStack(spacing: Space.s2) {
+                ForEach(rows) { row in
+                    PersonCard(row: row, unit: unit,
+                               invite: caps.manageShop ? model.inviteState(row.workerId) : .none,
+                               absences: model.presenceRows[row.workerId]?.absencesToday,
+                               discount: discounts[row.workerId.uuidString.lowercased()] ?? 0,
+                               editSales: caps.manageOps, editStock: caps.supply)
+                        .contextMenu { inviteMenu(row.workerId, name: row.name, caps: caps) }
+                }
+            }
+        } else if !onlyIdle {
+            empty(caps).frame(maxWidth: .infinity).brandSection()
+        }
+    }
+
+    /// "עוד בלי סחורה היום": no stock today, with the invite, their screen and the day opening.
+    @ViewBuilder
+    private func idlePeople(_ caps: Capabilities) -> some View {
+        let idle = model.visibleIdle
+        if !idle.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Text("control.employees.idleTitle").sectionTitle()
+                ForEach(idle) { w in
+                    IdleWorkerRow(worker: w, invite: caps.manageShop ? model.inviteState(w.workerId) : .none,
+                                  canOpen: caps.supply, canInvite: caps.manageShop, canManage: caps.manageStaff) {
+                        inviting = InviteTarget(id: w.workerId, name: w.name)
+                    }
+                    .contextMenu { inviteMenu(w.workerId, name: w.name, caps: caps) }
+                    if w.id != idle.last?.id { Divider().overlay(BrandColor.line) }
+                }
+            }
+            .brandSection()
+        }
+    }
+
+    private func loadDiscounts() async {
+        guard app.session.capabilities.ops else { return }
+        while !Task.isCancelled {
+            let today = JerusalemTime.today()
+            if let d = try? await app.api.send(API.getDiscountsSummary(from: today, to: today)) {
+                discounts = Dictionary(d.byWorker.map { ($0.key.lowercased(), $0.amountAgorot) }, uniquingKeysWith: +)
+            }
+            try? await Task.sleep(for: .seconds(60))
+        }
+    }
+
+    /// "כל הדוכנים": every stand with who works there today, what's left of what was supplied and
+    /// its status (the control center's `stands`), each opening that stand's supply screen.
+    private func allStands(_ stands: [ControlStandOut], unit: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(spacing: Space.s2) {
+                AccentChip(symbol: "storefront", color: AccentHue.sky.color, size: 28)
+                Text("control.allStands.title \(stands.count)").sectionTitle()
+            }
+            LazyVStack(spacing: Space.s2) {
+                ForEach(stands) { stand in
+                    NavigationLink(value: ControlRoute.standSupply(stand.branchId)) { AllStandsRow(stand: stand, unit: unit) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+        .brandSection()
     }
 
     /// "ממתינים לאישור": each request with אשר / דחה, and the notice after a decision.
@@ -287,7 +424,6 @@ struct EmployeesView: View {
     private func joinSection(_ joins: JoinRequestsModel) -> some View {
         if let notice = joins.notice {
             NoticeBanner(text: JoinRequestCopy.notice(notice))
-                .listRowBackground(Color.clear)
                 .task(id: notice) {
                     try? await Task.sleep(for: .seconds(4))
                     joins.notice = nil
@@ -295,10 +431,10 @@ struct EmployeesView: View {
         }
         if let problem = joins.problem {
             ProblemBanner(error: problem) { Task { await joins.load() } }
-                .listRowBackground(Color.clear)
         }
         if !joins.requests.isEmpty {
-            Section {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text("control.join.title \(joins.requests.count)").sectionTitle()
                 ForEach(joins.requests) { r in
                     JoinRequestRow(
                         request: r, stands: joins.stands, busy: joins.busyID == r.id,
@@ -311,10 +447,10 @@ struct EmployeesView: View {
                             }
                         },
                         reject: { rejecting = r })
+                    if r.id != joins.requests.last?.id { Divider().overlay(BrandColor.line) }
                 }
-            } header: {
-                Text("control.join.title \(joins.requests.count)")
             }
+            .brandSection()
         }
     }
 
@@ -346,7 +482,7 @@ struct EmployeesView: View {
                     model.filter = .all
                     model.query = ""
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Space.s4)
@@ -365,50 +501,48 @@ struct EmployeesView: View {
     }
 }
 
-/// הכל · פעילים · מלאי נמוך · צריך מילוי with their counts, as glass capsules; the selected one in
-/// the accent.
+/// הכל · פעילים · מלאי נמוך · צריך מילוי with their counts (`.cc-fchip`): the chosen one in its own
+/// colour.
 struct EmployeeChips: View {
-    @Environment(Theme.self) private var theme
     @Bindable var model: EmployeesModel
 
     var body: some View {
         let counts = model.counts
         ScrollView(.horizontal, showsIndicators: false) {
-            GlassEffectContainer(spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    ForEach(EmployeeFilter.allCases, id: \.self) { f in
-                        chip(f, count: counts[f] ?? 0)
-                    }
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, Space.s1)
+            HStack(spacing: Space.s2) {
+                ForEach(EmployeeFilter.allCases, id: \.self) { f in chip(f, count: counts[f] ?? 0) }
             }
+            .padding(.vertical, 2)
         }
+        .scrollClipDisabled()
     }
 
     private func chip(_ f: EmployeeFilter, count: Int) -> some View {
         let on = model.filter == f
-        return Button {
-            model.filter = f
-        } label: {
+        return Button { model.filter = f } label: {
             HStack(spacing: Space.s1) {
-                if let dot = dot(f) {
-                    Circle().fill(dot).frame(width: 8, height: 8).accessibilityHidden(true)
-                }
+                if on { BrandIcon("checkmark").font(.sans(14, relativeTo: .footnote)) }
                 Text(title(f))
-                Text(verbatim: String(count)).monospacedDigit().fontWeight(.bold)
+                Text(verbatim: String(count))
+                    .font(.sansSemibold(13, relativeTo: .caption))
+                    .monospacedDigit()
+                    .foregroundStyle(on ? BrandColor.onMeadow : BrandColor.inkMuted)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 22, minHeight: 22)
+                    .background(on ? BrandColor.meadow : BrandColor.surfaceSunken, in: .capsule)
             }
-            .font(.subheadline.weight(on ? .semibold : .medium))
-            .foregroundStyle(BrandColor.ink)
+            .font(.sansSemibold(14, relativeTo: .footnote))
+            .foregroundStyle(on ? ink(f) : BrandColor.ink)
             .padding(.horizontal, Space.s3)
-            .frame(minHeight: 36)
-            .overlay(Capsule().strokeBorder(on ? tint(f) : Color.clear, lineWidth: 1.5))
+            .frame(minHeight: 44)
+            .background {
+                Capsule().fill(BrandColor.surfaceRaised)
+                if on { Capsule().fill(wash(f)) }
+            }
+            .overlay(Capsule().strokeBorder(on ? edge(f) : BrandColor.lineStrong, lineWidth: 1))
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        // Glass capsules like the other filter bars; the selected one tinted with the chip's own
-        // colour (the stock colour for the two stock chips, the accent otherwise) and a ring of it.
-        .glassEffect(.regular.tint(on ? tint(f).opacity(0.35) : nil).interactive(), in: .capsule)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -421,102 +555,206 @@ struct EmployeeChips: View {
         }
     }
 
-    /// The selected chip's colour.
-    private func tint(_ f: EmployeeFilter) -> Color {
-        dot(f) ?? theme.accent
+    private func ink(_ f: EmployeeFilter) -> Color {
+        switch f {
+        case .all: BrandColor.tintMeadowInk
+        case .active: BrandColor.tintSkyInk
+        case .low, .refill: BrandColor.ink
+        }
     }
 
-    /// The stock colour beside the two stock chips (the word says it too).
-    private func dot(_ f: EmployeeFilter) -> Color? {
+    private func edge(_ f: EmployeeFilter) -> Color {
         switch f {
-        case .low: StockStatus.low.color
-        case .refill: StockStatus.urgent.color
-        case .all, .active: nil
+        case .all: BrandColor.tintMeadowInk
+        case .active: BrandColor.tintSkyInk
+        case .low: BrandColor.warning
+        case .refill: BrandColor.danger
+        }
+    }
+
+    private func wash(_ f: EmployeeFilter) -> Color {
+        switch f {
+        case .all: BrandColor.tintMeadow
+        case .active: BrandColor.tintSky
+        case .low: BrandColor.warning.opacity(0.14)
+        case .refill: BrandColor.danger.opacity(0.12)
         }
     }
 }
 
-/// One worker: face, name, the stand with a pin, the invite state when there is one; the number
-/// left in a pill tinted by its status (dot + number + "נשארו"). The list's chevron follows.
-struct EmployeeRow: View {
+/// `.cc-prow-wrap`: one employee as a card that opens their screen, and under it, for managers,
+/// "ערוך מכירות" and "ערוך מלאי".
+struct PersonCard: View {
+    @Environment(\.fmt) private var fmt
     let row: EmployeeRowOut
     let unit: String
     var invite: InviteState = .none
     /// Times away from the stand today (stand presence board), when known.
     var absences: Int?
+    var discount = 0
+    var editSales = false
+    var editStock = false
+
+    private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            WorkerFace(name: row.name, photo: row.photoUrl, size: 48, id: row.workerId)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.name)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(BrandColor.ink)
-                    .lineLimit(1)
-                Label {
-                    Text(row.branchName).lineLimit(1).truncationMode(.tail)
-                } icon: {
-                    Image(systemName: "mappin.and.ellipse")
-                }
-                .font(.footnote)
-                .foregroundStyle(BrandColor.inkMuted)
-                // Stand presence (only when the business uses it), and today's absences.
-                if row.presence != nil && !row.closed {
-                    HStack(spacing: Space.s2) {
-                        PresenceChipView(presence: row.presence)
-                        if let absences, absences > 0 {
-                            Text("presence.absences.count \(absences)")
-                                .font(.caption)
-                                .foregroundStyle(BrandColor.inkMuted)
-                                .lineLimit(1)
-                        }
+        VStack(spacing: 0) {
+            NavigationLink(value: ControlRoute.employee(row.workerId)) { person }.buttonStyle(.plain)
+            if editSales || editStock {
+                BrandColor.line.frame(height: 1)
+                HStack(spacing: 0) {
+                    if editSales {
+                        NavigationLink(value: ControlRoute.employeeSales(row.workerId)) { quick("people.quickSales", "receipt") }
+                    }
+                    if editSales && editStock { BrandColor.line.frame(width: 1) }
+                    if editStock {
+                        NavigationLink(value: ControlRoute.employee(row.workerId)) { quick("people.quickStock", "pencil.line") }
                     }
                 }
-                if row.closed {
-                    Text("control.employees.closed").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                } else if !row.onShift {
-                    Text("control.employees.offShift").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                } else if !row.confirmed {
-                    Text("control.employees.unconfirmed").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                }
-                InviteStateLabel(state: invite)
+                .buttonStyle(.plain)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: Space.s2)
-            LeftPill(left: row.left, supplied: row.supplied, status: row.status, unit: unit)
         }
-        .padding(.vertical, Space.s1)
-        .opacity(row.closed ? 0.6 : 1)
+        .background(BrandColor.surfaceRaised)
+        .clipShape(.rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+    }
+
+    private func quick(_ title: LocalizedStringKey, _ icon: String) -> some View {
+        Label(title, icon: icon)
+            .font(.sansSemibold(14, relativeTo: .footnote))
+            .foregroundStyle(BrandColor.meadowStrong)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(.rect)
+    }
+
+    private var person: some View {
+        HStack(spacing: Space.s2) {
+            WorkerFace(name: row.name, photo: row.photoUrl, size: 48, id: row.workerId)
+            who.frame(maxWidth: .infinity, alignment: .leading)
+            LeftPill(left: row.left, supplied: row.supplied, status: row.status, unit: unit, lines: row.leftLines ?? [])
+            Circle().fill(row.status.color).frame(width: 10, height: 10).accessibilityHidden(true)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
+                .accessibilityHidden(true)
+        }
+        .padding(Space.s3)
+        .frame(minHeight: 76)
+        .opacity(row.closed ? 0.7 : 1)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    private var who: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: row.name)
+                .font(.sansBold(16)).foregroundStyle(BrandColor.ink).lineLimit(1)
+            HStack(spacing: Space.s1) {
+                BrandIcon("mappin").font(.sans(13))
+                Text(verbatim: row.branchName).lineLimit(1)
+            }
+            .font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            if let lines = row.leftLines, !lines.isEmpty {
+                Text(verbatim: held(lines))
+                    .font(.sans(13, relativeTo: .caption)).monospacedDigit()
+                    .foregroundStyle(BrandColor.inkMuted).lineLimit(1)
+            }
+            if let bundle = row.bundle, bundle != "stall_employee" { RolePill(bundle: bundle) }
+            if discount > 0 {
+                Text("people.discount \(fmt.money(discount))")
+                    .font(.sans(13, relativeTo: .caption)).monospacedDigit()
+                    .foregroundStyle(BrandColor.tintSunInk)
+                    .padding(.horizontal, Space.s2).padding(.vertical, 2)
+                    .background(BrandColor.tintSun, in: .capsule)
+            }
+            // Stand presence (only when the business uses it), and today's absences.
+            if row.presence != nil, row.onShift, !row.closed {
+                PresenceChipView(presence: row.presence)
+                if let absences, absences > 0 {
+                    Text("presence.absences.count \(absences)").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                }
+            }
+            if row.closed {
+                note("control.employees.closed")
+            } else if !row.onShift {
+                note("control.employees.offShift")
+            } else if !row.confirmed {
+                note("control.employees.unconfirmed")
+            }
+            if invite == .pending { InviteStateLabel(state: invite) }
+        }
+    }
+
+    private func held(_ lines: [ExpectedLineOut]) -> String {
+        lines.map { "\(fmt.count($0.units)) \(locale == "en" ? $0.nameEn : $0.nameHe)" }.joined(separator: " · ")
+    }
+
+    private func note(_ key: LocalizedStringKey) -> some View {
+        Text(key).font(.sans(13, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted)
     }
 }
 
-/// The number left in a soft pill of its stock colour, with the dot and "זרים נשארו" under it.
+/// `.cc-rolechip`: a role that isn't the ordinary stand employee's.
+struct RolePill: View {
+    let bundle: String
+
+    var body: some View {
+        Text(RoleCopy.name(bundle))
+            .font(.sansSemibold(12, relativeTo: .caption2))
+            .foregroundStyle(BrandColor.ink)
+            .padding(.horizontal, Space.s2).padding(.vertical, 2)
+            .background(BrandColor.meadow.opacity(0.12), in: .capsule)
+    }
+}
+
+/// `.cc-pill`: the number left in a soft block of its stock colour; more than one counting word
+/// (bunches, strawberry boxes) are listed apart, never added.
 struct LeftPill: View {
     let left: Int
     let supplied: Int
     let status: StockStatus
     let unit: String
+    var lines: [ExpectedLineOut] = []
+
+    private var words: [(word: String, units: Int)] {
+        let locale = AppLocale.current.rawValue
+        var out: [(word: String, units: Int)] = []
+        for l in lines {
+            let own = (locale == "en" ? l.unitEn : l.unitHe) ?? ""
+            let word = own.isEmpty ? unit : own
+            if let i = out.firstIndex(where: { $0.word == word }) {
+                out[i].units += l.units
+            } else {
+                out.append((word: word, units: l.units))
+            }
+        }
+        guard out.count > 1 else { return [(word: unit, units: left)] }
+        return out.filter { $0.word == unit } + out.filter { $0.word != unit }
+    }
 
     var body: some View {
         let shows = StockLevel.showsFraction(left: left, supplied: supplied)
-        VStack(alignment: .center, spacing: 0) {
-            HStack(spacing: Space.s1) {
-                Circle().fill(status.color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(verbatim: shows ? String(left) : "—")
-                    .font(.system(.title2, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(status == .notHanded || status == .unknown ? BrandColor.ink : status.textColor)
-                    .lineLimit(1)
+        let plain = status == .notHanded || status == .unknown
+        VStack(spacing: 0) {
+            if shows, let first = words.first {
+                Text(verbatim: String(first.units))
+                    .font(.sansBold(22, relativeTo: .title2)).monospacedDigit()
+                    .foregroundStyle(plain ? BrandColor.ink : status.textColor)
+                Text("control.leftUnit \(first.word)")
+                ForEach(words.dropFirst(), id: \.word) { w in
+                    Text("people.unitMore \(String(w.units)) \(w.word)").monospacedDigit()
+                }
+            } else {
+                Text("control.status.none")
             }
-            (shows ? Text("control.leftUnit \(unit)") : Text("control.status.none"))
-                .font(.caption2)
-                .foregroundStyle(BrandColor.inkMuted)
-                .lineLimit(1)
         }
-        .padding(.horizontal, Space.s3)
+        .font(.sans(13, relativeTo: .caption))
+        .foregroundStyle(BrandColor.inkMuted)
+        .lineLimit(1)
+        .padding(.horizontal, 6)
         .padding(.vertical, Space.s1)
-        .frame(minWidth: 72)
-        .background(status.color.opacity(0.12), in: .rect(cornerRadius: Radius.md))
+        .frame(minWidth: 60, minHeight: 52)
+        .background(shows && !plain ? status.color.opacity(0.12) : BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+        .fixedSize()
         .accessibilityElement(children: .combine)
         .accessibilityValue(Text(status.label))
     }
@@ -531,58 +769,83 @@ struct InviteStateLabel: View {
         case .none:
             EmptyView()
         case .pending:
-            Label("control.invite.pending", systemImage: "paperplane")
+            Label("control.invite.pending", icon: "paperplane")
                 .font(.caption)
                 .foregroundStyle(BrandColor.inkMuted)
         case .connected:
-            Label("control.invite.connected", systemImage: "checkmark.circle")
+            Label("control.invite.connected", icon: "checkmark.circle")
                 .font(.caption)
                 .foregroundStyle(BrandColor.inkMuted)
         }
     }
 }
 
-/// A worker without stock today, with the day opening.
+/// `.cc-idle__row`: a worker without stock today; the invite, their screen and the day opening
+/// in a line under the name.
 struct IdleWorkerRow: View {
     let worker: EmployeeIdleOut
     let invite: InviteState
     let canOpen: Bool
+    var canInvite = false
+    var canManage = false
+    var sendInvite: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: Space.s3) {
-            WorkerFace(name: worker.name, photo: worker.photoUrl, size: 40, id: worker.workerId)
-            VStack(alignment: .leading, spacing: 2) {
-                WorkerTag(name: worker.name, number: worker.number)
-                InviteStateLabel(state: invite)
-            }
-            Spacer(minLength: Space.s2)
-            if canOpen {
-                NavigationLink(value: ControlRoute.openDay(
-                    worker: worker.workerId, branch: worker.branchIds.count == 1 ? worker.branchIds.first : nil)) {
-                    Text("control.openDay").font(.subheadline.weight(.semibold))
+        VStack(alignment: .leading, spacing: Space.s1) {
+            NavigationLink(value: ControlRoute.employee(worker.workerId)) {
+                HStack(spacing: Space.s2) {
+                    WorkerFace(name: worker.name, photo: worker.photoUrl, size: 40, id: worker.workerId)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: worker.name).font(.sansBold(16)).foregroundStyle(BrandColor.ink).lineLimit(1)
+                        if let bundle = worker.bundle, bundle != "stall_employee" { RolePill(bundle: bundle) }
+                        InviteStateLabel(state: invite)
+                    }
+                    Spacer(minLength: 0)
                 }
-                .fixedSize()
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s1) { buttons }
+                VStack(alignment: .leading, spacing: Space.s1) { buttons }
             }
         }
-        .frame(minHeight: 48)
+        .padding(.vertical, Space.s2)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if canInvite {
+            Button(action: sendInvite) {
+                switch invite {
+                case .connected: Text("people.sendLink")
+                case .pending: Text("people.inviteAgain")
+                case .none: Text("people.invite")
+                }
+            }
+            .buttonStyle(.brandGhost).controlSize(.small)
+        }
+        if canManage {
+            NavigationLink(value: ControlRoute.employee(worker.workerId)) { Text("people.idleManage").lineLimit(1) }
+                .buttonStyle(.brandGhost).controlSize(.small)
+        }
+        if canOpen {
+            NavigationLink(value: ControlRoute.openDay(
+                worker: worker.workerId, branch: worker.branchIds.count == 1 ? worker.branchIds.first : nil)) {
+                Text("people.idleOpen").lineLimit(1)
+            }
+            .buttonStyle(.brandSecondary).controlSize(.small)
+        }
     }
 }
 
-/// Rows in the list's shape while it loads.
+/// The cards' shape while the first answer loads.
 struct EmployeeRowsSkeleton: View {
     var body: some View {
-        ForEach(0..<4, id: \.self) { _ in
-            HStack(spacing: Space.s3) {
-                Circle().fill(BrandColor.surfaceSunken).frame(width: 48, height: 48)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "דנה כהן").font(.body.weight(.semibold))
-                    Text(verbatim: "כיכר רבין").font(.footnote)
-                }
-                Spacer()
-                LeftPill(left: 12, supplied: 34, status: .notHanded, unit: "זרים")
+        VStack(spacing: Space.s2) {
+            ForEach(0..<4, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceSunken).frame(height: 140)
             }
-            .redacted(reason: .placeholder)
-            .listRowBackground(Color.clear)
         }
         .accessibilityHidden(true)
     }
@@ -615,6 +878,11 @@ struct EmployeeDetailView: View {
     @State private var confirmDelete = false
     /// "החלף עובד" (`ops:manage`, the worker's current stand).
     @State private var replacing = false
+
+    init(model: EmployeeDetailModel, start: Pane = .stock) {
+        self.model = model
+        _tab = State(initialValue: start)
+    }
 
     enum Pane: Hashable { case stock, activity, transfer, sales }
 
@@ -672,7 +940,7 @@ struct EmployeeDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if let d = model.detail, d.canManage, d.branchId != nil {
                     Button { adding = true } label: {
-                        Label("control.employee.addStock", systemImage: "plus")
+                        Label("control.employee.addStock", icon: "plus")
                     }
                 }
             }
@@ -852,20 +1120,20 @@ struct EmployeeDetailView: View {
                             api: app.api, workerID: d.workerId, name: d.name, email: d.googleEmail,
                             hasPassword: app.session.me?.user.hasPassword ?? true, hasSms: app.session.hasSms))
                     } label: {
-                        Label("control.workerAdmin.makeOwner", systemImage: "crown")
+                        Label("control.workerAdmin.makeOwner", icon: "crown")
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .tint(BrandColor.meadow)
                 }
                 Button(role: .destructive) {
                     model.adminProblem = nil
                     confirmDelete = true
                 } label: {
-                    Label("control.workerAdmin.delete", systemImage: "trash")
+                    Label("control.workerAdmin.delete", icon: "trash")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(model.busy)
             }
             .padding(Space.s3)
@@ -895,12 +1163,11 @@ struct EmployeeDetailView: View {
                 }
                 if app.session.capabilities.manageOps {
                     Button { photoMenu = true } label: {
-                        Image(systemName: "camera.fill")
+                        BrandIcon("camera.fill")
                             .font(.caption)
                             .frame(width: 28, height: 28)
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
+                    .buttonStyle(.brandRound)
                     .accessibilityLabel(d.photoUrl == nil ? Text("control.employee.photoAdd") : Text("control.employee.photoChange"))
                 }
             }
@@ -914,7 +1181,7 @@ struct EmployeeDetailView: View {
                         Label {
                             Text(stand).lineLimit(1).truncationMode(.tail)
                         } icon: {
-                            Image(systemName: "mappin.and.ellipse")
+                            BrandIcon("mappin.and.ellipse")
                         }
                     }
                     if let number = d.number {
@@ -932,16 +1199,16 @@ struct EmployeeDetailView: View {
                                 (d.branchIds ?? []).isEmpty ? "control.employee.standAssign" : "control.employee.standChange"),
                             systemImage: "arrow.left.arrow.right")
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
                     .tint(BrandColor.meadow)
                     if let branch = d.branchId, (d.branchIds ?? []).contains(branch) {
                         Button {
                             replacing = true
                         } label: {
-                            Label("control.replace.button", systemImage: "person.2.badge.gearshape")
+                            Label("control.replace.button", icon: "person.2.badge.gearshape")
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                         .tint(BrandColor.meadow)
                     }
@@ -952,13 +1219,13 @@ struct EmployeeDetailView: View {
                             Label {
                                 Text(verbatim: email).lineLimit(1).truncationMode(.middle)
                             } icon: {
-                                Image(systemName: "envelope")
+                                BrandIcon("envelope")
                             }
                         } else {
-                            Label("control.employee.gmailAdd", systemImage: "envelope")
+                            Label("control.employee.gmailAdd", icon: "envelope")
                         }
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
                     .tint(BrandColor.meadow)
                 }
@@ -976,7 +1243,7 @@ struct EmployeeDetailView: View {
                             Image(systemName: "person.badge.key")
                         }
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
                     .tint(BrandColor.meadow)
                     .accessibilityHint(Text("control.employee.roleChange"))
@@ -987,7 +1254,7 @@ struct EmployeeDetailView: View {
                 }
                 if case .failed = model.photo.state {
                     Button("action.retry") { Task { await model.retryPhoto() } }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                 }
             }
@@ -1038,7 +1305,7 @@ struct EmployeeDetailView: View {
                     NavigationLink(value: ControlRoute.openDay(worker: d.workerId, branch: d.branchId)) {
                         Text("control.openDay").frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                 }
             }
             .padding(Space.s4)
@@ -1098,12 +1365,12 @@ struct EmployeeDetailView: View {
                 .frame(minHeight: 44)
                 .padding(.horizontal, Space.s2)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(model.busy)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
@@ -1114,9 +1381,9 @@ struct EmployeeDetailView: View {
     private func activityPane(_ d: EmployeeDetailOut) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             if let confirmed = d.receivedConfirmedAt {
-                Label("control.employee.confirmedAt \(fmt.clock(confirmed))", systemImage: "checkmark.circle")
+                Label("control.employee.confirmedAt \(fmt.clock(confirmed))", icon: "checkmark.circle")
             } else if d.stationId != nil {
-                Label("control.employee.notConfirmed", systemImage: "hourglass")
+                Label("control.employee.notConfirmed", icon: "hourglass")
             }
         }
         .font(.footnote)
@@ -1183,10 +1450,10 @@ struct EmployeeDetailView: View {
                     }
                     Spacer()
                     if x.reviewed {
-                        Label("control.employee.reviewed", systemImage: "checkmark.seal").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                        Label("control.employee.reviewed", icon: "checkmark.seal").font(.caption).foregroundStyle(BrandColor.inkMuted)
                     } else if app.session.capabilities.manageOps {
                         Button("control.action.discountGo") { Task { await model.reviewDiscount(x) } }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                             .controlSize(.small)
                             .disabled(model.busy)
                     }
@@ -1282,6 +1549,7 @@ struct WorkerGmailSheet: View {
                     Section { ProblemBanner(error: problem) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.employee.gmailTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1350,6 +1618,7 @@ struct WorkerStandSheet: View {
                     Text("control.employee.standHint")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.employee.standTitle \(name)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1403,10 +1672,9 @@ struct WorkerStockRowView: View {
             HStack(spacing: Space.s1) {
                 if canAdd {
                     Button { bump(-1) } label: {
-                        Image(systemName: "minus").frame(width: 32, height: 32)
+                        BrandIcon("minus").frame(width: 32, height: 32)
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
+                    .buttonStyle(.brandRound)
                     // Down to nothing left: below what they hold takes stock off (a correction).
                     .disabled(row.left + adding <= 0)
                     .accessibilityLabel(Text("control.openDay.less"))
@@ -1431,10 +1699,9 @@ struct WorkerStockRowView: View {
                 .frame(minWidth: 32)
                 if canAdd {
                     Button { bump(1) } label: {
-                        Image(systemName: "plus").frame(width: 32, height: 32)
+                        BrandIcon("plus").frame(width: 32, height: 32)
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
+                    .buttonStyle(.brandRound)
                     .accessibilityLabel(Text("control.openDay.more"))
                 }
             }
@@ -1458,7 +1725,7 @@ struct RecommendationCard: View {
     var body: some View {
         Button(action: open) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: "lightbulb")
+                BrandIcon("lightbulb")
                     .font(.title3)
                     .foregroundStyle(BrandColor.gallopInk)
                     .accessibilityHidden(true)
@@ -1595,6 +1862,7 @@ struct WorkerRoleSheet: View {
                         }
                     }
                 }
+                .siteGround()
                 .navigationTitle(Text("control.roleSheet.title \(name)"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -1647,7 +1915,7 @@ struct AllStandsRow: View {
         HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(stand.name)
-                    .font(.body.weight(.semibold))
+                    .font(.sansBold(16))
                     .foregroundStyle(BrandColor.ink)
                     .lineLimit(1)
                 Group {
@@ -1674,7 +1942,10 @@ struct AllStandsRow: View {
                 if stand.supplied > 0 { StatusLabel(status: stand.status) }
             }
         }
-        .frame(minHeight: 48)
+        .padding(.horizontal, Space.s3)
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

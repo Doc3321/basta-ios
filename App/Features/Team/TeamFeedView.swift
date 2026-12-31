@@ -68,7 +68,7 @@ struct TeamFeedView: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.loadingMore)
                 }
             }
@@ -83,11 +83,11 @@ struct TeamFeedView: View {
             Button {
                 composing = true
             } label: {
-                Label("team.composer.label", systemImage: "square.and.pencil")
+                Label("team.composer.label", icon: "square.and.pencil")
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(model.feed == nil)
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
@@ -153,7 +153,7 @@ private struct TeamAvatar: View {
     var body: some View {
         Group {
             if person.role == .system {
-                Image(systemName: "trophy.fill")
+                BrandIcon("trophy.fill")
                     .foregroundStyle(BrandColor.gallopInk)
                     .frame(width: size, height: size)
                     .background(BrandColor.gallopSoft, in: .circle)
@@ -261,11 +261,11 @@ private struct TeamPostCard: View {
                         Button(role: .destructive) {
                             confirmRemove = true
                         } label: {
-                            Label("team.remove", systemImage: "trash")
+                            Label("team.remove", icon: "trash")
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    BrandIcon("ellipsis")
                         .font(.body.weight(.semibold))
                         .frame(width: 44, height: 44)
                 }
@@ -324,7 +324,7 @@ private struct TeamComments: View {
                 Button {
                     Task { await model.showAllComments(post) }
                 } label: {
-                    Label("team.comments.showAll \(post.commentsCount)", systemImage: "bubble.left.and.bubble.right")
+                    Label("team.comments.showAll \(post.commentsCount)", icon: "bubble.left.and.bubble.right")
                         .font(.footnote.weight(.semibold))
                         .frame(minHeight: 44)
                 }
@@ -354,7 +354,7 @@ private struct TeamComments: View {
                         Button {
                             Task { await model.removeComment(c, on: post) }
                         } label: {
-                            Image(systemName: "trash")
+                            BrandIcon("trash")
                                 .font(.footnote)
                                 .frame(width: 44, height: 44)
                         }
@@ -377,9 +377,9 @@ private struct TeamComments: View {
                 Button {
                     Task { await model.reply(post) }
                 } label: {
-                    Image(systemName: "arrow.up").font(.body.weight(.bold)).frame(width: 44, height: 44)
+                    BrandIcon("arrow.up").font(.body.weight(.bold)).frame(width: 44, height: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(!model.canReply(post))
                 .accessibilityLabel(Text("team.comments.send"))
             }
@@ -431,6 +431,7 @@ private struct TeamComposerSheet: View {
                     Section { ProblemBanner(error: problem) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("team.composer.label"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

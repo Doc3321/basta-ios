@@ -23,41 +23,34 @@ private struct TransferHistoryHost: View {
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        List {
+        SitePage(title: Text("control.transferHistory.title"), subtitle: "control.transferHistory.subtitle") {
             if let problem = model.undoProblem ?? model.problem {
-                ProblemBanner(error: problem).listRowBackground(Color.clear)
+                ProblemBanner(error: problem)
             }
             if undoneNotice {
                 NoticeBanner(text: "control.transferHistory.undoneToast")
-                    .listRowBackground(Color.clear)
                     .task {
                         try? await Task.sleep(for: .seconds(4))
                         undoneNotice = false
                     }
             }
-            Section {
-                if let list = model.list {
-                    let rows = list.transfers ?? []
-                    if rows.isEmpty {
-                        Text("control.transferHistory.empty").foregroundStyle(BrandColor.inkMuted)
-                    }
-                    ForEach(rows) { row in
-                        TransferHistoryRow(row: row, busy: model.busy) { confirming = row }
-                    }
-                } else if model.problem == nil {
-                    ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
-                }
-            } header: {
-                if let list = model.list, let rows = list.transfers, !rows.isEmpty {
+            if let list = model.list {
+                let rows = list.transfers ?? []
+                if rows.isEmpty {
+                    EmptyState(title: "control.transferHistory.empty", message: nil, symbol: "arrow.left.arrow.right")
+                } else {
                     Text("control.transferHistory.summary \(rows.count) \(list.movedUnits ?? 0)")
+                        .font(.sans(13, relativeTo: .footnote)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+                    VStack(spacing: Space.s2) {
+                        ForEach(rows) { row in
+                            TransferHistoryRow(row: row, busy: model.busy) { confirming = row }
+                        }
+                    }
                 }
-            } footer: {
-                Text("control.transferHistory.subtitle")
+            } else if model.problem == nil {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.transferHistory.title"))
         .refreshable { await model.load() }
         .task {
             while !Task.isCancelled {
@@ -105,14 +98,14 @@ struct TransferHistoryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .top, spacing: Space.s3) {
-                ProductThumb(name: t.product(locale: locale), path: t.photoUrl, size: 44)
+                ProductThumb(name: t.product(locale: locale), path: t.photoUrl, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("control.pendingLine \(t.quantity) \(t.product(locale: locale)) \(Place.name(.from, t.fromName, locale: locale)) \(Place.name(.to, t.toName, locale: locale))")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.sansBold(16))
                         .foregroundStyle(undone ? BrandColor.inkMuted : BrandColor.ink)
                         .strikethrough(undone)
-                    HStack(spacing: Space.s2) {
-                        ToneBadge(text: statusText, tone: undone ? .neutral : (t.status == .accepted ? .success : .neutral))
+                    WrapRow(spacing: Space.s2) {
+                        ToneBadge(text: statusText, tone: t.status == .accepted ? .success : (t.status == .pending ? .warning : .neutral))
                         Text(sourceText).font(.caption).foregroundStyle(BrandColor.inkMuted)
                         Text(verbatim: fmt.clock(t.decidedAt ?? t.createdAt))
                             .font(.caption).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
@@ -129,16 +122,18 @@ struct TransferHistoryRow: View {
             }
             if row.canUndo == true {
                 Button(role: .destructive, action: undo) {
-                    Label("control.transferHistory.undo", systemImage: "arrow.uturn.backward")
+                    Label("control.transferHistory.undo", icon: "arrow.uturn.backward")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(busy)
             } else if t.status == .accepted, let why = blockerText {
                 Text(why).font(.caption).foregroundStyle(BrandColor.inkMuted)
             }
         }
-        .padding(.vertical, Space.s1)
+        .padding(Space.s3)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+        .opacity(undone ? 0.75 : 1)
     }
 
     private var statusText: Text {

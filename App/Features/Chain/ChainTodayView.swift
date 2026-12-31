@@ -60,6 +60,14 @@ struct ChainTodayView: View {
             }
             .navigationTitle(controlMode ? Text("control.title") : Text("chain.title"))
             .toolbar { toolbar }
+            // The stand home carries its own header (title, day, refresh, bell), like the site's.
+            .toolbarVisibility(controlMode ? .hidden : .automatic, for: .navigationBar)
+            // Without a bar, what scrolls up would show through the clock and the battery.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if controlMode {
+                    BrandColor.surface.frame(height: 1).background(BrandColor.surface.ignoresSafeArea(edges: .top))
+                }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .map: StandsMapView(model: model)
@@ -114,7 +122,7 @@ struct ChainTodayView: View {
                         Text("chain.sort.name").tag(ChainTodayModel.Sort.name)
                     }
                 } label: {
-                    Image(systemName: "arrow.up.arrow.down")
+                    BrandIcon("arrow.up.arrow.down")
                 }
                 .accessibilityLabel(Text("chain.sort"))
             }
@@ -143,7 +151,7 @@ struct ChainTodayView: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text("chain.salesToday").font(.subheadline.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
                 Text(fmt.money(t.salesAgorot))
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.display(44, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .foregroundStyle(BrandColor.ink)
                     .contentTransition(.numericText())
@@ -267,7 +275,7 @@ struct StandRow: View {
                 }
             }
             if branch.alerts > 0 {
-                Image(systemName: "exclamationmark.circle.fill")
+                BrandIcon("exclamationmark.circle.fill")
                     .foregroundStyle(BrandColor.danger)
                     .accessibilityLabel(Text("stand.alerts \(branch.alerts)"))
             }
@@ -352,7 +360,7 @@ struct AlertRow: View {
             }
             Spacer()
             if alert.resolved {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                BrandIcon("checkmark.circle.fill").foregroundStyle(BrandColor.success)
             } else if !alert.read {
                 Circle().fill(BrandColor.info).frame(width: 8, height: 8)
                     .accessibilityLabel(Text("alert.unread"))

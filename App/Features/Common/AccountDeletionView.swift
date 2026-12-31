@@ -15,14 +15,15 @@ struct AccountDeletionView: View {
     @State private var confirmed = false
 
     var body: some View {
-        Form {
-            if let m = model {
-                content(m)
-            } else {
-                ProgressView().frame(maxWidth: .infinity)
+        SitePage(title: Text("deleteAccount.title")) {
+            SiteSections {
+                if let m = model {
+                    content(m)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
             }
         }
-        .navigationTitle(Text("deleteAccount.title"))
         .task {
             let user = app.session.me?.user
             let m = AccountDeletionModel(api: app.api, hasPassword: user?.hasPassword ?? true, hasSms: app.session.hasSms)
@@ -43,7 +44,7 @@ struct AccountDeletionView: View {
             verify(m)
         case .deleted:
             Section {
-                Label("deleteAccount.done", systemImage: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                Label("deleteAccount.done", icon: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
             }
         }
     }
@@ -115,12 +116,12 @@ struct AccountDeletionView: View {
         Section {
             if m.hasPassword {
                 SecureField("field.password", text: $password)
-                    .textContentType(.password)
+                    .textContentType(.password).fieldStyle()
             }
             TextField("deleteAccount.code", text: $code)
                 .keyboardType(.numberPad)
                 .ltrInput(.leading)
-                .textContentType(.oneTimeCode)
+                .textContentType(.oneTimeCode).fieldStyle()
             if m.hasSms {
                 Button("deleteAccount.sendCode", systemImage: "message") { Task { await m.sendCode() } }
                     .autoSendCode(for: m.smsHint == nil ? "reverify" : nil) { await m.sendCode() }

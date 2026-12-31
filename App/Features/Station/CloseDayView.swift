@@ -1,17 +1,88 @@
 import EponaKit
 import SwiftUI
 
-/// Close my day (סגירת קופה): what's left, pre-filled with what the ledger expects; money per
-/// method; the till and Z-report photos; expenses with receipts; then the server's result with
-/// the gaps ("3 missing"). The preview mirrors the API's math; the API decides and locks the day.
-struct CloseDayView: View {
-    @Environment(\.dismiss) private var dismiss
+/// "סגירת קופה" (the site's `/station/close`): the employee's tab. The form is built once per
+/// station and day, so what was counted stays while the tabs change; a closed day shows its result.
+struct StationCloseTab: View {
+    @Environment(AppModel.self) private var app
+    let station: StationModel
+    let scope: BusinessScope
+    @State private var model: CloseDayModel?
+    @State private var handover: HandoverItem?
+
+    private struct HandoverItem: Identifiable {
+        let id = UUID()
+        let model: HandoverModel
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let model, model.phase == .queued {
+                    CloseResultView(close: nil, queued: true, previewMissing: model.missingUnits, previewGaps: model.gaps)
+                } else if let model, case .done(let close) = model.phase {
+                    CloseResultView(close: close, queued: false)
+                } else if let s = station.station, s.isClosed, let close = s.close {
+                    CloseResultView(close: close, queued: false)
+                } else if let model {
+                    CloseDayForm(model: model) {
+                        handover = HandoverItem(model: HandoverModel(api: app.api, queue: app.queue, mode: .station,
+                                                                     branch: model.station.branchId, me: model.station.workerId))
+                    }
+                } else {
+                    ScrollView {
+                        if let problem = station.problem {
+                            ProblemBanner(error: problem) { Task { await refresh() } }.padding(Space.s4)
+                        } else {
+                            ProgressView().frame(maxWidth: .infinity, minHeight: 240)
+                        }
+                    }
+                    .background(Backdrop())
+                }
+            }
+            .navigationTitle(Text("ws.close.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .stationTopBar(scope) { await refresh() }
+            .task { await refresh() }
+            .onChange(of: station.station, initial: true) { _, s in follow(s) }
+            .onChange(of: model?.phase) { _, phase in
+                if case .done = phase { Task { await station.load() } }
+            }
+            .sheet(item: $handover) { item in
+                NavigationStack { HandoverFlowView(model: item.model) }
+                    .onDisappear { Task { await refresh() } }
+            }
+        }
+    }
+
+    private func refresh() async {
+        await station.load()
+        await model?.checkQueued()
+    }
+
+    /// The station as it is now: another day, stand or a reopened day starts a new form; sales made
+    /// since only move what is expected, never what was already typed.
+    private func follow(_ s: StationOut?) {
+        guard let s else { return }
+        if let model, model.continues(s) {
+            model.follow(s)
+        } else {
+            model = s.isClosed ? nil : CloseDayModel(station: s, api: app.api, queue: app.queue, locale: .current)
+        }
+    }
+}
+
+/// What's left, pre-filled with what the ledger expects; money per method; the till and Z-report
+/// photos; expenses with receipts; what the close will say; one button above the bar, asked once
+/// more. The preview mirrors the API's math; the API decides and locks the day.
+struct CloseDayForm: View {
     @Environment(\.fmt) private var fmt
     @Bindable var model: CloseDayModel
-    let finished: () -> Void
+    let handOver: () -> Void
     @State private var camera: Camera?
     @State private var cash: [CloseMethod: String] = [:]
     @State private var addingExpense = false
+    @State private var confirming = false
 
     enum Camera: Identifiable {
         case till, zReport, receipt(String)
@@ -24,169 +95,40 @@ struct CloseDayView: View {
         }
     }
 
+    private var offMethods: Int { model.methods.filter { (model.gaps[$0] ?? 0) != 0 }.count }
+
     var body: some View {
-        NavigationStack {
-            Group {
-                switch model.phase {
-                case .done(let close):
-                    CloseResultView(close: close, queued: false) { finish() }
-                case .queued:
-                    CloseResultView(close: nil, queued: true, previewMissing: model.missingUnits, previewGaps: model.gaps) { finish() }
-                case .editing, .submitting:
-                    form
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                HStack(spacing: Space.s3) {
+                    Text("ws.close.midday").font(.sans(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.ink)
+                    Spacer(minLength: Space.s2)
+                    Button(action: handOver) { Label("handover.entryButton", icon: "arrow.left.arrow.right") }
+                        .buttonStyle(.brandSecondary)
                 }
-            }
-            .navigationTitle(Text("close.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.close", systemImage: "xmark") { dismiss() }
+                .brandSection()
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text("ws.close.title").font(.display(28, relativeTo: .title)).foregroundStyle(BrandColor.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("ws.where \(model.station.branchName) \(fmt.weekdayAndDay(model.station.day))")
+                        .font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
                 }
+                counts
+                // "צלם את הקופה" (optional): the count fills the cash field only from its button.
+                CashCountSection(model: model) { total in cash[.cash] = CashCountRules.shekelsText(total) }
+                money
+                expenses
+                photos
+                preview
+                if let problem = model.problem { ProblemBanner(error: problem) }
+                Text("ws.close.lock").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
             }
+            .padding(Space.s4)
         }
-        .interactiveDismissDisabled(model.phase == .submitting)
-    }
-
-    private func finish() {
-        finished()
-        dismiss()
-    }
-
-    // MARK: the form
-
-    private var form: some View {
-        Form {
-            Section {
-                ForEach($model.lines) { $line in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(line.name).font(.body.weight(.semibold))
-                            Text("close.expected \(line.expected)").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                        }
-                        Spacer()
-                        if line.missing > 0 {
-                            Text("close.missingShort \(line.missing)")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(BrandColor.danger)
-                        }
-                        Stepper(value: $line.counted, in: 0...9999) {
-                            Text(String(line.counted)).font(.title3.weight(.semibold)).monospacedDigit()
-                        }
-                        .fixedSize()
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            } header: {
-                Text("close.leftHeader")
-            } footer: {
-                if model.missingUnits > 0 {
-                    Text("close.missingTotal \(model.missingUnits)").foregroundStyle(BrandColor.danger)
-                } else {
-                    Text("close.leftHint")
-                }
-            }
-
-            Section {
-                ForEach(CloseMethod.allCases, id: \.self) { m in
-                    HStack {
-                        Label { Text(CloseCopy.name(m)) } icon: { Image(systemName: CloseCopy.symbol(m)) }
-                        Spacer()
-                        TextField("close.amount", text: Binding(
-                            get: { cash[m] ?? "" },
-                            set: { cash[m] = $0; model.reported[m] = Money.parse($0) ?? 0 }))
-                            .keyboardType(.decimalPad)
-                            .ltrInput(.trailing)
-                            .frame(maxWidth: 120)
-                    }
-                    let gap = model.gaps[m] ?? 0
-                    if (cash[m] ?? "").isEmpty == false || gap != 0 {
-                        HStack {
-                            Text("close.expectedAmount \(fmt.money(model.expected[m] ?? 0, always: true))")
-                            Spacer()
-                            GapText(agorot: gap)
-                        }
-                        .font(.caption)
-                        .foregroundStyle(BrandColor.inkMuted)
-                    }
-                }
-            } header: {
-                Text("close.moneyHeader")
-            } footer: {
-                Text("close.moneyHint \(fmt.money(model.station.openingFloatAgorot, always: true))")
-            }
-
-            // "צלם את הקופה" (optional): the count fills the cash field only from its button.
-            CashCountSection(model: model) { total in
-                cash[.cash] = CashCountRules.shekelsText(total)
-            }
-
-            Section("close.photosHeader") {
-                PhotoSlotView(title: "close.tillPhoto", symbol: "banknote", jpeg: model.till.jpeg, uploading: model.till.isUploading,
-                              done: model.till.fileID != nil, failed: isFailed(model.till)) {
-                    camera = .till
-                } retry: { Task { await model.retry(.till) } }
-                PhotoSlotView(title: "close.zPhoto", symbol: "doc.text", jpeg: model.zReport.jpeg, uploading: model.zReport.isUploading,
-                              done: model.zReport.fileID != nil, failed: isFailed(model.zReport)) {
-                    camera = .zReport
-                } retry: { Task { await model.retry(.zReport) } }
-            }
-
-            Section {
-                ForEach(model.station.expenses) { e in
-                    LabeledContent {
-                        Text(fmt.money(e.amountAgorot, always: true)).monospacedDigit()
-                    } label: {
-                        Label(e.category, systemImage: e.hasPhoto ? "doc.richtext" : "doc")
-                    }
-                }
-                ForEach(model.expenses) { e in
-                    HStack {
-                        Text(e.category)
-                        Spacer()
-                        Text(fmt.money(e.amountAgorot, always: true)).monospacedDigit()
-                        Button {
-                            camera = .receipt(e.id)
-                        } label: {
-                            Image(systemName: receiptSymbol(e.receipt))
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel(Text("close.receiptPhoto"))
-                    }
-                }
-                .onDelete { model.expenses.remove(atOffsets: $0) }
-                Button("close.addExpense", systemImage: "plus.circle") { addingExpense = true }
-            } header: {
-                Text("close.expensesHeader")
-            } footer: {
-                Text("close.expensesHint")
-            }
-
-            Section {
-                TextField("close.note", text: $model.note, axis: .vertical)
-            }
-
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) }
-            }
-
-            Section {
-                Button {
-                    Task { await model.submit() }
-                } label: {
-                    HStack {
-                        if model.phase == .submitting { ProgressView() }
-                        Text(model.uploading ? LocalizedStringKey("close.waitPhotos") : LocalizedStringKey("close.submit"))
-                    }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(model.phase == .submitting || model.uploading)
-                .listRowBackground(Color.clear)
-            } footer: {
-                Text("close.lockHint")
-            }
-        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Backdrop())
+        .safeAreaInset(edge: .bottom, spacing: 0) { closeBar }
+        .disabled(model.phase == .submitting)
         .fullScreenCover(item: $camera) { target in
             CameraCapture { photo in
                 camera = nil
@@ -206,20 +148,306 @@ struct CloseDayView: View {
                 model.expenses.append(.init(amountAgorot: amount, category: category, note: note))
             }
         }
+        .alert(Text("ws.close.confirmTitle"), isPresented: $confirming) {
+            Button("ws.close.submit") { Task { await model.submit() } }
+            Button("ws.close.checkAgain", role: .cancel) {}
+        } message: {
+            Text(verbatim: confirmText)
+        }
+        .onAppear {
+            // Back on this tab: the amounts typed before are the model's.
+            for (m, agorot) in model.reported where cash[m] == nil { cash[m] = CashCountRules.shekelsText(agorot) }
+        }
     }
 
-    private func isFailed(_ slot: PhotoSlot) -> Bool {
-        if case .failed = slot.state { return true }
-        return false
+    private var confirmText: String {
+        var parts: [String] = []
+        if model.cashUntyped { parts.append(String(localized: "ws.close.confirmCash")) }
+        if model.photosFailed { parts.append(String(localized: "close.photoLeftOut")) }
+        parts.append(model.missingUnits > 0 ? String(localized: "ws.close.missing \(model.missingUnits)") : String(localized: "ws.close.allThere"))
+        for m in model.methods {
+            let gap = model.gaps[m] ?? 0
+            guard gap != 0 else { continue }
+            let amount = fmt.money(abs(gap), always: true)
+            let words = gap < 0 ? String(localized: "ws.close.short \(amount)") : String(localized: "ws.close.over \(amount)")
+            parts.append("\(String(localized: CloseCopy.name(m))): \(words)")
+        }
+        parts.append(String(localized: "ws.close.confirmLock"))
+        return parts.joined(separator: "\n")
+    }
+
+    // MARK: the bar
+
+    private var closeBar: some View {
+        HStack(spacing: Space.s3) {
+            Group {
+                if model.uploading {
+                    Text("close.waitPhotos").foregroundStyle(BrandColor.ink)
+                } else if model.cashUntyped {
+                    Text("ws.close.cashFirst").foregroundStyle(BrandColor.ink)
+                } else if model.missingUnits == 0, offMethods == 0 {
+                    Text("ws.close.barEven").foregroundStyle(BrandColor.success)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if model.missingUnits > 0 { Text("ws.close.missing \(model.missingUnits)") }
+                        if offMethods > 0 { Text("ws.close.moneyOff \(offMethods)") }
+                    }
+                    .foregroundStyle(BrandColor.danger)
+                }
+            }
+            .font(.sansSemibold(14, relativeTo: .footnote))
+            Spacer(minLength: Space.s2)
+            Button { confirming = true } label: {
+                HStack(spacing: Space.s2) {
+                    if model.phase == .submitting { ProgressView() }
+                    Text("ws.close.submit")
+                }
+                .padding(.horizontal, Space.s2)
+                .frame(minHeight: 48)
+            }
+            .buttonStyle(.brandPrimary)
+            .fixedSize()
+            .disabled(model.phase == .submitting || model.uploading)
+            .accessibilityIdentifier("station.close.submit")
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
+        .background(BrandColor.surface)
+        .overlay(alignment: .top) { BrandColor.line.frame(height: 1) }
+    }
+
+    // MARK: the stock
+
+    private var counts: some View {
+        SiteCard(title: "ws.close.count", subtitle: "ws.close.countHint") {
+            if model.lines.isEmpty { Text("ws.close.noStock").font(.sans(16)).foregroundStyle(BrandColor.inkMuted) }
+            ForEach($model.lines) { $line in
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    HStack(spacing: Space.s3) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: line.name).font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
+                            Text("ws.close.expectedN \(String(line.expected))").font(.sans(13, relativeTo: .footnote))
+                                .foregroundStyle(BrandColor.inkMuted)
+                        }
+                        Spacer(minLength: Space.s2)
+                        CountStepper(value: $line.counted, label: line.name)
+                    }
+                    if line.missing > 0 {
+                        ToneBadge(text: Text("ws.close.missingN \(String(line.missing))"), tone: .danger)
+                    } else if line.missing < 0 {
+                        ToneBadge(text: Text("ws.close.extraN \(String(-line.missing))"), tone: .info)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: the money
+
+    private var money: some View {
+        SiteCard(title: "ws.close.money", subtitle: "ws.close.moneyHint") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.s3, alignment: .top)], spacing: Space.s3) {
+                ForEach(model.methods, id: \.self) { m in
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        Text(CloseCopy.name(m)).font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                        HStack(spacing: Space.s2) {
+                            TextField(text: Binding(get: { cash[m] ?? "" }, set: { type(m, $0) })) { Text(verbatim: "") }
+                                .keyboardType(.decimalPad)
+                                .ltrInput(.leading)
+                                .accessibilityLabel(Text(CloseCopy.name(m)))
+                            Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
+                        }
+                        .font(.sans(16))
+                        .padding(.horizontal, Space.s3)
+                        .frame(minHeight: 48)
+                        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+                        let expected = fmt.money(model.expected[m] ?? 0)
+                        Group {
+                            if m == .cash { Text("ws.close.expectedMoney \(expected)") } else { Text("ws.close.recordedMoney \(expected)") }
+                        }
+                        .font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Emptied again = not counted (cash) or as recorded (the rest), never ₪0 by itself.
+    private func type(_ m: CloseMethod, _ text: String) {
+        cash[m] = text
+        model.reported[m] = text.trimmingCharacters(in: .whitespaces).isEmpty ? nil : Money.parse(text) ?? 0
+    }
+
+    // MARK: expenses and photos
+
+    private var expenses: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack {
+                Text("ws.close.expenses").font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Space.s2)
+                Button { addingExpense = true } label: { Label("ws.close.addExpense", icon: "plus") }
+                    .buttonStyle(.brandGhost).controlSize(.small)
+            }
+            ForEach(model.station.expenses) { e in
+                HStack {
+                    Text(verbatim: e.category)
+                    Spacer()
+                    Text(fmt.money(e.amountAgorot, always: true)).monospacedDigit()
+                }
+                .font(.sans(16)).foregroundStyle(BrandColor.ink)
+            }
+            ForEach(model.expenses) { e in
+                HStack(spacing: Space.s2) {
+                    Text(verbatim: e.category)
+                    Spacer()
+                    Text(fmt.money(e.amountAgorot, always: true)).monospacedDigit()
+                    Button { camera = .receipt(e.id) } label: { BrandIcon(receiptSymbol(e.receipt)).frame(width: 44, height: 44) }
+                        .accessibilityLabel(Text("close.receiptPhoto"))
+                    Button { model.expenses.removeAll { $0.id == e.id } } label: { BrandIcon("trash").frame(width: 44, height: 44) }
+                        .foregroundStyle(BrandColor.danger)
+                        .accessibilityLabel(Text("action.remove"))
+                }
+                .buttonStyle(.plain)
+                .font(.sans(16)).foregroundStyle(BrandColor.ink)
+            }
+        }
+        .brandSection()
+    }
+
+    private var photos: some View {
+        SiteCard(title: "ws.close.photos", subtitle: "ws.close.photosHint") {
+            HStack(alignment: .top, spacing: Space.s3) {
+                PhotoTile(title: "ws.close.till", slot: model.till) { camera = .till } retry: { Task { await model.retry(.till) } }
+                PhotoTile(title: "ws.close.z", slot: model.zReport) { camera = .zReport } retry: { Task { await model.retry(.zReport) } }
+            }
+        }
+    }
+
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text("ws.close.preview").font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(model.methods, id: \.self) { m in
+                HStack {
+                    Text(CloseCopy.name(m)).foregroundStyle(BrandColor.ink)
+                    Spacer()
+                    GapText(agorot: model.gaps[m] ?? 0)
+                }
+                .font(.sans(16))
+            }
+            Group {
+                if model.missingUnits > 0 {
+                    Text("ws.close.missing \(model.missingUnits)").font(.sansSemibold(16)).foregroundStyle(BrandColor.danger)
+                } else {
+                    Text("ws.close.allThere").font(.sans(16)).foregroundStyle(BrandColor.ink)
+                }
+            }
+        }
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
     }
 
     private func receiptSymbol(_ slot: PhotoSlot) -> String {
         switch slot.state {
         case .empty: "camera"
-        case .uploading: "arrow.up.circle"
-        case .done: "checkmark.circle.fill"
-        case .failed: "exclamationmark.circle"
+        case .uploading: "arrow.clockwise"
+        case .done: "checkmark.circle"
+        case .failed: "exclamationmark.triangle"
         }
+    }
+}
+
+/// The site's stepper: −, the number (typing works too) and +, each in its own box.
+struct CountStepper: View {
+    @Binding var value: Int
+    let label: String
+    var range = 0...10_000
+
+    var body: some View {
+        HStack(spacing: Space.s1) {
+            button("minus", -1)
+            TextField(text: Binding(get: { String(value) }, set: { value = clamp(Int($0.filter(\.isNumber).prefix(5)) ?? 0) })) {
+                Text(verbatim: "")
+            }
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.center)
+            .font(.sansSemibold(16)).monospacedDigit()
+            .frame(width: 64, height: 44)
+            .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+            .accessibilityLabel(Text(verbatim: label))
+            button("plus", 1)
+        }
+    }
+
+    private func clamp(_ n: Int) -> Int { min(max(n, range.lowerBound), range.upperBound) }
+
+    private func button(_ icon: String, _ by: Int) -> some View {
+        Button { value = clamp(value + by) } label: {
+            BrandIcon(icon).font(.sans(16)).foregroundStyle(BrandColor.ink)
+                .frame(width: 44, height: 44)
+                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+                .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!range.contains(value + by))
+        .accessibilityLabel(by < 0 ? Text("sale.less \(label)") : Text("sale.more \(label)"))
+    }
+}
+
+/// `.so-photo`: the name, then a dashed box to tap, or the photo with its state.
+struct PhotoTile: View {
+    let title: LocalizedStringKey
+    let slot: PhotoSlot
+    let take: () -> Void
+    let retry: () -> Void
+
+    private var failed: Bool {
+        if case .failed = slot.state { return true }
+        return false
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(title).font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+            Button(action: take) {
+                RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceSunken)
+                    .aspectRatio(4 / 3, contentMode: .fit)
+                    .overlay {
+                        if let jpeg = slot.jpeg, let image = UIImage(data: jpeg) {
+                            Image(uiImage: image).resizable().scaledToFill()
+                        } else {
+                            VStack(spacing: Space.s1) {
+                                BrandIcon("camera").font(.sans(22))
+                                Text("ws.photo").font(.sans(15, relativeTo: .subheadline))
+                            }
+                            .foregroundStyle(BrandColor.ink)
+                        }
+                    }
+                    .overlay { if slot.isUploading { ProgressView().padding(Space.s2).background(BrandColor.surfaceRaised, in: .circle) } }
+                    .clipShape(.rect(cornerRadius: Radius.md))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Radius.md)
+                            .strokeBorder(failed ? BrandColor.danger : BrandColor.lineStrong,
+                                          style: slot.jpeg == nil ? .init(lineWidth: 2, dash: [6, 4]) : .init(lineWidth: 1))
+                    }
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(!CameraCapture.hasCamera)
+            if failed {
+                Text("photo.failed").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.danger)
+                Button("action.retry", action: retry).buttonStyle(.brandSecondary).controlSize(.small)
+            } else if slot.fileID != nil {
+                Label("photo.done", icon: "checkmark.circle").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.success)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -231,7 +459,8 @@ struct CloseResultView: View {
     let queued: Bool
     var previewMissing = 0
     var previewGaps: [CloseMethod: Int] = [:]
-    let done: () -> Void
+    /// Shown over something: with its way out. On the tab there is nothing to go back to.
+    var done: (() -> Void)?
 
     var body: some View {
         let missing = close?.missingUnits ?? previewMissing
@@ -247,7 +476,7 @@ struct CloseResultView: View {
                     .font(.title2.weight(.semibold))
                 if missing > 0 {
                     Text("close.missingTotal \(missing)")
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                        .font(.display(32, relativeTo: .largeTitle))
                         .foregroundStyle(BrandColor.danger)
                 } else {
                     Text("close.nothingMissing").foregroundStyle(BrandColor.inkMuted)
@@ -272,7 +501,7 @@ struct CloseResultView: View {
                 Card {
                     Text("close.moneyHeader").font(.headline)
                     if gaps.isEmpty {
-                        Label("close.moneyMatches", systemImage: "checkmark.circle").foregroundStyle(BrandColor.success)
+                        Label("close.moneyMatches", icon: "checkmark.circle").foregroundStyle(BrandColor.success)
                     }
                     ForEach(gaps, id: \.0) { m, gap in
                         HStack {
@@ -291,10 +520,12 @@ struct CloseResultView: View {
                 if queued {
                     Text("close.queuedHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                 }
-                Button(action: done) {
-                    Text("action.done").frame(maxWidth: .infinity, minHeight: 48)
+                if let done {
+                    Button(action: done) {
+                        Text("action.done").frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.brandPrimary)
                 }
-                .buttonStyle(.glassProminent)
             }
             .padding(Space.s4)
         }
@@ -310,9 +541,9 @@ struct GapText: View {
 
     var body: some View {
         switch CloseMath.kind(agorot) {
-        case .short: Text("close.short \(fmt.money(-agorot, always: true))").foregroundStyle(BrandColor.danger).bold()
-        case .over: Text("close.over \(fmt.money(agorot, always: true))").foregroundStyle(BrandColor.gallopInk).bold()
-        case .even: Text("close.even").foregroundStyle(BrandColor.success)
+        case .short: Text("ws.close.short \(fmt.money(-agorot, always: true))").foregroundStyle(BrandColor.danger).bold()
+        case .over: Text("ws.close.over \(fmt.money(agorot, always: true))").foregroundStyle(BrandColor.gallopInk).bold()
+        case .even: Text("ws.close.even").foregroundStyle(BrandColor.success)
         }
     }
 }
@@ -338,6 +569,7 @@ struct ExpenseSheet: View {
                 }
                 TextField("close.note", text: $note)
             }
+            .siteGround()
             .navigationTitle(Text("close.addExpense"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

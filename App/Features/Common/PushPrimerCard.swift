@@ -12,7 +12,7 @@ struct PushPrimerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: "bell.badge.fill")
+                BrandIcon("bell.badge.fill")
                     .font(.title2)
                     .foregroundStyle(app.theme.accent)
                     .symbolEffect(.wiggle, options: .nonRepeating)
@@ -35,21 +35,21 @@ struct PushPrimerCard: View {
                     } label: {
                         Text("notifications.primer.later").frame(maxWidth: .infinity, minHeight: 36)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .accessibilityIdentifier("pushPrimer.later")
                     Button {
                         Task { await app.push.registerIfAllowed() }
                     } label: {
                         Text("notifications.primer.enable").frame(maxWidth: .infinity, minHeight: 36)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .accessibilityIdentifier("pushPrimer.enable")
                 }
             }
         }
         .padding(Space.s4)
         .frame(maxWidth: 440)
-        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .brandSurface(.regular, in: .rect(cornerRadius: 28))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, sizeClass == .compact ? 76 : Space.s6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)

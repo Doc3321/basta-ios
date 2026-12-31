@@ -13,36 +13,44 @@ struct DecisionsStrip: View {
         if let s = model.summary {
             NavigationLink(value: HubEntry.decisions) {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Label("decisions.strip.label", systemImage: "lightbulb")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColor.inkMuted)
+                    BrandIcon("lightbulb").font(.sans(18)).foregroundStyle(BrandColor.inkMuted)
+                    Text("decisions.strip.label").font(.sans(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.inkMuted)
                     if s.count > 0 {
-                        Text("decisions.strip.total \(fmt.money(DecisionMath.rounded(s.totalAgorot)))")
-                            .font(.title3.weight(.bold))
+                        let amount = Text(fmt.money(DecisionMath.rounded(s.totalAgorot)))
                             .foregroundStyle(s.totalAgorot < 0 ? BrandColor.danger : BrandColor.success)
+                        Text("decisions.strip.total \(amount)")
+                            .font(.display(24, relativeTo: .title2))
+                            .foregroundStyle(BrandColor.ink)
                     } else {
-                        Text("decisions.strip.none").font(.subheadline)
+                        Text("decisions.strip.none").font(.display(20, relativeTo: .title3)).foregroundStyle(BrandColor.ink)
                     }
                     if s.pendingAgorot != 0 {
                         Text("decisions.strip.pending \(fmt.money(DecisionMath.rounded(s.pendingAgorot)))")
-                            .font(.caption)
+                            .font(.sans(13, relativeTo: .footnote))
                             .foregroundStyle(BrandColor.inkMuted)
                     }
                     if !s.byKind.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: Space.s2) {
-                                ForEach(s.byKind, id: \.kind) { k in
-                                    ToneBadge(text: Text("decisions.kindTotal \(String(localized: DecisionCopy.kind(k.kind))) \(DecisionMath.signed(k.totalAgorot, locale: fmt.locale))"),
-                                              tone: k.totalAgorot < 0 ? .danger : .success)
-                                }
+                        HStack(alignment: .bottom, spacing: Space.s2) {
+                        WrapRow(spacing: Space.s2) {
+                            ForEach(s.byKind, id: \.kind) { k in
+                                Text("decisions.kindTotal \(String(localized: DecisionCopy.kind(k.kind))) \(fmt.money(DecisionMath.rounded(k.totalAgorot)))")
+                                    .font(.sansSemibold(13, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                                    .padding(.horizontal, 10).padding(.vertical, 3)
+                                    .background((k.totalAgorot < 0 ? BrandColor.danger : BrandColor.success).opacity(0.15), in: .capsule)
                             }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(BrandColor.ink).accessibilityHidden(true)
                         }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Space.s4)
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+                .padding(.vertical, Space.s4)
+                .padding(.horizontal, Space.s6)
+                .background(BrandColor.meadow.opacity(0.1), in: .rect(cornerRadius: 24))
+                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: 24))
+                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(BrandColor.meadow.opacity(0.3), lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("decisions.strip.open"))
@@ -93,68 +101,71 @@ struct DecisionsView: View {
     @Bindable var model: DecisionsModel
 
     var body: some View {
-        List {
-            Section {
-                Text("decisions.subtitle").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                if let s = model.summary {
-                    HStack(spacing: Space.s2) {
-                        StatPill(title: "decisions.total", value: DecisionMath.signed(s.totalAgorot, locale: fmt.locale),
-                                 tone: s.totalAgorot < 0 ? .danger : .success)
-                        StatPill(title: "decisions.measured", value: DecisionMath.signed(s.measuredAgorot, locale: fmt.locale))
-                        StatPill(title: "decisions.count", value: String(s.count))
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
-            }
-            Section {
-                Picker("decisions.filter", selection: Binding(get: { model.kind }, set: { k in Task { await model.filter(k) } })) {
-                    Text("decisions.all").tag(DecisionKind?.none)
-                    ForEach(DecisionKind.listed, id: \.self) { k in Text(DecisionCopy.kind(k)).tag(DecisionKind?.some(k)) }
-                }
-            }
-            Section {
-                if model.loaded && model.decisions.isEmpty {
-                    EmptyState(title: "decisions.empty", message: "decisions.emptyBody", symbol: "lightbulb")
-                        .listRowBackground(Color.clear)
-                }
-                ForEach(model.decisions) { d in
-                    VStack(alignment: .leading, spacing: Space.s2) {
-                        HStack {
-                            ToneBadge(text: Text(DecisionCopy.kind(d.kind)), tone: .info)
-                            if let branch = d.branchName { Text(branch).font(.caption).foregroundStyle(BrandColor.inkMuted) }
-                            Spacer()
-                            Text(fmt.day(d.day)).font(.caption).foregroundStyle(BrandColor.inkMuted)
+        SitePage(title: Text("hub.decisions")) {
+            SiteSections {
+                Section {
+                    Text("decisions.subtitle").font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                    if let s = model.summary {
+                        HStack(spacing: Space.s2) {
+                            StatPill(title: "decisions.total", value: DecisionMath.signed(s.totalAgorot, locale: fmt.locale),
+                                     tone: s.totalAgorot < 0 ? .danger : .success)
+                            StatPill(title: "decisions.measured", value: DecisionMath.signed(s.measuredAgorot, locale: fmt.locale))
+                            StatPill(title: "decisions.count", value: String(s.count))
                         }
-                        Text(DecisionCopy.why(d, fmt: fmt)).font(.subheadline)
-                        HStack(spacing: Space.s4) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text("decisions.estimated").font(.caption2).foregroundStyle(BrandColor.inkMuted)
-                                Text(DecisionMath.signed(d.estimatedAgorot, locale: fmt.locale)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .sitePlain()
+                    }
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain()
+                }
+                Section {
+                    LabeledContent("decisions.filter") {
+                        Picker("decisions.filter", selection: Binding(get: { model.kind }, set: { k in Task { await model.filter(k) } })) {
+                            Text("decisions.all").tag(DecisionKind?.none)
+                            ForEach(DecisionKind.listed, id: \.self) { k in Text(DecisionCopy.kind(k)).tag(DecisionKind?.some(k)) }
+                        }
+                        .labelsHidden()
+                    }
+                }
+                Section {
+                    if model.loaded && model.decisions.isEmpty {
+                        EmptyState(title: "decisions.empty", message: "decisions.emptyBody", symbol: "lightbulb")
+                            .sitePlain()
+                    }
+                    if !model.decisions.isEmpty { SiteLazyRows(items: model.decisions) { d in
+                        VStack(alignment: .leading, spacing: Space.s2) {
+                            HStack {
+                                ToneBadge(text: Text(DecisionCopy.kind(d.kind)), tone: .info)
+                                if let branch = d.branchName { Text(branch).font(.caption).foregroundStyle(BrandColor.inkMuted) }
+                                Spacer()
+                                Text(fmt.day(d.day)).font(.caption).foregroundStyle(BrandColor.inkMuted)
                             }
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text("decisions.measuredOne").font(.caption2).foregroundStyle(BrandColor.inkMuted)
-                                if let m = d.measuredAgorot {
-                                    Text(DecisionMath.signed(m, locale: fmt.locale))
-                                        .font(.subheadline.weight(.semibold))
-                                        .monospacedDigit()
-                                        .foregroundStyle(m < 0 ? BrandColor.danger : BrandColor.success)
-                                } else {
-                                    Text("decisions.tomorrow").font(.subheadline)
+                            Text(DecisionCopy.why(d, fmt: fmt)).font(.subheadline)
+                            HStack(spacing: Space.s4) {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text("decisions.estimated").font(.caption2).foregroundStyle(BrandColor.inkMuted)
+                                    Text(DecisionMath.signed(d.estimatedAgorot, locale: fmt.locale)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text("decisions.measuredOne").font(.caption2).foregroundStyle(BrandColor.inkMuted)
+                                    if let m = d.measuredAgorot {
+                                        Text(DecisionMath.signed(m, locale: fmt.locale))
+                                            .font(.subheadline.weight(.semibold))
+                                            .monospacedDigit()
+                                            .foregroundStyle(m < 0 ? BrandColor.danger : BrandColor.success)
+                                    } else {
+                                        Text("decisions.tomorrow").font(.subheadline)
+                                    }
                                 }
                             }
                         }
-                    }
-                    .padding(.vertical, Space.s1)
+                        .padding(.vertical, Space.s1)
+                    } }
+                } footer: {
+                    Text("decisions.method")
                 }
-            } footer: {
-                Text("decisions.method")
             }
         }
-        .navigationTitle(Text("hub.decisions"))
         .toolbar {
             if app.session.capabilities.permissions.contains("chain:manage") {
                 ToolbarItem(placement: .primaryAction) {
@@ -250,6 +261,7 @@ struct SupplyOrderingView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 160)
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.ordering"))
         .refreshable { await model.load() }
         .task { if model.plan == nil { await model.load() } }
@@ -259,18 +271,18 @@ struct SupplyOrderingView: View {
     private func moveRow(_ product: PlanProductOut, _ line: PlanLineOut, _ move: PlanMoveOut, canMove: Bool) -> some View {
         let key = SupplyOrderModel.key(product, line, move)
         HStack {
-            Label("ordering.from \(move.quantity) \(move.fromBranch) \(NumberText.decimal(move.km, maxFraction: 1))", systemImage: "arrow.left.arrow.right")
+            Label("ordering.from \(move.quantity) \(move.fromBranch) \(NumberText.decimal(move.km, maxFraction: 1))", icon: "arrow.left.arrow.right")
                 .font(.caption)
             Spacer()
             if model.moved.contains(key) {
-                Label("ordering.moved", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(BrandColor.success)
+                Label("ordering.moved", icon: "checkmark.circle.fill").font(.caption).foregroundStyle(BrandColor.success)
             } else if canMove {
                 Button {
                     Task { await model.move(product, line, move, note: String(localized: "ordering.note")) }
                 } label: {
                     if model.moving == key { ProgressView().controlSize(.small) } else { Text("ordering.move") }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .controlSize(.small)
                 .disabled(model.moving != nil)
             }
@@ -299,11 +311,11 @@ struct SupplyOrderingView: View {
             HStack {
                 if let url = SupplyOrderModel.whatsappURL(phone: order.supplier.phone, text: text) {
                     Button("ordering.sendWhatsApp", systemImage: "message") { openURL(url) }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .controlSize(.small)
                 }
-                ShareLink(item: text) { Label("action.share", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.glass)
+                ShareLink(item: text) { Label("action.share", icon: "square.and.arrow.up") }
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
             }
         }

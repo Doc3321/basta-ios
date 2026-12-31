@@ -16,14 +16,11 @@ struct HandoverFlowView: View {
     @State private var askCancelPin: HandoverOut?
 
     var body: some View {
-        Form {
-            Section {
-                Text("handover.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-            }
+        SitePage(title: Text("handover.title"), subtitle: "handover.subtitle") {
             if let problem = model.problem {
                 ProblemBanner(error: problem, retry: model.prefill == nil ? { Task { await model.load() } } : nil)
-                    .listRowBackground(Color.clear)
             }
+            SiteSections {
             if let outcome = model.outcome {
                 outcomeSection(outcome)
             } else if !model.loaded {
@@ -35,9 +32,8 @@ struct HandoverFlowView: View {
             } else {
                 handOver
             }
+            }
         }
-        .navigationTitle(Text("handover.title"))
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("action.close", systemImage: "xmark") { dismiss() } }
         }
@@ -63,9 +59,9 @@ struct HandoverFlowView: View {
         Section {
             switch outcome {
             case .started:
-                Label("handover.started", systemImage: "clock").foregroundStyle(BrandColor.success)
+                Label("handover.started", icon: "clock").foregroundStyle(BrandColor.success)
             case .startQueued, .acceptQueued:
-                Label("handover.queued", systemImage: "icloud.and.arrow.up").foregroundStyle(BrandColor.warning)
+                Label("handover.queued", icon: "icloud.and.arrow.up").foregroundStyle(BrandColor.warning)
             case .accepted(let out):
                 VStack(alignment: .leading, spacing: Space.s2) {
                     Label(out.status == .disputed ? LocalizedStringKey("handover.disputedDone") : LocalizedStringKey("handover.acceptedDone"),
@@ -79,7 +75,7 @@ struct HandoverFlowView: View {
                     }
                 }
             case .cancelled:
-                Label("handover.cancelled", systemImage: "arrow.uturn.backward").foregroundStyle(BrandColor.inkMuted)
+                Label("handover.cancelled", icon: "arrow.uturn.backward").foregroundStyle(BrandColor.inkMuted)
             }
             Button("handover.done") {
                 if case .cancelled = outcome {
@@ -89,7 +85,7 @@ struct HandoverFlowView: View {
                     dismiss()
                 }
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
         }
     }
 
@@ -97,18 +93,19 @@ struct HandoverFlowView: View {
 
     private func waiting(_ h: HandoverOut) -> some View {
         Section {
-            Label("handover.waiting \(h.toName ?? String(localized: "handover.nextWorker"))", systemImage: "clock")
+            Label("handover.waiting \(h.toName ?? String(localized: "handover.nextWorker"))", icon: "clock")
                 .font(.headline)
             Text("handover.waitingBody \(h.countedUnits) \(fmt.money(h.cashCountedAgorot))")
                 .font(.subheadline)
                 .foregroundStyle(BrandColor.inkMuted)
-            Button("handover.cancel", role: .destructive) {
+            Button("handover.cancel") {
                 if model.mode == .till {
                     askCancelPin = h
                 } else {
                     Task { await model.cancel(h) }
                 }
             }
+            .buttonStyle(.brandSecondary)
         }
     }
 
@@ -119,12 +116,14 @@ struct HandoverFlowView: View {
         let differs = model.differs(h)
         Section {
             HStack {
-                Label("handover.incoming \(h.fromName)", systemImage: "person.crop.circle")
-                    .font(.headline)
+                Label("handover.incoming \(h.fromName)", icon: "person.crop.circle")
+                    .font(.display(18, relativeTo: .headline))
                 Spacer()
-                Text(fmt.clock(h.startedAt)).font(.caption).foregroundStyle(BrandColor.inkMuted)
+                Text(fmt.clock(h.startedAt)).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
             }
-            Text("handover.checkCounts").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+            .foregroundStyle(BrandColor.ink)
+            .toneWash(.warning)
+            Text("handover.checkCounts").font(.sans(16)).foregroundStyle(BrandColor.ink)
         }
         Section {
             ForEach(h.lines) { line in
@@ -132,36 +131,32 @@ struct HandoverFlowView: View {
                     name: line.name(locale: AppLocale.current.rawValue), base: line.counted,
                     value: Binding(get: { HandoverMath.incoming(line, model.incomingCounts) },
                                    set: { model.incomingCounts[line.productId] = max(0, $0) }))
+                .siteBox()
             }
         }
         Section {
-            TextField("handover.cashReceived", text: Binding(
+            SiteField(label: "handover.cashReceived", text: Binding(
                 get: { model.incomingCashText.isEmpty ? HandoverMath.cashInput(h.cashCountedAgorot) : model.incomingCashText },
-                set: { model.incomingCashText = $0 }))
-                .keyboardType(.decimalPad)
-                .ltrInput(.leading)
+                set: { model.incomingCashText = $0 }), decimal: true)
         } footer: {
             Text("handover.cashCountedBy \(h.fromName) \(fmt.money(h.cashCountedAgorot))")
         }
         if differs {
             Section {
-                TextField("handover.disputeNote", text: $model.incomingNote, axis: .vertical).lineLimit(2...4)
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text("handover.disputeNote").font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                        .accessibilityHidden(true)
+                    TextField(text: $model.incomingNote, axis: .vertical) { Text("handover.disputeNote") }.lineLimit(2...4).fieldStyle()
+                }
             } footer: {
                 Text("handover.disputeHint")
             }
         }
         Section {
             if model.acceptNeedsPin(h) {
-                Picker("handover.whoTakes", selection: $model.incomingWorker) {
-                    Text("handover.choose").tag(UUID?.none)
-                    ForEach(model.workers.filter { $0.id != h.fromWorkerId }) { w in
-                        Text(w.name).tag(UUID?.some(w.id))
-                    }
-                }
-                SecureField("handover.pin", text: $model.incomingPin)
-                    .keyboardType(.numberPad)
-                    .ltrInput(.leading)
-                    .textContentType(.oneTimeCode)
+                SiteSelect(label: "handover.whoTakes", placeholder: "handover.choose", value: $model.incomingWorker,
+                           options: model.workers.filter { $0.id != h.fromWorkerId }.map { ($0.id, $0.name) }, none: "handover.choose")
+                pinField("handover.pin", $model.incomingPin)
             } else {
                 Text("handover.confirmBySession").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
@@ -172,7 +167,7 @@ struct HandoverFlowView: View {
                       systemImage: differs ? "exclamationmark.bubble" : "banknote")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(model.acceptNeedsPin(h) && (model.incomingWorker == nil || model.incomingPin.count < 4))
         }
     }
@@ -192,16 +187,15 @@ struct HandoverFlowView: View {
         Section {
             HStack(spacing: Space.s2) {
                 ForEach(1...3, id: \.self) { n in
-                    Capsule().fill(step >= n ? BrandColor.meadow : BrandColor.line).frame(height: 4)
+                    Capsule().fill(step >= n ? BrandColor.meadow : BrandColor.line).frame(height: 6)
                 }
             }
             .accessibilityElement()
             .accessibilityLabel(Text("handover.stepOf \(step)"))
+            .sitePlain()
             if model.mode == .till && step == 1 {
-                Picker("handover.whoLeaves", selection: $model.outgoingWorker) {
-                    Text("handover.choose").tag(UUID?.none)
-                    ForEach(model.workers) { w in Text(w.name).tag(UUID?.some(w.id)) }
-                }
+                SiteSelect(label: "handover.whoLeaves", placeholder: "handover.choose", value: $model.outgoingWorker,
+                           options: model.workers.map { ($0.id, $0.name) }, none: "handover.choose")
                 .onChange(of: model.outgoingWorker) { _, _ in Task { await model.loadPrefill() } }
             }
         }
@@ -227,6 +221,7 @@ struct HandoverFlowView: View {
                     name: line.name(locale: AppLocale.current.rawValue), base: max(line.expected, 0),
                     value: Binding(get: { HandoverMath.outgoing(line, model.counts) },
                                    set: { model.counts[line.productId] = max(0, $0) }))
+                .siteBox()
             }
         } header: {
             Text("handover.step1")
@@ -234,16 +229,14 @@ struct HandoverFlowView: View {
             Text("handover.step1Hint")
         }
         Section {
-            Button("handover.next") { step = 2 }.buttonStyle(.glassProminent)
+            Button("handover.next") { step = 2 }.buttonStyle(.brandPrimary).sitePlain()
         }
     }
 
     @ViewBuilder
     private func stepCash(_ p: HandoverPrefillOut) -> some View {
         Section {
-            TextField("handover.cash", text: $model.cashText)
-                .keyboardType(.decimalPad)
-                .ltrInput(.leading)
+            SiteField(label: "handover.cash", text: $model.cashText, decimal: true)
             if let cash = model.cashAgorot, cash != p.cashExpectedAgorot {
                 Text("handover.cashGap \(fmt.signedMoney(cash - p.cashExpectedAgorot))").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
@@ -254,31 +247,34 @@ struct HandoverFlowView: View {
         }
         Section {
             HStack {
-                Button("handover.back") { step = 1 }.buttonStyle(.glass)
+                Button("handover.back") { step = 1 }.buttonStyle(.brandSecondary)
                 Spacer()
-                Button("handover.next") { step = 3 }.buttonStyle(.glassProminent).disabled(model.cashAgorot == nil)
+                Button("handover.next") { step = 3 }.buttonStyle(.brandPrimary).disabled(model.cashAgorot == nil)
             }
+            .sitePlain()
         }
     }
 
     @ViewBuilder
     private func stepConfirm(_ p: HandoverPrefillOut) -> some View {
         Section {
-            LabeledContent("handover.leaving") { Text(p.workerName) }
-            LabeledContent("handover.cashShort") { Text(fmt.money(model.cashAgorot ?? 0)).monospacedDigit() }
+            HStack(alignment: .top, spacing: Space.s2) {
+                fact("handover.leaving", p.workerName)
+                fact("handover.cashShort", fmt.money(model.cashAgorot ?? 0))
+            }
+            .fixedSize(horizontal: false, vertical: true)
             if model.shortTotal > 0 {
                 ToneBadge(text: Text("handover.shortTotal \(model.shortTotal)"), tone: .warning)
             }
-            Picker("handover.toWho", selection: $model.toWorker) {
-                Text("handover.anyone").tag(UUID?.none)
-                ForEach(model.workers.filter { $0.id != p.workerId }) { w in Text(w.name).tag(UUID?.some(w.id)) }
-            }
-            TextField("handover.note", text: $model.note, axis: .vertical).lineLimit(1...3)
+                SiteSelect(label: "handover.toWho", placeholder: "handover.anyone", value: $model.toWorker,
+                           options: model.workers.filter { $0.id != p.workerId }.map { ($0.id, $0.name) }, none: "handover.anyone")
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text("handover.note").font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                        .accessibilityHidden(true)
+                    TextField(text: $model.note, axis: .vertical) { Text("handover.note") }.lineLimit(2...3).fieldStyle()
+                }
             if model.mode == .till {
-                SecureField("handover.pinOf \(p.workerName)", text: $model.pin)
-                    .keyboardType(.numberPad)
-                    .ltrInput(.leading)
-                    .textContentType(.oneTimeCode)
+                pinField("handover.pinOf \(p.workerName)", $model.pin)
             } else {
                 Text("handover.confirmBySession").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
@@ -287,23 +283,45 @@ struct HandoverFlowView: View {
         }
         Section {
             HStack {
-                Button("handover.back") { step = 2 }.buttonStyle(.glass)
+                Button("handover.back") { step = 2 }.buttonStyle(.brandSecondary)
                 Spacer()
                 Button {
                     Task {
                         if await model.start() { step = 1 }
                     }
                 } label: {
-                    Label("handover.confirmOut", systemImage: "arrow.left.arrow.right")
+                    Label("handover.confirmOut", icon: "arrow.left.arrow.right")
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.mode == .till && model.pin.count < 4)
             }
+            .sitePlain()
+        }
+    }
+
+    /// `.ho-sum`: what passes on, in a sunken box.
+    private func fact(_ title: LocalizedStringKey, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            Text(verbatim: value).font(.display(18, relativeTo: .headline)).monospacedDigit().foregroundStyle(BrandColor.ink)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(BrandColor.surfaceSunken, in: .rect(cornerRadius: Radius.md))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func pinField(_ label: LocalizedStringKey, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(label).font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                .accessibilityHidden(true)
+            SecureField(text: text) { Text(label) }
+                .keyboardType(.numberPad).ltrInput(.leading).textContentType(.oneTimeCode).fieldStyle()
         }
     }
 }
 
-/// One product's count with − / + and the gap against what it's compared with.
+/// `.ho-line`: one product's count between − and +, and the gap against what it's compared with.
 struct HandoverCountRow: View {
     let name: String
     let base: Int
@@ -311,24 +329,36 @@ struct HandoverCountRow: View {
 
     var body: some View {
         let gap = base - value
-        Stepper(value: $value, in: 0...10_000) {
+        HStack(spacing: Space.s2) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Text(name).font(.body.weight(.semibold))
-                    Spacer()
-                    Text(String(value)).font(.title3.weight(.bold)).monospacedDigit()
-                }
+                Text(verbatim: name).font(.sansSemibold(16)).foregroundStyle(BrandColor.ink)
                 Group {
                     if gap > 0 {
                         Text("handover.expectedShort \(base) \(gap)").foregroundStyle(BrandColor.danger)
                     } else if gap < 0 {
-                        Text("handover.expectedOver \(base) \(-gap)").foregroundStyle(BrandColor.warning)
+                        Text("handover.expectedOver \(base) \(-gap)").foregroundStyle(BrandColor.info)
                     } else {
                         Text("handover.expectedN \(base)").foregroundStyle(BrandColor.inkMuted)
                     }
                 }
-                .font(.caption)
+                .font(.sans(13, relativeTo: .footnote)).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Space.s1) {
+                SiteStepButton(icon: "minus", label: "restock.less") { value = max(0, value - 1) }.disabled(value <= 0)
+                TextField(value: Binding(get: { value }, set: { value = min(max(0, $0), 10_000) }), format: .number.grouping(.never)) {
+                    Text(verbatim: name)
+                }
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.center)
+                .font(.sansSemibold(18)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                .frame(width: 60, height: 48)
+                .background(BrandColor.surface, in: .rect(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+                SiteStepButton(icon: "plus", label: "restock.more") { value = min(10_000, value + 1) }.disabled(value >= 10_000)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: name))
     }
 }

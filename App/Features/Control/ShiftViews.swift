@@ -24,7 +24,6 @@ struct ShiftBoardView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(Text("shifts.title"))
         .task {
             if model == nil { model = ShiftBoardModel(api: app.api) }
             await model?.load()
@@ -34,90 +33,86 @@ struct ShiftBoardView: View {
     @ViewBuilder
     private func content(_ model: ShiftBoardModel) -> some View {
         @Bindable var model = model
-        List {
-            if let notice = model.notice {
-                NoticeBannerText(text: notice == .approved ? Text("shifts.approved") : Text("shifts.rejected"))
-                    .listRowBackground(Color.clear)
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
-                    }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                Text("shifts.subtitle")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                WeekStepper(model: model)
-                if let branches = model.data?.branches, branches.count > 1 {
-                    Picker("shifts.stand", selection: $model.branch) {
-                        Text("shifts.allStands").tag(UUID?.none)
-                        ForEach(branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
-                    }
-                    .onChange(of: model.branch) { _, _ in Task { await model.load() } }
-                }
-            }
-            if let d = model.data, !d.pending.isEmpty {
-                Section("shifts.pendingTitle") {
-                    ForEach(d.pending) { swap in pendingRow(swap, canManage: d.canManage, model: model) }
-                }
-            }
-            if let d = model.data {
-                if model.days.isEmpty {
-                    Section {
-                        EmptyState(title: "shifts.emptyTitle", message: "shifts.emptyBody", symbol: "calendar.badge.clock")
-                        if d.canManage {
-                            Button {
-                                startAdding(d, model: model)
-                            } label: {
-                                Label("shifts.add", systemImage: "plus")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity, minHeight: 48)
-                            }
-                            .buttonStyle(.glassProminent)
-                            .tint(BrandColor.meadow)
+        SitePage(title: Text("shifts.title"), subtitle: "shifts.subtitle") {
+            SiteSections {
+                if let notice = model.notice {
+                    NoticeBannerText(text: notice == .approved ? Text("shifts.approved") : Text("shifts.rejected"))
+                        .sitePlain()
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.notice = nil
                         }
-                    }
-                    .listRowBackground(Color.clear)
                 }
-                ForEach(model.days) { day in
-                    Section {
-                        ForEach(day.shifts) { shift in
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                Section {
+                    WeekStepper(model: model)
+                    if let branches = model.data?.branches, branches.count > 1 {
+                        SiteSelect(label: "shifts.stand", placeholder: "shifts.allStands", value: $model.branch,
+                                   options: branches.map { ($0.id, $0.name) }, none: "shifts.allStands")
+                        .onChange(of: model.branch) { _, _ in Task { await model.load() } }
+                    }
+                }
+                if let d = model.data, !d.pending.isEmpty {
+                    Section("shifts.pendingTitle") {
+                        ForEach(d.pending) { swap in pendingRow(swap, canManage: d.canManage, model: model) }
+                    }
+                }
+                if let d = model.data {
+                    if model.days.isEmpty {
+                        Section {
+                            EmptyState(title: "shifts.emptyTitle", message: "shifts.emptyBody", symbol: "calendar.badge.clock")
                             if d.canManage {
                                 Button {
-                                    editing = Editing(model: ShiftEditorModel(api: app.api, board: d, shift: shift,
-                                                                              defaultDay: model.newShiftDay))
+                                    startAdding(d, model: model)
                                 } label: {
-                                    ShiftBoardRow(shift: shift)
+                                    Label("shifts.add", icon: "plus")
+                                        .font(.headline)
+                                        .frame(maxWidth: .infinity, minHeight: 48)
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityHint(Text("shifts.sheet.editTitle"))
-                            } else {
-                                ShiftBoardRow(shift: shift)
+                                .buttonStyle(.brandPrimary)
+                                .tint(BrandColor.meadow)
                             }
                         }
-                    } header: {
-                        Text(verbatim: ShiftText.day(day.day))
+                        .sitePlain()
                     }
-                }
-                if d.canManage {
-                    Section {
-                        Toggle(isOn: Binding(
-                            get: { d.settings.swapNeedsApproval },
-                            set: { on in Task { await model.setApproval(on) } })) {
-                            Text("shifts.approval")
+                    ForEach(model.days) { day in
+                        Section {
+                            ForEach(day.shifts) { shift in
+                                if d.canManage {
+                                    Button {
+                                        editing = Editing(model: ShiftEditorModel(api: app.api, board: d, shift: shift,
+                                                                                  defaultDay: model.newShiftDay))
+                                    } label: {
+                                        ShiftBoardRow(shift: shift)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint(Text("shifts.sheet.editTitle"))
+                                } else {
+                                    ShiftBoardRow(shift: shift)
+                                }
+                            }
+                        } header: {
+                            Text(verbatim: ShiftText.day(day.day))
                         }
-                        .disabled(model.busy == "approval")
-                    } footer: {
-                        Text("shifts.approvalHint")
                     }
+                    if d.canManage {
+                        Section {
+                            Toggle(isOn: Binding(
+                                get: { d.settings.swapNeedsApproval },
+                                set: { on in Task { await model.setApproval(on) } })) {
+                                Text("shifts.approval")
+                            }
+                            .disabled(model.busy == "approval")
+                        } footer: {
+                            Text("shifts.approvalHint")
+                        }
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity)
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity)
             }
         }
         .refreshable { await model.load() }
@@ -155,17 +150,17 @@ struct ShiftBoardView: View {
                         Task { await model.decide(swap, approve: true) }
                     } label: {
                         HStack(spacing: Space.s1) {
-                            if model.isDeciding(swap) { ProgressView() } else { Image(systemName: "checkmark") }
+                            if model.isDeciding(swap) { ProgressView() } else { BrandIcon("checkmark") }
                             Text("shifts.approve")
                         }
                         .frame(minHeight: 36)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.meadow)
                     Button("shifts.reject", systemImage: "xmark") {
                         Task { await model.decide(swap, approve: false) }
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .disabled(model.busy != nil)
             }
@@ -199,7 +194,7 @@ private struct WeekStepper: View {
             }
             .accessibilityLabel(Text("shifts.nextWeek"))
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.brandSecondary)
     }
 }
 
@@ -334,6 +329,7 @@ struct ShiftEditorSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(model.shift == nil ? LocalizedStringKey("shifts.sheet.addTitle") : LocalizedStringKey("shifts.sheet.editTitle")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -375,7 +371,6 @@ struct MyShiftsView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(Text("shifts.mine.title"))
         .task {
             if model == nil { model = MyShiftsModel(api: app.api) }
             await model?.load()
@@ -385,61 +380,57 @@ struct MyShiftsView: View {
     @ViewBuilder
     private func content(_ model: MyShiftsModel) -> some View {
         @Bindable var model = model
-        List {
-            if let notice = model.notice {
-                NoticeBannerText(text: ShiftCopy.notice(notice))
-                    .listRowBackground(Color.clear)
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
-                    }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                Text("shifts.mine.subtitle")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let d = model.data {
-                Section("shifts.mine.mineTitle") {
-                    if d.mine.isEmpty {
-                        Text("shifts.mine.mineEmpty").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    }
-                    ForEach(d.mine) { shift in mineRow(shift, model: model) }
+        SitePage(title: Text("shifts.mine.title"), subtitle: "shifts.mine.subtitle") {
+            SiteSections {
+                if let notice = model.notice {
+                    NoticeBannerText(text: ShiftCopy.notice(notice))
+                        .sitePlain()
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.notice = nil
+                        }
                 }
-                Section("shifts.mine.marketTitle") {
-                    if d.market.isEmpty {
-                        EmptyState(title: "shifts.mine.marketEmpty", message: "shifts.mine.marketEmptyBody",
-                                   symbol: "calendar.badge.checkmark")
-                    }
-                    ForEach(d.market) { swap in marketRow(swap, needsApproval: d.swapNeedsApproval, model: model) }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
                 }
-                if !model.decidedSwaps.isEmpty {
-                    Section("shifts.mine.swapsTitle") {
-                        ForEach(model.decidedSwaps) { swap in
-                            HStack(spacing: Space.s3) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: ShiftText.when(swap.shift))
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(BrandColor.ink)
-                                    Text(verbatim: swap.shift.branchName)
-                                        .font(.caption)
-                                        .foregroundStyle(BrandColor.inkMuted)
+                if let d = model.data {
+                    Section("shifts.mine.mineTitle") {
+                        if d.mine.isEmpty {
+                            Text("shifts.mine.mineEmpty").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                        }
+                        ForEach(d.mine) { shift in mineRow(shift, model: model) }
+                    }
+                    Section("shifts.mine.marketTitle") {
+                        if d.market.isEmpty {
+                            EmptyState(title: "shifts.mine.marketEmpty", message: "shifts.mine.marketEmptyBody",
+                                       symbol: "calendar.badge.checkmark")
+                        }
+                        ForEach(d.market) { swap in marketRow(swap, needsApproval: d.swapNeedsApproval, model: model) }
+                    }
+                    if !model.decidedSwaps.isEmpty {
+                        Section("shifts.mine.swapsTitle") {
+                            ForEach(model.decidedSwaps) { swap in
+                                HStack(spacing: Space.s3) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: ShiftText.when(swap.shift))
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(BrandColor.ink)
+                                        Text(verbatim: swap.shift.branchName)
+                                            .font(.caption)
+                                            .foregroundStyle(BrandColor.inkMuted)
+                                    }
+                                    Spacer(minLength: 0)
+                                    ShiftBadge(text: ShiftCopy.swap(swap.status), tone: ShiftLogic.tone(swap.status))
                                 }
-                                Spacer(minLength: 0)
-                                ShiftBadge(text: ShiftCopy.swap(swap.status), tone: ShiftLogic.tone(swap.status))
+                                .frame(minHeight: 48)
+                                .accessibilityElement(children: .combine)
                             }
-                            .frame(minHeight: 48)
-                            .accessibilityElement(children: .combine)
                         }
                     }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity)
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity)
             }
         }
         .refreshable { await model.load() }
@@ -470,12 +461,12 @@ struct MyShiftsView: View {
                         Task { await model.confirm(shift) }
                     } label: {
                         HStack(spacing: Space.s1) {
-                            if model.busy == shift.id { ProgressView() } else { Image(systemName: "checkmark") }
+                            if model.busy == shift.id { ProgressView() } else { BrandIcon("checkmark") }
                             Text("shifts.mine.confirm")
                         }
                         .frame(minHeight: 36)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.meadow)
                 }
                 if let swap = shift.swap, ShiftLogic.canWithdraw(shift) {
@@ -488,13 +479,13 @@ struct MyShiftsView: View {
                         }
                         .frame(minHeight: 36)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 if ShiftLogic.canOffer(shift) {
                     Button("shifts.mine.offer", systemImage: "arrow.left.arrow.right") {
                         offering = Offering(model: ShiftOfferModel(api: app.api, shift: shift))
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
             }
             .disabled(model.busy != nil)
@@ -524,7 +515,7 @@ struct MyShiftsView: View {
                     }
                     .frame(minHeight: 36)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .tint(BrandColor.meadow)
                 .disabled(model.busy != nil)
                 if needsApproval {
@@ -568,6 +559,7 @@ struct ShiftOfferSheet: View {
                         .listRowBackground(Color.clear)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("shifts.mine.offerTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

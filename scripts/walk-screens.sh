@@ -7,10 +7,11 @@
 # Needs `127.0.0.1 app.epona.localhost` in /etc/hosts. Builds the Release app with EPONA_ENV=local.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DEVICE="iPhone 17 Pro Max"; LOCALE=he; ROLES="owner worker salon barber"; OUT="$PWD/build/walk"; AUDIT=0; PLANS=0
+DEVICE="iPhone 17 Pro Max"; LOCALE=he; ROLES="owner worker salon barber"; OUT="$PWD/build/walk"; AUDIT=0; TESTS=""; PLANS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --device) DEVICE="$2"; shift ;; --locale) LOCALE="$2"; shift ;; --roles) ROLES="$2"; shift ;;
+    --tests) TESTS="$2"; shift ;;  # only these, e.g. "testTabs"
     --out) OUT="$2"; shift ;; --audit) AUDIT=1 ;; --plans) PLANS=1 ;; *) echo "Unknown option $1"; exit 2 ;;
   esac; shift
 done
@@ -47,6 +48,7 @@ walk() {  # role, signed in, test names…
     >"$OUT/$role-$LOCALE-$1.log" 2>&1 || { rc=1; grep -E "error:" "$OUT/$role-$LOCALE-$1.log" | head -20; }
 }
 for role in $ROLES; do
+  if [ -n "$TESTS" ]; then walk "$role" true $TESTS; continue; fi
   walk "$role" true testScreens testMenus testFlows
   [ "$role" = owner ] && walk owner false testSignIn
   [ "$AUDIT" = 1 ] && walk "$role" true testAudit

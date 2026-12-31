@@ -69,7 +69,7 @@ struct WaSimulatorSection: View {
                                 Text(example).font(.caption).lineLimit(1).padding(.horizontal, Space.s3).padding(.vertical, Space.s2)
                             }
                             .buttonStyle(.plain)
-                            .glassEffect(.regular.interactive(), in: .capsule)
+                            .brandSurface(.regular.interactive(), in: .capsule)
                             .disabled(!canManage || model.simulating)
                         }
                     }
@@ -88,7 +88,7 @@ struct WaSimulatorSection: View {
     private var chat: some View {
         VStack(spacing: Space.s2) {
             HStack(spacing: Space.s1) {
-                Image(systemName: "message.fill").foregroundStyle(BrandColor.meadow)
+                BrandIcon("message.fill").foregroundStyle(BrandColor.meadow)
                 Text("waOrders.sim.chat").font(.caption.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
                 Spacer()
                 if !model.chat.isEmpty {
@@ -150,9 +150,9 @@ struct WaSimulatorSection: View {
             Button {
                 send(text)
             } label: {
-                Image(systemName: "paperplane.fill").frame(width: 44, height: 44)
+                BrandIcon("paperplane.fill").frame(width: 44, height: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!canManage || model.simulating || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityLabel(Text("waOrders.sim.send"))
         }

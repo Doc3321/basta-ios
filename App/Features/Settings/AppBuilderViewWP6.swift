@@ -39,7 +39,7 @@ private struct AppBuilderView: View {
                     .listRowInsets(EdgeInsets())
             }
             if !model.isOwner {
-                Label("settings.appBuilder.readOnly", systemImage: "eye")
+                Label("settings.appBuilder.readOnly", icon: "eye")
                     .font(.subheadline)
                     .foregroundStyle(BrandColor.inkMuted)
             }
@@ -119,7 +119,7 @@ private struct AppBuilderView: View {
     private var saveBar: some View {
         HStack(spacing: Space.s3) {
             Button("settings.appBuilder.reset") { model.undo() }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(model.saving)
             Button {
                 Task { await model.save() }
@@ -130,12 +130,12 @@ private struct AppBuilderView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(model.saving)
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
@@ -208,7 +208,7 @@ private struct PresetRow: View {
                     .accessibilityLabel(Text("settings.appBuilder.tabsLabel \(tabs)"))
             }
             if preset.active {
-                Label("settings.appBuilder.inUse", systemImage: "checkmark")
+                Label("settings.appBuilder.inUse", icon: "checkmark")
                     .font(.caption)
                     .foregroundStyle(BrandColor.inkMuted)
             } else if canApply {
@@ -218,7 +218,7 @@ private struct PresetRow: View {
                         Text(PresetCopy.apply(preset.key))
                     }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(disabled)
             }
         }
@@ -334,6 +334,7 @@ private struct TabNameSheet: View {
                     .disabled(model.renaming)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("settings.appBuilder.renameTitle \(AppBuilderRules.label(feature, english: english))"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

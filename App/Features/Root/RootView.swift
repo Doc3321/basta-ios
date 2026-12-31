@@ -97,7 +97,7 @@ struct PrivacyCover: View {
             } else {
                 Rectangle().fill(.regularMaterial)
             }
-            Image(systemName: "lock.fill")
+            BrandIcon("lock.fill")
                 .font(.largeTitle)
                 .foregroundStyle(BrandColor.inkMuted)
         }
@@ -132,7 +132,7 @@ struct LockView: View {
                     Label("lock.unlock", systemImage: AppLock.biometry == .faceID ? "faceid" : "touchid")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.extraLarge)
                 .padding(.horizontal, Space.s6)
                 .padding(.bottom, Space.s8)
