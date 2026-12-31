@@ -38,6 +38,8 @@ final class AppModel {
     let rating: RatingPrompt
     /// Stand presence on employees' phones (consent first, open shifts only).
     let presenceTracker: PresenceTracker
+    /// The App Store, for the business's own plan.
+    let plans = AppStorePlans()
     private(set) var flags: FeatureFlags
     /// Models for the business the session is in; rebuilt when it changes.
     private(set) var scope: BusinessScope?
@@ -128,6 +130,13 @@ final class AppModel {
 
     func start() async {
         noBusinessRetried = false
+        plans.listen { [weak self] purchase in
+            // Of another business, or signed out: `refreshPlan` sends it when that business opens.
+            guard let self, self.session.phase == .signedIn, self.session.capabilities.managePlan,
+                  purchase.business == self.session.business?.id
+            else { return }
+            _ = try? await PlanSync.send(purchase, api: self.api)
+        }
         await session.restore()
         await didChangeBusiness()
     }
@@ -158,6 +167,10 @@ final class AppModel {
         if tenant != nil { session.markOnline() }
         theme.apply(tenant, environment: environment)
         if flags.businessAppPush { await push.refreshIfAuthorized() }
+        // What this Apple Account pays for this business (nothing for almost everyone).
+        if session.capabilities.managePlan {
+            await PlanSync.refresh(plans, business: business.id, api: api)
+        }
     }
 
     enum SwitchOutcome {

@@ -204,6 +204,10 @@ enum ProblemCopy {
         "handoff-mismatch": "problem.provider-failed",
         "google-unavailable": "problem.provider-unavailable",
         "apple-unavailable": "problem.provider-unavailable",
+        "apple-off": "problem.apple-off",
+        "apple-other-business": "problem.apple-other-business",
+        "apple-sandbox": "problem.apple-sandbox",
+        "apple-unverified": "problem.apple-unverified",
         // Business hub screens.
         "feature-off": "problem.feature-off",
         "message-limit": "problem.message-limit",

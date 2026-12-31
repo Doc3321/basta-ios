@@ -1,0 +1,17 @@
+{
+ "ai_credits": 1,
+ "ai_messages": 1,
+ "clients": 1,
+ "features": [
+  "text"
+ ],
+ "from_agorot": 1,
+ "key": "text",
+ "most_popular": true,
+ "name_en": "text",
+ "name_he": "text",
+ "price_agorot": 1,
+ "self_serve": true,
+ "staff_seats": 1,
+ "yearly_agorot": 1
+}

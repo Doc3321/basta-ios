@@ -321,6 +321,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            BusinessPlanLink()
             // The business's presence: branding, WhatsApp, the app builder (WP6).
             PresenceSettingsSection()
             // "My goal today" for each worker or stand (`ops:manage`, like the web's /ops/settings).

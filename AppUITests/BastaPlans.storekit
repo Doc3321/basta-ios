@@ -1,0 +1,196 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  },
+  "identifier": "BA57A001",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_applicationInternalID": "6835069077",
+    "_storefront": "ISR",
+    "_locale": "he",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21900001",
+      "localizations": [],
+      "name": "Basta AI",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "539.26",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6900000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Growth, monthly",
+              "displayName": "Growth monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Growth, חודשי",
+              "displayName": "Growth חודשי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.growth.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Growth monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5392.60",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6900000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Growth, yearly",
+              "displayName": "Growth yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Growth, שנתי",
+              "displayName": "Growth שנתי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.growth.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Growth yearly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "444.86",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6900000003",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Pro, monthly",
+              "displayName": "Pro monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Pro, חודשי",
+              "displayName": "Pro חודשי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pro monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4448.60",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6900000004",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Pro, yearly",
+              "displayName": "Pro yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Pro, שנתי",
+              "displayName": "Pro שנתי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Pro yearly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "232.46",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "6900000005",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Starter, monthly",
+              "displayName": "Starter monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Starter, חודשי",
+              "displayName": "Starter חודשי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.starter.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Starter monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2324.60",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "6900000006",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Basta AI Starter, yearly",
+              "displayName": "Starter yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI Starter, שנתי",
+              "displayName": "Starter שנתי",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.starter.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Starter yearly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

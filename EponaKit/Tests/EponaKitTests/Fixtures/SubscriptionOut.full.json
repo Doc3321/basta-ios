@@ -1,0 +1,36 @@
+{
+ "apple_second_payment": true,
+ "billing_email": "text",
+ "billing_interval": "month",
+ "billing_name": "text",
+ "billing_tax_id": "text",
+ "cancel_at_period_end": true,
+ "estimated_overage_agorot": 1,
+ "online_checkout": true,
+ "period_end": "2026-10-04",
+ "period_start": "2026-10-04",
+ "plan": {
+  "ai_credits": 1,
+  "ai_messages": 1,
+  "clients": 1,
+  "features": [
+   "text"
+  ],
+  "from_agorot": 1,
+  "key": "text",
+  "most_popular": true,
+  "name_en": "text",
+  "name_he": "text",
+  "price_agorot": 1,
+  "self_serve": true,
+  "staff_seats": 1,
+  "yearly_agorot": 1
+ },
+ "provider": "manual",
+ "status": "text",
+ "trial_ends_on": "2026-10-04",
+ "unlimited": true,
+ "usage": {
+  "key": 1
+ }
+}

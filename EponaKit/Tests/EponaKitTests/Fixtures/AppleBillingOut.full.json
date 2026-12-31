@@ -1,0 +1,15 @@
+{
+ "account_token": "6f1d1c1e-0000-4000-8000-000000000001",
+ "enabled": true,
+ "next_plan_key": "text",
+ "pays_with": "none",
+ "products": [
+  {
+   "interval": "month",
+   "plan_key": "text",
+   "product_id": "text"
+  }
+ ],
+ "second_payment": true,
+ "state": "active"
+}

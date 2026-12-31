@@ -136,6 +136,10 @@ targets:
     platform: iOS
     sources:
       - path: AppUITests
+        excludes: ["*.storekit"]
+      # The plans of docs/runbooks/apple-subscriptions.md for a local App Store (PlanScreenTests).
+      - path: AppUITests/BastaPlans.storekit
+        buildPhase: resources
     dependencies:
       - target: EponaBusiness
     settings:
