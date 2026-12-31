@@ -1,0 +1,24 @@
+# The App Store version from the API key. What it does is in store/do.env, changed by a commit on this branch.
+name: App Store version
+on:
+  push:
+    branches: [check/store]
+permissions:
+  contents: read
+concurrency:
+  group: app-store-version
+  cancel-in-progress: false
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m pip install --quiet --break-system-packages "pyjwt[crypto]==2.10.1"
+      - run: |
+          . store/do.env
+          python3 scripts/store.py "$action" --version "${version:-}" --build "${build:-}"
