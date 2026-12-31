@@ -1,0 +1,39 @@
+name: iOS Screens
+
+# Every main screen on simulators, against made-up businesses (demo-api). No secrets, no signing.
+on:
+  push:
+    branches: ["check/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    name: ${{ matrix.tag }} ${{ matrix.locale }} ${{ matrix.part }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: "iPhone 17 Pro Max", locale: he, tag: large, roles: "owner", part: owner-menus, tests: "testMenus" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+      - run: brew install xcodegen
+      - run: echo "127.0.0.1 app.epona.localhost www.epona.localhost" | sudo tee -a /etc/hosts
+      - run: bash scripts/walk-screens.sh --device "${{ matrix.device }}" --locale ${{ matrix.locale }} --roles "${{ matrix.roles }}" --tests "${{ matrix.tests }}" --out "$RUNNER_TEMP/walk"
+      - name: Pictures as small JPEGs
+        if: always()
+        run: find "$RUNNER_TEMP/walk" -name "*.png" -exec sh -c 'sips -Z 1434 -s format jpeg -s formatOptions 70 "$1" --out "${1%.png}.jpg" >/dev/null && rm "$1"' _ {} \;
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: walk-${{ matrix.tag }}-${{ matrix.locale }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/walk
+          retention-days: 5

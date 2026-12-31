@@ -106,6 +106,7 @@ final class ScreenWalkTests: XCTestCase {
     }
 
     func testMenus() throws {
+        launch([]) // as in testFlows: the first launch may still be on the home
         guard openMore() else { return }
         settle()
         walkRows(prefix: "more", skipping: ["settings"])
@@ -221,16 +222,14 @@ final class ScreenWalkTests: XCTestCase {
         guard press(picker, "the employee picker") else { return }
         settle()
         shoot("flow-stock-1-employee", pages: 1)
-        let names = app.buttons.allElementsBoundByIndex.filter { $0.isHittable && !$0.label.isEmpty }
-        guard let name = names.last else { return XCTFail("No employee to choose") }
-        name.tap()
+        // Someone whose day is not open yet (the demo's employee 130): an opening, not a top-up.
+        guard press(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "130")).firstMatch, "an employee") else { return }
         settle()
         guard let more = onScreen(tr("עוד ", "One more "), prefix: true) else { shoot("flow-stock-2-stuck", pages: 1); return XCTFail("No stock to send") }
         more.tap()
         more.tap()
         shoot("flow-stock-2-stock", pages: 1)
-        let send = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@",
-                                                    tr("פתח יום ושלח", "Open the day and send"), tr("הוסף ", "Add "))).firstMatch
+        let send = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", tr("פתח יום ושלח", "Open the day and send"))).firstMatch
         guard press(send, "Send") else { return }
         settle()
         for _ in 0..<4 { app.swipeDown() }
