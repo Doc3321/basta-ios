@@ -63,6 +63,8 @@ public struct Capabilities: Sendable, Hashable {
     public var manageStaff: Bool { permissions.contains("staff:manage") }
     /// "מחשבון רווח": whoever sees the money (`finance:read`) and owners (the web's `canSeeProfit`).
     public var profit: Bool { isOwner || permissions.contains("finance:read") }
+    /// The business's own Epona plan (`billing:manage`, as the API requires).
+    public var managePlan: Bool { permissions.contains("billing:manage") }
     /// "צור תחנה": owners and whoever manages the shop (the web's `canManageStands`).
     public var manageStands: Bool { isOwner || manageShop }
     /// Anything on the managers' stall screens.

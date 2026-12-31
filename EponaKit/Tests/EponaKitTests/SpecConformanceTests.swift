@@ -790,6 +790,12 @@ struct SpecConformanceTests {
         Entry("GatewayOut", GatewayOut.CodingKeys.self, GatewayOut.self),
         Entry("GatewayCredentialsIn", GatewayCredentialsIn.CodingKeys.self, GatewayCredentialsIn.self),
         Entry("GatewayTestOut", GatewayTestOut.CodingKeys.self, GatewayTestOut.self),
+        Entry("AppleProductOut", AppleProductOut.CodingKeys.self, AppleProductOut.self),
+        Entry("AppleBillingOut", AppleBillingOut.CodingKeys.self, AppleBillingOut.self),
+        Entry("ApplePurchaseIn", ApplePurchaseIn.CodingKeys.self, ApplePurchaseIn.self),
+        Entry("PlanOut", BusinessPlanOut.CodingKeys.self, BusinessPlanOut.self),
+        Entry("PricingOut", BusinessPlansOut.CodingKeys.self, BusinessPlansOut.self),
+        Entry("SubscriptionOut", BusinessSubscriptionOut.CodingKeys.self, BusinessSubscriptionOut.self),
     ] }
 
     /// Schemas the API is adding in parallel (the team invite link, the product patch). Skipped while they are
