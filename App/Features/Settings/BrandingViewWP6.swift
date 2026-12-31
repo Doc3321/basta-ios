@@ -167,7 +167,7 @@ private struct BrandingView: View {
                 Text("settings.branding.fontSystem").tag("system")
             }
             if let contrast = model.contrast, !contrast.ok, !model.checking {
-                Label("settings.branding.contrastBlocked", systemImage: "exclamationmark.triangle.fill")
+                Label("settings.branding.contrastBlocked", icon: "exclamationmark.triangle.fill")
                     .font(.subheadline)
                     .foregroundStyle(BrandColor.danger)
             }

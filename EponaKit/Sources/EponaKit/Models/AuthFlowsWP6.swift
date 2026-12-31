@@ -2,7 +2,7 @@ import Foundation
 
 // Sign-in flows beyond email + password (`app/modules/auth/router.py`, `auth/sms_login.py`,
 // `stall_ops/partners.py`, `stall_ops/team_invites.py`, `stall_ops/team_join.py`): the office
-// SMS-code sign-in, password reset (texted code or emailed link), email verification, and the
+// SMS-code sign-in, password reset (texted code or emailed link), and the
 // invite links (office staff, stand employee, partner, team). Checked by `check-models.py`.
 
 // MARK: office sign-in with a texted code (`POST /v1/auth/login/sms/start|verify`)
@@ -86,17 +86,6 @@ public struct PasswordSmsResetIn: Codable, Sendable, Hashable {
         case newPassword = "new_password"
         case phone
     }
-}
-
-// MARK: email verification (`POST /v1/auth/email/verify`)
-
-/// spec: EmailVerifyIn
-public struct EmailVerifyIn: Codable, Sendable, Hashable {
-    public let token: String
-
-    public init(token: String) { self.token = token }
-
-    enum CodingKeys: String, CodingKey, CaseIterable { case token }
 }
 
 // MARK: office staff invite (`/v1/invites/{token}`, `/v1/invites/accept`)

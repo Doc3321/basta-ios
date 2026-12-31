@@ -26,11 +26,9 @@ struct OpsSettingsView: View {
     @Bindable var model: OpsSettingsModel
 
     var body: some View {
-        Form {
+        SitePage(title: Text("control.settings.title")) {
             if model.notice {
                 NoticeBanner(text: "control.settings.saved")
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                     .task {
                         try? await Task.sleep(for: .seconds(3))
                         model.notice = false
@@ -38,16 +36,15 @@ struct OpsSettingsView: View {
             }
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
             }
-            if model.saved != nil {
+            if model.saved != nil { SiteSections {
                 Section {
                     NavigationLink {
                         ActiveHoursScreen()
                     } label: {
-                        Label("activeHours.title", systemImage: "clock")
+                        Label("activeHours.title", icon: "clock")
                     }
+                    .buttonStyle(SiteRowStyle())
                 } footer: {
                     Text("activeHours.subtitle")
                 }
@@ -61,17 +58,14 @@ struct OpsSettingsView: View {
                     NavigationLink {
                         GoalSettingsScreen()
                     } label: {
-                        Label("goals.title", systemImage: "target")
+                        Label("goals.title", icon: "target")
                     }
+                    .buttonStyle(SiteRowStyle())
                 } footer: {
                     Text("goals.settingsHint")
                 }
-            }
+            } }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.settings.title"))
-        .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if model.saved == nil && model.problem == nil { ProgressView() }
         }
@@ -105,18 +99,18 @@ struct OpsSettingsView: View {
                     HStack(spacing: Space.s2) {
                         TextField("control.settings.reasonHe", text: Binding(
                             get: { r.he }, set: { model.updateReason(r.key, he: $0) }))
-                            .font(.body.weight(.semibold))
+                            .fieldStyle()
                         Button(role: .destructive) {
                             model.removeReason(r.key)
                         } label: {
-                            Image(systemName: "trash").frame(width: 44, height: 44)
+                            BrandIcon("trash").frame(width: 44, height: 44)
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(Text("control.settings.removeReason"))
                     }
                     TextField("control.settings.reasonEn", text: Binding(
                         get: { r.en ?? "" }, set: { model.updateReason(r.key, en: $0) }))
-                        .font(.subheadline)
+                        .fieldStyle()
                         .environment(\.layoutDirection, .leftToRight)
                     Toggle("control.settings.noteRequired", isOn: Binding(
                         get: { r.noteRequired ?? false }, set: { model.updateReason(r.key, noteRequired: $0) }))
@@ -125,14 +119,15 @@ struct OpsSettingsView: View {
                         get: { r.noLimit ?? false }, set: { model.updateReason(r.key, noLimit: $0) }))
                         .font(.subheadline)
                 }
-                .padding(.vertical, Space.s1)
+                .siteBox()
             }
             if model.reasons.count < 20 {
                 Button {
                     model.addReason()
                 } label: {
-                    Label("control.settings.addReason", systemImage: "plus.circle")
+                    Label("control.settings.addReason", icon: "plus.circle")
                 }
+                .buttonStyle(.brandSecondary)
             }
         } header: {
             Text("control.settings.reasonsTitle")
@@ -201,13 +196,12 @@ struct OpsSettingsView: View {
                 }
             }
             if model.issue == .thresholds {
-                Label("control.settings.thresholdsInvalid", systemImage: "exclamationmark.circle")
+                Label("control.settings.thresholdsInvalid", icon: "exclamationmark.circle")
                     .font(.footnote).foregroundStyle(BrandColor.danger)
             }
             intStepper("control.settings.redUnits", \.statusRedUnits, 3, 0...1000)
-            TextField("control.settings.unitHe", text: string(\.unitHe))
-            TextField("control.settings.unitEn", text: string(\.unitEn))
-                .environment(\.layoutDirection, .leftToRight)
+            SiteField(label: "control.settings.unitHe", text: string(\.unitHe))
+            SiteField(label: "control.settings.unitEn", text: string(\.unitEn))
             Stepper(value: int(\.transferExpiryMinutes, 120), in: 10...1440, step: 10) {
                 HStack {
                     Text("control.settings.transferExpiry")
@@ -279,11 +273,12 @@ struct OpsSettingsView: View {
         Section {
             moneyField("control.settings.target", text: $model.targetText)
             if model.issue == .target { invalidMoney }
-            Picker("control.settings.mode", selection: Binding(
-                get: { model.draft.leaderboardMode ?? "named" },
-                set: { model.draft.leaderboardMode = $0 })) {
-                Text("control.settings.named").tag("named")
-                Text("control.settings.anonymous").tag("anonymous")
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("control.settings.mode").font(.sansSemibold(14, relativeTo: .footnote)).accessibilityHidden(true)
+                SiteSegments(label: "control.settings.mode", value: Binding(
+                    get: { model.draft.leaderboardMode ?? "named" },
+                    set: { model.draft.leaderboardMode = $0 }),
+                    options: [("named", "control.settings.named"), ("anonymous", "control.settings.anonymous")])
             }
             ForEach(Array(model.bonuses.enumerated()), id: \.offset) { index, rule in
                 bonusRow(index, rule)
@@ -292,8 +287,9 @@ struct OpsSettingsView: View {
                 Button {
                     model.addBonus()
                 } label: {
-                    Label("control.settings.addBonus", systemImage: "plus.circle")
+                    Label("control.settings.addBonus", icon: "plus.circle")
                 }
+                .buttonStyle(.brandSecondary)
             }
         } header: {
             Text("control.settings.teamTitle")
@@ -312,10 +308,11 @@ struct OpsSettingsView: View {
                         Text(Self.bonusKind(k)).tag(k)
                     }
                 }
+                Spacer(minLength: 0)
                 Button(role: .destructive) {
                     model.removeBonus(at: index)
                 } label: {
-                    Image(systemName: "trash").frame(width: 44, height: 44)
+                    BrandIcon("trash").frame(width: 44, height: 44)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(Text("control.settings.removeBonus"))
@@ -353,13 +350,13 @@ struct OpsSettingsView: View {
                 }
             }
         }
-        .padding(.vertical, Space.s1)
+        .siteBox()
     }
 
     // MARK: pieces
 
     private var invalidMoney: some View {
-        Label("control.settings.moneyInvalid", systemImage: "exclamationmark.circle")
+        Label("control.settings.moneyInvalid", icon: "exclamationmark.circle")
             .font(.footnote)
             .foregroundStyle(BrandColor.danger)
     }
@@ -370,6 +367,7 @@ struct OpsSettingsView: View {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
                     .ltrInput(.trailing)
+                    .fieldStyle()
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

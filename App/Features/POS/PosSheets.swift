@@ -110,7 +110,7 @@ struct CartSheet: View {
                             Label {
                                 Text("pos.discountFor \(line.item.name(locale: AppLocale.current.rawValue))")
                             } icon: {
-                                Image(systemName: "percent")
+                                BrandIcon("percent")
                             }
                         }
                     }
@@ -138,6 +138,7 @@ struct CartSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("pos.cart"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -162,9 +163,9 @@ struct CartSheet: View {
                         HStack(spacing: Space.s3) {
                             ForEach(PayMethod.offered, id: \.self) { method in
                                 if method == .cash {
-                                    payButton(method).buttonStyle(.glassProminent)
+                                    payButton(method).buttonStyle(.brandPrimary)
                                 } else {
-                                    payButton(method).buttonStyle(.glass)
+                                    payButton(method).buttonStyle(.brandSecondary)
                                 }
                             }
                         }
@@ -172,9 +173,9 @@ struct CartSheet: View {
                             dismiss()
                             qr()
                         } label: {
-                            Label("gateway.title", systemImage: "qrcode").frame(maxWidth: .infinity, minHeight: 48)
+                            Label("gateway.title", icon: "qrcode").frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(!model.qrAllowed || model.paying)
                     }
                 }
@@ -227,7 +228,7 @@ struct DiscountButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s2) {
-                Image(systemName: "percent").font(.headline)
+                BrandIcon("percent").font(.headline)
                 if amountAgorot > 0 {
                     Text("pos.discountApplied \(fmt.signedMoney(-amountAgorot))").monospacedDigit()
                 } else {
@@ -240,7 +241,7 @@ struct DiscountButton: View {
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(BrandColor.gallopSoft).interactive(), in: .capsule)
+        .brandSurface(.regular.tint(BrandColor.gallopSoft).interactive(), in: .capsule)
     }
 }
 
@@ -282,6 +283,7 @@ struct OptionsSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(item.name(locale: AppLocale.current.rawValue))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -302,7 +304,7 @@ struct OptionsSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .padding(.horizontal, Space.s2)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(!Cart.missingRequired(item, choices).isEmpty)
                 .padding(Space.s4)
             }
@@ -367,6 +369,7 @@ struct WorkerSwitchSheet: View {
                                 .frame(minHeight: 48)
                         }
                     }
+                    .siteGround()
                     .listStyle(.insetGrouped)
                     if model.worker != nil {
                         Button("pos.endWorker", role: .destructive) {
@@ -430,10 +433,10 @@ struct PinPad: View {
                     .accessibilityLabel(Text("pos.pinDelete"))
                     key("0")
                     Button(action: submit) {
-                        Image(systemName: "checkmark").font(.title2.weight(.bold)).frame(width: 76, height: 76)
+                        BrandIcon("checkmark").font(.title2.weight(.bold)).frame(width: 76, height: 76)
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(BrandColor.meadow).interactive(), in: .circle)
+                    .brandSurface(.regular.tint(BrandColor.meadow).interactive(), in: .circle)
                     .foregroundStyle(BrandColor.onMeadow)
                     .disabled(pin.count < 4)
                     .accessibilityLabel(Text("action.confirm"))
@@ -448,11 +451,11 @@ struct PinPad: View {
             if pin.count < maxDigits { pin.append(digit) }
         } label: {
             Text(digit)
-                .font(.system(size: 30, weight: .medium, design: .rounded))
+                .font(.display(30, relativeTo: .largeTitle))
                 .frame(width: 76, height: 76)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .circle)
+        .brandSurface(.regular.interactive(), in: .circle)
         .sensoryFeedback(.selection, trigger: pin)
     }
 }
@@ -492,7 +495,7 @@ struct ShiftSheet: View {
                             LabeledContent("shift.expected") { Text(fmt.money(s.expectedCashAgorot, always: true)) }
                         }
                     } else {
-                        Section { Label("shift.waitingSync", systemImage: "icloud.and.arrow.up") }
+                        Section { Label("shift.waitingSync", icon: "icloud.and.arrow.up") }
                     }
                     Section {
                         TextField("shift.countedCash", text: $amount)
@@ -514,6 +517,7 @@ struct ShiftSheet: View {
                     ProblemBanner(error: problem).listRowBackground(Color.clear)
                 }
             }
+            .siteGround()
             .navigationTitle(model.shiftOpen || result != nil ? Text("pos.clockOut") : Text("pos.clockIn"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -616,12 +620,12 @@ struct ReceiptSheet: View {
                                      : receipt.queued ? BrandColor.warning : BrandColor.success)
                     .symbolEffect(.bounce, value: receipt.id)
                 Text(fmt.money(receipt.totalAgorot, always: true))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .font(.display(40, relativeTo: .largeTitle))
                     .monospacedDigit()
                 (receipt.queued ? Text("receipt.queued") : Text("receipt.recorded \(String(localized: PayCopy.name(receipt.method)))"))
                     .foregroundStyle(.secondary)
                 if receipt.rewardsEarned > 0 {
-                    Label("receipt.reward", systemImage: "star.fill").foregroundStyle(BrandColor.gallopInk)
+                    Label("receipt.reward", icon: "star.fill").foregroundStyle(BrandColor.gallopInk)
                 }
                 Card {
                     ForEach(receipt.lines, id: \.self) { line in
@@ -641,19 +645,19 @@ struct ReceiptSheet: View {
                 Spacer()
                 HStack(spacing: Space.s3) {
                     ShareLink(item: text) {
-                        Label("receipt.share", systemImage: "text.bubble").frame(maxWidth: .infinity, minHeight: 44)
+                        Label("receipt.share", icon: "text.bubble").frame(maxWidth: .infinity, minHeight: 44)
                     }
                     if let image = renderedImage() {
                         ShareLink(item: image, preview: SharePreview(Text("receipt.title"), image: image)) {
-                            Label("receipt.shareImage", systemImage: "photo").frame(maxWidth: .infinity, minHeight: 44)
+                            Label("receipt.shareImage", icon: "photo").frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 Button { dismiss() } label: {
                     Text("receipt.next").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
             }
             .padding(Space.s6)
             .navigationBarTitleDisplayMode(.inline)
@@ -665,7 +669,7 @@ struct ReceiptSheet: View {
     private func renderedImage() -> Image? {
         let renderer = ImageRenderer(content:
             Text(Bidi.strip(text))
-                .font(.system(.body, design: .rounded))
+                .font(.sansBold(16))
                 .foregroundStyle(.black)
                 .padding(24)
                 .frame(width: 360, alignment: .leading)
@@ -746,13 +750,14 @@ struct MySalesList: View {
                         HStack {
                             Image(systemName: PayCopy.symbol(r.method)).foregroundStyle(.secondary)
                             Text(fmt.clock(r.soldAt)).monospacedDigit()
-                            if r.queued { Image(systemName: "icloud.and.arrow.up").foregroundStyle(BrandColor.warning) }
+                            if r.queued { BrandIcon("icloud.and.arrow.up").foregroundStyle(BrandColor.warning) }
                             Spacer()
                             Text(fmt.money(r.totalAgorot)).monospacedDigit()
                         }
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("pos.mySales"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await model.loadSummary() }

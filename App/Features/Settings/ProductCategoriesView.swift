@@ -59,12 +59,12 @@ struct ProductCategoriesView: View {
                         Task { await model.add() }
                     } label: {
                         HStack(spacing: Space.s1) {
-                            if model.busy { ProgressView().controlSize(.small) } else { Image(systemName: "plus") }
+                            if model.busy { ProgressView().controlSize(.small) } else { BrandIcon("plus") }
                             Text("control.categories.add")
                         }
                         .frame(minHeight: 36)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(!model.canAdd)
                 }
             } footer: {

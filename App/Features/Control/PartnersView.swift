@@ -25,7 +25,6 @@ struct PartnersView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(Text("partners.title"))
         .task {
             if model == nil {
                 model = PartnersModel(api: app.api, hasPassword: app.session.me?.user.hasPassword ?? true,
@@ -38,58 +37,55 @@ struct PartnersView: View {
     @ViewBuilder
     private func content(_ model: PartnersModel) -> some View {
         @Bindable var model = model
-        List {
-            if let notice = model.notice {
-                NoticeBannerText(text: noticeText(notice))
-                    .listRowBackground(Color.clear)
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
+        SitePage(title: Text("partners.title"), subtitle: "partners.lead") {
+            SiteSections {
+                if let notice = model.notice {
+                    NoticeBannerText(text: noticeText(notice))
+                        .sitePlain()
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.notice = nil
+                        }
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                Section {
+                    Button {
+                        adding = Adding(model: AddPartnerModel(
+                            api: app.api, locale: AppLocale.current.rawValue,
+                            hasPassword: app.session.me?.user.hasPassword ?? true,
+                            hasSms: app.session.hasSms))
+                    } label: {
+                        Label("partners.add", icon: "person.badge.plus")
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                Text("partners.lead")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    adding = Adding(model: AddPartnerModel(
-                        api: app.api, locale: AppLocale.current.rawValue,
-                        hasPassword: app.session.me?.user.hasPassword ?? true,
-                        hasSms: app.session.hasSms))
-                } label: {
-                    Label("partners.add", systemImage: "person.badge.plus")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    .buttonStyle(.brandPrimary)
+                    .tint(BrandColor.meadow)
+                    .sitePlain()
                 }
-                .buttonStyle(.glassProminent)
-                .tint(BrandColor.meadow)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            Section("partners.owners") {
-                if let owners = model.data?.owners {
-                    ForEach(owners) { owner in ownerRow(owner, model: model) }
-                } else if model.problem == nil {
-                    ProgressView().frame(maxWidth: .infinity)
-                }
-            }
-            Section {
-                if let invites = model.data?.invites {
-                    if invites.isEmpty {
-                        Text("partners.empty")
-                            .font(.subheadline)
-                            .foregroundStyle(BrandColor.inkMuted)
+                Section("partners.owners") {
+                    if let owners = model.data?.owners {
+                        ForEach(owners) { owner in ownerRow(owner, model: model) }
+                    } else if model.problem == nil {
+                        ProgressView().frame(maxWidth: .infinity)
                     }
-                    ForEach(invites) { invite in inviteRow(invite, model: model) }
                 }
-            } header: {
-                Text("partners.pending")
-            } footer: {
-                Text("partners.pendingHint")
+                Section {
+                    if let invites = model.data?.invites {
+                        if invites.isEmpty {
+                            Text("partners.empty")
+                                .font(.subheadline)
+                                .foregroundStyle(BrandColor.inkMuted)
+                        }
+                        ForEach(invites) { invite in inviteRow(invite, model: model) }
+                    }
+                } header: {
+                    Text("partners.pending")
+                } footer: {
+                    Text("partners.pendingHint")
+                }
             }
         }
         .refreshable { await model.load() }
@@ -99,6 +95,7 @@ struct PartnersView: View {
         .sheet(item: $model.sent) { sent in
             NavigationStack {
                 Form { PartnerLinkSection(sent: sent) }
+                    .siteGround()
                     .navigationTitle(Text("partners.sentTitle"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -128,7 +125,7 @@ struct PartnersView: View {
 
     private func ownerRow(_ owner: PartnerOut, model: PartnersModel) -> some View {
         HStack(spacing: Space.s3) {
-            Image(systemName: "person.2.fill")
+            BrandIcon("person.2.fill")
                 .foregroundStyle(BrandColor.meadow)
                 .frame(width: 40, height: 40)
                 .background(BrandColor.meadow.opacity(0.12), in: .circle)
@@ -159,19 +156,14 @@ struct PartnersView: View {
                     .foregroundStyle(BrandColor.inkMuted)
             }
             Spacer(minLength: Space.s2)
+            if !owner.you {
+                Button { removing = owner } label: { BrandIcon("person.badge.minus").frame(minWidth: 44, minHeight: 44) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(BrandColor.danger)
+                    .accessibilityLabel(Text("partners.removeOpen"))
+            }
         }
         .frame(minHeight: 56)
-        .swipeActions(edge: .trailing) {
-            if !owner.you {
-                Button("partners.removeOpen", systemImage: "person.badge.minus") { removing = owner }
-                    .tint(BrandColor.danger)
-            }
-        }
-        .contextMenu {
-            if !owner.you {
-                Button("partners.removeOpen", systemImage: "person.badge.minus", role: .destructive) { removing = owner }
-            }
-        }
     }
 
     private func inviteRow(_ invite: PartnerInviteOut, model: PartnersModel) -> some View {
@@ -195,17 +187,17 @@ struct PartnersView: View {
                     Task { await model.resend(invite) }
                 } label: {
                     HStack(spacing: Space.s1) {
-                        if model.busyID == invite.id { ProgressView() } else { Image(systemName: "arrow.clockwise") }
+                        if model.busyID == invite.id { ProgressView() } else { BrandIcon("arrow.clockwise") }
                         Text("partners.resend")
                     }
                     .frame(minHeight: 36)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .tint(BrandColor.meadow)
                 Button("partners.cancelInvite", systemImage: "xmark", role: .destructive) {
                     Task { await model.cancel(invite) }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
             .disabled(model.busyID != nil)
         }
@@ -239,6 +231,7 @@ struct AddPartnerSheet: View {
                     Section { ProblemBanner(error: problem) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(model.phase == .sent
                 ? LocalizedStringKey("partners.sentTitle") : LocalizedStringKey("partners.addTitle")))
             .navigationBarTitleDisplayMode(.inline)
@@ -294,7 +287,7 @@ struct AddPartnerSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .tint(BrandColor.meadow)
             .disabled(!model.canSend)
             .listRowBackground(Color.clear)
@@ -336,7 +329,7 @@ struct PartnerLinkSection: View {
                 .textSelection(.enabled)
             if let url = URL(string: sent.url) {
                 ShareLink(item: url) {
-                    Label("partners.share", systemImage: "square.and.arrow.up")
+                    Label("partners.share", icon: "square.and.arrow.up")
                 }
             }
             Button {
@@ -394,13 +387,14 @@ struct ReverifySheet: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.meadow)
                     .disabled(!step.canVerify)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
             }
+            .siteGround()
             .navigationTitle(Text("deleteAccount.verifyHeader"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

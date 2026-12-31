@@ -28,16 +28,23 @@ struct DayEndView: View {
     @State private var confirming = false
     @State private var reopening = false
 
+    private var reopenButton: some View {
+        Button { reopening = true } label: {
+            Label("control.dayEnd.reopen.button", icon: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 48)
+        }
+        .buttonStyle(.brandSecondary)
+    }
+
     var body: some View {
-        List {
-            Section {
-                DayStepper(model: model)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: Space.s1, leading: 0, bottom: Space.s1, trailing: 0))
+        SitePage(title: Text("control.dayEnd.title"), subtitle: "ws.dayEnd.subtitle") {
+            HStack(spacing: Space.s2) {
+                NavigationLink { SupplierOrderScreen() } label: { Label("nav.supplierOrder", icon: "truck.box") }
+                NavigationLink { AccountantScreen() } label: { Label("nav.accountant", icon: "tablecells") }
             }
+            .buttonStyle(.brandGhost).controlSize(.small).lineLimit(1).minimumScaleFactor(0.8)
+            DayStepper(model: model)
             if let notice = model.notice {
                 NoticeBanner(text: notice == .closed ? "control.dayEnd.final.done" : "control.dayEnd.reopen.done")
-                    .listRowBackground(Color.clear)
                     .task(id: notice) {
                         try? await Task.sleep(for: .seconds(4))
                         if !Task.isCancelled { model.notice = nil }
@@ -45,44 +52,29 @@ struct DayEndView: View {
             }
             if let problem = model.problem {
                 if problem.problem?.key == "branch-not-allowed" {
-                    Text("control.dayEnd.wholeBusiness")
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColor.inkMuted)
-                        .listRowBackground(Color.clear)
+                    Text("control.dayEnd.wholeBusiness").font(.sans(16)).foregroundStyle(BrandColor.inkMuted)
                 } else {
                     ProblemBanner(error: problem) { Task { await model.load() } }
-                        .listRowBackground(Color.clear)
                 }
             }
             if let d = model.data {
+                DayVoiceButton(api: app.api, day: model.day).id(model.day)
                 DayEndReportSections(report: d.report, closing: d.closing)
                 if let closing = d.closing {
-                    if d.canClose && closing.status == "closed" {
-                        Section {
-                            Button { reopening = true } label: {
-                                Label("control.dayEnd.reopen.button", systemImage: "arrow.uturn.backward")
-                            }
-                        }
-                    }
+                    if d.canClose && closing.status == "closed" { reopenButton }
                 } else if d.canClose {
                     FinalCloseSection(model: model, report: d.report) { confirming = true }
                 } else {
-                    Section {
-                        Text("control.dayEnd.final.readOnly").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                    }
+                    Text("control.dayEnd.final.readOnly").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
                 }
             } else if model.problem == nil {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 240)
-                    .listRowBackground(Color.clear)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.dayEnd.title"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: ControlRoute.dayEndHistory) {
-                    Label("control.dayEnd.history", systemImage: "clock.arrow.circlepath")
+                    Label("control.dayEnd.history", icon: "clock.arrow.circlepath")
                 }
             }
         }
@@ -104,6 +96,38 @@ struct DayEndView: View {
             }
             .presentationDetents([.medium])
         }
+    }
+}
+
+/// "הקשב לסיכום": the day in the phone's own voice, the words shown under it.
+private struct DayVoiceButton: View {
+    let day: LocalDate
+    @State private var model: DayVoiceModel
+    @State private var reader = SummaryReader()
+
+    init(api: APIClient, day: LocalDate) {
+        self.day = day
+        _model = State(initialValue: DayVoiceModel(api: api))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            if let s = model.summary, SummaryReader.canSpeak(.current) {
+                let words = s.text(locale: AppLocale.current.rawValue)
+                Button { reader.toggle(words, locale: .current) } label: {
+                    Label(reader.speaking ? LocalizedStringKey("dayVoice.stop") : LocalizedStringKey("dayVoice.listen"),
+                          systemImage: reader.speaking ? "stop.fill" : "speaker.wave.2")
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.brandSecondary)
+                if reader.speaking { Text(verbatim: words).font(.sans(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.ink) }
+            }
+        }
+        .task {
+            model.day = day
+            await model.load()
+        }
+        .onDisappear { if reader.speaking { reader.toggle("", locale: .current) } }
     }
 }
 
@@ -134,7 +158,7 @@ private struct DayStepper: View {
             .disabled(!model.canGoForward)
             .accessibilityLabel(Text("control.dayEnd.nextDay"))
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.brandRound)
         // In RTL "forward" points left: chevron.forward / backward follow the layout direction.
     }
 }
@@ -164,62 +188,44 @@ struct DayEndReportSections: View {
     var body: some View {
         let s = report.summary
         let state = DayEndLogic.headline(report, closing: closing)
-        Section { HeadlineCard(report: report, closing: closing, state: state) }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        Section {
-            Card {
-                Label("control.dayEnd.net", systemImage: "banknote")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColor.inkMuted)
-                Text(verbatim: fmt.money(s.netAgorot))
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(s.netAgorot < 0 ? BrandColor.danger : BrandColor.ink)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text("control.dayEnd.revenueLine \(fmt.money(s.revenueAgorot))")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-            }
-            .accessibilityElement(children: .combine)
+        HeadlineCard(report: report, closing: closing, state: state)
+        VStack(spacing: Space.s1) {
+            BrandIcon("banknote").font(.sans(24))
+            Text("control.dayEnd.net").font(.sansSemibold(15, relativeTo: .subheadline))
+            Text(verbatim: fmt.money(s.netAgorot))
+                .font(.display(40, relativeTo: .largeTitle))
+                .monospacedDigit()
+                .foregroundStyle(s.netAgorot < 0 ? BrandColor.danger : BrandColor.meadowStrong)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+            Text("control.dayEnd.revenueLine \(fmt.money(s.revenueAgorot))")
+                .font(.sans(15, relativeTo: .subheadline)).monospacedDigit()
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        Section {
-            Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.cash", value: fmt.money(s.cashAgorot))
-                    DayEndTile(title: "control.dayEnd.tile.bit", value: fmt.money(s.bitAgorot))
-                }
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.paybox", value: fmt.money(s.payboxAgorot))
-                    DayEndTile(title: "control.dayEnd.tile.units", value: "\(s.units)")
-                }
-                GridRow {
-                    DayEndTile(title: "control.dayEnd.tile.sales", value: "\(s.salesCount ?? 0)")
-                    DayEndTile(title: "control.dayEnd.tile.discounts", value: fmt.money(s.discountsAgorot))
-                }
-                if s.cardAgorot != 0 {
-                    GridRow {
-                        DayEndTile(title: "control.dayEnd.tile.card", value: fmt.money(s.cardAgorot))
-                    }
-                }
-            }
+        .foregroundStyle(BrandColor.meadowStrong)
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity)
+        .background(BrandColor.meadowSoft, in: .rect(cornerRadius: Radius.lg))
+        .accessibilityElement(children: .combine)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+            DayEndTile(title: "control.dayEnd.tile.cash", value: fmt.money(s.cashAgorot), method: "cash")
+            DayEndTile(title: "control.dayEnd.tile.bit", value: fmt.money(s.bitAgorot), method: "bit")
+            DayEndTile(title: "control.dayEnd.tile.paybox", value: fmt.money(s.payboxAgorot), method: "paybox")
+            if s.cardAgorot != 0 { DayEndTile(title: "control.dayEnd.tile.card", value: fmt.money(s.cardAgorot), method: "card") }
+            DayEndTile(title: "control.dayEnd.tile.units", value: "\(s.units)")
+            DayEndTile(title: "control.dayEnd.tile.sales", value: "\(s.salesCount ?? 0)")
+            DayEndTile(title: "control.dayEnd.tile.discounts", value: fmt.money(s.discountsAgorot))
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
         if let checks = report.checklist, !checks.isEmpty { ChecklistSection(checks: checks) }
         if !report.warnings.isEmpty { WarningsSection(warnings: report.warnings) }
-        Section {
-            DayEndStep(label: "control.dayEnd.step.revenue", value: fmt.money(s.revenueAgorot))
-            DayEndStep(label: "control.dayEnd.step.goods", value: fmt.money(-s.goodsAgorot))
-            DayEndStep(label: "control.dayEnd.step.wages", value: fmt.money(-s.wagesAgorot))
-            DayEndStep(label: "control.dayEnd.step.bonuses", value: fmt.money(-s.bonusesAgorot))
-            DayEndStep(label: "control.dayEnd.step.expenses", value: fmt.money(-s.expensesAgorot))
-            DayEndStep(label: "control.dayEnd.step.net", value: fmt.money(s.netAgorot), strong: true)
-        } header: {
-            Text("control.dayEnd.how")
+        SiteCard(title: "control.dayEnd.how") {
+            VStack(spacing: 0) {
+                DayEndStep(label: "control.dayEnd.step.revenue", value: fmt.money(s.revenueAgorot))
+                DayEndStep(label: "control.dayEnd.step.goods", value: fmt.money(-s.goodsAgorot), minus: true)
+                DayEndStep(label: "control.dayEnd.step.wages", value: fmt.money(-s.wagesAgorot), minus: true)
+                DayEndStep(label: "control.dayEnd.step.bonuses", value: fmt.money(-s.bonusesAgorot), minus: true)
+                DayEndStep(label: "control.dayEnd.step.expenses", value: fmt.money(-s.expensesAgorot), minus: true)
+                DayEndStep(label: "control.dayEnd.step.net", value: fmt.money(s.netAgorot), strong: true)
+            }
         }
         EmployeesSection(rows: report.employees)
         if let stands = report.stands, !stands.isEmpty { StandsSection(stands: stands) }
@@ -251,7 +257,7 @@ private struct HeadlineCard: View {
                     case .problem: Text("control.dayEnd.headline.problem \(report.warnings.count)")
                     }
                 }
-                .font(.headline)
+                .font(.display(19, relativeTo: .headline))
                 .foregroundStyle(tone.color)
                 if let closing {
                     Text("control.dayEnd.closedBy \(closing.closedByName.isEmpty ? "—" : closing.closedByName) \(DayEndText.moment(closing.closedAt))")
@@ -331,7 +337,7 @@ private struct ChecklistSection: View {
     let checks: [DayEndCheckOut]
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.checklist") {
             ForEach(checks) { c in
                 let tone = DayEndLogic.checkTone(c)
                 Label {
@@ -349,11 +355,9 @@ private struct ChecklistSection: View {
                     Image(systemName: c.info == true ? "info.circle.fill" : (c.ok ? "checkmark.circle.fill" : "xmark.circle.fill"))
                         .foregroundStyle(tone.color)
                 }
-                .frame(minHeight: 44)
+                .toneWash(tone)
                 .accessibilityElement(children: .combine)
             }
-        } header: {
-            Text("control.dayEnd.checklist")
         }
     }
 }
@@ -363,7 +367,7 @@ private struct WarningsSection: View {
     let warnings: [DayEndWarningOut]
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.warnings") {
             ForEach(warnings) { w in
                 let tone: Tone = w.severity == "error" ? .danger : .warning
                 Label {
@@ -381,10 +385,9 @@ private struct WarningsSection: View {
                     Image(systemName: w.severity == "error" ? "xmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(tone.color)
                 }
+                .toneWash(tone)
                 .accessibilityElement(children: .combine)
             }
-        } header: {
-            Text("control.dayEnd.warnings")
         }
     }
 }
@@ -394,7 +397,7 @@ private struct EmployeesSection: View {
     let rows: [DayEndEmployeeOut]
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.employees") {
             if rows.isEmpty {
                 Text("control.dayEnd.emp.empty").foregroundStyle(BrandColor.inkMuted)
             }
@@ -428,13 +431,10 @@ private struct EmployeesSection: View {
                         }
                     }
                 }
-                .padding(.vertical, Space.s1)
+                .toneEdge(tone)
                 .accessibilityElement(children: .combine)
             }
-        } header: {
-            Text("control.dayEnd.employees")
-        } footer: {
-            Text("control.dayEnd.emp.hint")
+            Text("control.dayEnd.emp.hint").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
         }
     }
 }
@@ -444,7 +444,7 @@ private struct StandsSection: View {
     let stands: [DayEndStandOut]
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.stands") {
             ForEach(stands) { s in
                 VStack(alignment: .leading, spacing: Space.s2) {
                     HStack {
@@ -478,10 +478,8 @@ private struct StandsSection: View {
                         Text("control.dayEnd.stand.empty").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                     }
                 }
-                .padding(.vertical, Space.s1)
+                .toneEdge(.neutral)
             }
-        } header: {
-            Text("control.dayEnd.stands")
         }
     }
 }
@@ -491,7 +489,7 @@ private struct PaymentsSection: View {
     let payments: DayEndPaymentsOut
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.payments") {
             if payments.transactions == 0 {
                 Text("control.dayEnd.pay.none").foregroundStyle(BrandColor.inkMuted)
             } else {
@@ -502,13 +500,14 @@ private struct PaymentsSection: View {
                 ForEach(payments.buckets) { b in
                     let tone = DayEndLogic.bucketTone(b.bucket)
                     HStack {
-                        ToneBadge(text: Text(DayEndCopy.bucket(b.bucket)), tone: tone)
+                        Text(DayEndCopy.bucket(b.bucket)).font(.sansSemibold(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.ink)
                         Spacer(minLength: 0)
                         Text(verbatim: "\(b.count) · \(fmt.money(b.amountAgorot))")
-                            .font(.subheadline)
+                            .font(.sansSemibold(15, relativeTo: .subheadline))
                             .monospacedDigit()
                             .foregroundStyle(BrandColor.ink)
                     }
+                    .toneEdge(tone, ground: tone.color.opacity(0.08))
                 }
                 if payments.unresolved > 0 {
                     NavigationLink(value: ControlRoute.proofs) {
@@ -516,8 +515,6 @@ private struct PaymentsSection: View {
                     }
                 }
             }
-        } header: {
-            Text("control.dayEnd.payments")
         }
     }
 }
@@ -528,16 +525,16 @@ private struct ExtrasSection: View {
     let bonuses: [DayEndBonusOut]
 
     var body: some View {
-        Section {
+        SiteCard(title: "control.dayEnd.extras") {
             if let t = transfers, (t.done ?? 0) + (t.pending ?? 0) + (t.suggested ?? 0) > 0 {
-                Label("control.dayEnd.extras.done \(t.done ?? 0) \(t.doneUnits ?? 0)", systemImage: "arrow.left.arrow.right")
+                Label("control.dayEnd.extras.done \(t.done ?? 0) \(t.doneUnits ?? 0)", icon: "arrow.left.arrow.right")
                     .foregroundStyle(BrandColor.ink)
                 if (t.pending ?? 0) > 0 {
-                    Label("control.dayEnd.extras.pending \(t.pending ?? 0) \(t.pendingUnits ?? 0)", systemImage: "hourglass")
+                    Label("control.dayEnd.extras.pending \(t.pending ?? 0) \(t.pendingUnits ?? 0)", icon: "hourglass")
                         .foregroundStyle(BrandColor.warning)
                 }
                 if (t.suggested ?? 0) > 0 {
-                    Label("control.dayEnd.extras.suggested \(t.suggestedDone ?? 0) \(t.suggested ?? 0)", systemImage: "sparkles")
+                    Label("control.dayEnd.extras.suggested \(t.suggestedDone ?? 0) \(t.suggested ?? 0)", icon: "sparkles")
                         .foregroundStyle(BrandColor.inkMuted)
                 }
             } else {
@@ -555,8 +552,6 @@ private struct ExtrasSection: View {
                     .font(.subheadline)
                 }
             }
-        } header: {
-            Text("control.dayEnd.extras")
         }
         .font(.subheadline)
     }
@@ -573,7 +568,7 @@ private struct FinalCloseSection: View {
     var body: some View {
         let s = report.summary
         let open = DayEndLogic.openChecks(report)
-        Section {
+        SiteCard(title: "control.dayEnd.final") {
             DayEndStep(label: "control.dayEnd.step.revenue", value: fmt.money(s.revenueAgorot))
             DayEndStep(label: "control.dayEnd.final.byMethod",
                        value: "\(fmt.money(s.cashAgorot)) · \(fmt.money(s.bitAgorot)) · \(fmt.money(s.payboxAgorot))")
@@ -590,6 +585,7 @@ private struct FinalCloseSection: View {
                        tone: report.payments.unresolved > 0 ? .warning : .success)
             TextField("control.dayEnd.final.note", text: $model.note, axis: .vertical)
                 .lineLimit(1...3)
+                .fieldStyle()
             if !open.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Label("control.dayEnd.final.blockedTitle", systemImage: "xmark.octagon.fill")
@@ -609,13 +605,8 @@ private struct FinalCloseSection: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(.glassProminent)
-            .tint(open.isEmpty ? BrandColor.meadow : BrandColor.danger)
-            .listRowBackground(Color.clear)
-        } header: {
-            Text("control.dayEnd.final")
-        } footer: {
-            Text("control.dayEnd.final.closeHint")
+            .buttonStyle(.brandPrimary)
+            Text("control.dayEnd.final.closeHint").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
         }
     }
 }
@@ -652,6 +643,7 @@ private struct CloseConfirmSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text(blocked ? "control.dayEnd.final.overrideTitle" : "control.dayEnd.final.confirmTitle"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -699,6 +691,7 @@ private struct ReopenSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.dayEnd.reopen.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -736,25 +729,20 @@ struct DayEndHistoryView: View {
     let model: DayEndHistoryModel
 
     var body: some View {
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
+        SitePage(title: Text("control.dayEnd.hist.title")) {
+            if let problem = model.problem { ProblemBanner(error: problem) { Task { await model.load() } } }
             if let rows = model.rows {
-                if rows.isEmpty {
-                    Text("control.dayEnd.hist.empty").foregroundStyle(BrandColor.inkMuted)
-                }
+                if rows.isEmpty { Text("control.dayEnd.hist.empty").font(.sans(16)).foregroundStyle(BrandColor.inkMuted) }
                 ForEach(rows) { c in
-                    NavigationLink(value: ControlRoute.dayEndClosing(c.id)) { row(c) }
+                    NavigationLink(value: ControlRoute.dayEndClosing(c.id)) {
+                        row(c).toneEdge(DayEndLogic.historyTone(c), ground: BrandColor.surfaceRaised)
+                    }
+                    .buttonStyle(.plain)
                 }
             } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 200).listRowBackground(Color.clear)
+                ProgressView().frame(maxWidth: .infinity, minHeight: 200)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("control.dayEnd.hist.title"))
         .refreshable { await model.load() }
         .task { await model.load() }
     }
@@ -818,27 +806,20 @@ private struct DayEndClosingHost: View {
 
     var body: some View {
         let caps = app.session.capabilities
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
+        SitePage(title: Text(verbatim: model.detail.map { DayEndText.title($0.closing.day) } ?? "")) {
+            if let problem = model.problem { ProblemBanner(error: problem) { Task { await model.load() } } }
             if let d = model.detail {
                 DayEndReportSections(report: d.report, closing: d.closing)
                 if d.closing.status == "closed" && (caps.isOwner || caps.manageOps) {
-                    Section {
-                        Button { reopening = true } label: {
-                            Label("control.dayEnd.reopen.button", systemImage: "arrow.uturn.backward")
-                        }
+                    Button { reopening = true } label: {
+                        Label("control.dayEnd.reopen.button", icon: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 48)
                     }
+                    .buttonStyle(.brandSecondary)
                 }
             } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 240).listRowBackground(Color.clear)
+                ProgressView().frame(maxWidth: .infinity, minHeight: 240)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text(verbatim: model.detail.map { DayEndText.title($0.closing.day) } ?? ""))
         .refreshable { await model.load() }
         .task { await model.load() }
         .sheet(isPresented: $reopening) {
@@ -857,12 +838,16 @@ private struct DayEndClosingHost: View {
 private struct DayEndTile: View {
     let title: LocalizedStringKey
     let value: String
+    var method: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
+            HStack(spacing: 6) {
+                if let method { PaymentMark(method: method, style: .icon, compact: true, decorative: true) }
+                Text(title).font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            }
             Text(verbatim: value)
-                .font(.title3.weight(.bold))
+                .font(.sansBold(20, relativeTo: .title3))
                 .monospacedDigit()
                 .foregroundStyle(BrandColor.ink)
                 .minimumScaleFactor(0.7)
@@ -876,22 +861,28 @@ private struct DayEndTile: View {
     }
 }
 
+/// `.pf-steps`: a line of the sum, the total larger.
 private struct DayEndStep: View {
     let label: LocalizedStringKey
     let value: String
     var strong = false
+    var minus = false
     var tone: Tone? = nil
 
     var body: some View {
-        LabeledContent {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Text(label).font(.sans(strong ? 22 : 17, relativeTo: .body)).foregroundStyle(BrandColor.ink)
+            Spacer(minLength: Space.s2)
             Text(verbatim: value)
+                .font(strong ? .sansBold(22, relativeTo: .title3) : .sansSemibold(17, relativeTo: .body))
                 .monospacedDigit()
-                .fontWeight(strong ? .bold : .regular)
-                .foregroundStyle(tone?.color ?? BrandColor.ink)
-        } label: {
-            Text(label).foregroundStyle(strong ? BrandColor.ink : BrandColor.inkMuted).fontWeight(strong ? .bold : .regular)
+                .foregroundStyle(tone?.color ?? (minus ? BrandColor.inkMuted : BrandColor.ink))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .font(.subheadline)
+        .frame(minHeight: 43)
+        .overlay(alignment: .bottom) { if !strong { BrandColor.line.frame(height: 1) } }
+        .accessibilityElement(children: .combine)
     }
 }
 

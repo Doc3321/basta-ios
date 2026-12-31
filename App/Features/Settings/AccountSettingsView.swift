@@ -13,7 +13,6 @@ struct AccountSettingsScreen: View {
         Group {
             if let model { AccountSettingsView(model: model) } else { ProgressView() }
         }
-        .navigationTitle(Text("settings.account.title"))
         .task {
             if model == nil { model = AccountSettingsModel(api: app.api) }
             await model?.load()
@@ -29,10 +28,9 @@ struct AccountSettingsView: View {
     @State private var switchOutcome: AppModel.SwitchOutcome = .done
 
     var body: some View {
-        Form {
+        SitePage(title: Text("settings.account.title")) { SiteSections {
             if let problem = model.loadProblem {
-                Section { ProblemBanner(error: problem) { Task { await model.load() } } }
-                    .listRowBackground(Color.clear)
+                Section { ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain() }
             }
             if let me = model.me {
                 profileSection(me)
@@ -41,12 +39,9 @@ struct AccountSettingsView: View {
                 twoFactorSection(me)
                 businessesSection(me)
             } else if model.loadProblem == nil {
-                Section { ProgressView().frame(maxWidth: .infinity, minHeight: 160) }
-                    .listRowBackground(Color.clear)
+                Section { ProgressView().frame(maxWidth: .infinity, minHeight: 160).sitePlain() }
             }
-        }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
+        } }
         .refreshable { await model.load() }
         .sensoryFeedback(.success, trigger: model.done)
         .sheet(isPresented: Binding(
@@ -70,7 +65,7 @@ struct AccountSettingsView: View {
 
     private func profileSection(_ me: MeOut) -> some View {
         Section {
-            TextField("settings.profile.name", text: $model.name)
+            SiteField(label: "settings.profile.name", text: $model.name)
                 .textContentType(.name)
             LabeledContent("settings.profile.email") {
                 Text(verbatim: me.user.email)
@@ -79,9 +74,10 @@ struct AccountSettingsView: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            Picker("settings.profile.locale", selection: $model.locale) {
-                Text("settings.profile.localeHe").tag("he")
-                Text("settings.profile.localeEn").tag("en")
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("settings.profile.locale").font(.sansSemibold(14, relativeTo: .footnote)).accessibilityHidden(true)
+                SiteSegments(label: "settings.profile.locale", value: $model.locale,
+                             options: [("he", "settings.profile.localeHe"), ("en", "settings.profile.localeEn")])
             }
             if let problem = model.problem(.profile) { ProblemBanner(error: problem) }
             if model.done == .profile {
@@ -94,9 +90,8 @@ struct AccountSettingsView: View {
             } label: {
                 busyLabel("settings.profile.save", busy: model.busy == .profile)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canSaveProfile)
-            .listRowBackground(Color.clear)
         } header: {
             Text("settings.profile.title")
         } footer: {
@@ -111,18 +106,20 @@ struct AccountSettingsView: View {
             if model.hasPassword {
                 SecureField("settings.password.current", text: $model.currentPassword)
                     .textContentType(.password)
+                    .fieldStyle()
             } else {
                 Text("settings.password.none").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
             }
             SecureField("settings.password.new", text: $model.newPassword)
                 .textContentType(.newPassword)
+                .fieldStyle()
             if model.newPasswordTooShort {
                 Text("settings.password.tooShort \(AccountRules.minPassword)")
                     .font(.caption).foregroundStyle(BrandColor.danger)
             }
             if let problem = model.problem(.password) {
                 if model.hasPassword, problem.problem?.status == 422 {
-                    Label("settings.password.wrong", systemImage: "exclamationmark.triangle.fill")
+                    Label("settings.password.wrong", icon: "exclamationmark.triangle.fill")
                         .font(.subheadline).foregroundStyle(BrandColor.danger)
                 } else {
                     ProblemBanner(error: problem)
@@ -137,9 +134,8 @@ struct AccountSettingsView: View {
                 busyLabel(model.hasPassword ? "settings.password.change" : "settings.password.set",
                           busy: model.busy == .password)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(!model.canChangePassword || model.newPasswordTooShort)
-            .listRowBackground(Color.clear)
         } header: {
             Text("settings.password.title")
         } footer: {
@@ -156,7 +152,7 @@ struct AccountSettingsView: View {
                 Label {
                     Text("settings.signinPhone.mfaPhone \(hint)")
                 } icon: {
-                    Image(systemName: "info.circle")
+                    BrandIcon("info.circle")
                 }
                 .font(.subheadline)
             }
@@ -168,7 +164,7 @@ struct AccountSettingsView: View {
                     Text("settings.signinPhone.current \(current)")
                     Spacer()
                     Button("settings.signinPhone.remove", role: .destructive) { confirmRemove = true }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                         .disabled(model.busy != nil)
                 }
@@ -187,6 +183,7 @@ struct AccountSettingsView: View {
             .keyboardType(.phonePad)
             .ltrInput(.leading)
             .textContentType(.telephoneNumber)
+            .fieldStyle()
             .disabled(model.sentHint != nil)
             // The whole number typed: the confirmation code goes out by itself.
             .autoSendCode(for: AutoSend.mobile(model.phone, when: model.sentHint == nil)) { await model.sendCode() }
@@ -198,10 +195,11 @@ struct AccountSettingsView: View {
                 .ltrInput(.leading)
                 .textContentType(.oneTimeCode)
                 .monospacedDigit()
+                .fieldStyle()
         }
         if let problem = model.problem(.phone) {
             if problem.problem?.key == "signin-phone-taken" {
-                Label("settings.signinPhone.taken", systemImage: "exclamationmark.triangle.fill")
+                Label("settings.signinPhone.taken", icon: "exclamationmark.triangle.fill")
                     .font(.subheadline).foregroundStyle(BrandColor.danger)
             } else {
                 ProblemBanner(error: problem)
@@ -213,9 +211,8 @@ struct AccountSettingsView: View {
             } label: {
                 busyLabel("settings.signinPhone.send", busy: model.busy == .phone)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(!model.canSendCode)
-            .listRowBackground(Color.clear)
         } else {
             Button {
                 Task {
@@ -224,9 +221,8 @@ struct AccountSettingsView: View {
             } label: {
                 busyLabel("settings.signinPhone.confirm", busy: model.busy == .phone)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canConfirm)
-            .listRowBackground(Color.clear)
             Button("settings.signinPhone.change") { model.editPhone() }
                 .disabled(model.busy != nil)
         }
@@ -237,7 +233,7 @@ struct AccountSettingsView: View {
     private func twoFactorSection(_ me: MeOut) -> some View {
         Section {
             HStack(spacing: Space.s2) {
-                Image(systemName: "checkmark.shield").foregroundStyle(BrandColor.meadow)
+                BrandIcon("checkmark.shield").foregroundStyle(BrandColor.meadow)
                 Text("settings.twoFactor.title").font(.body.weight(.semibold))
                 Spacer()
                 ToneBadge(text: Text(me.user.mfaEnabled ? LocalizedStringKey("settings.twoFactor.on") : LocalizedStringKey("settings.twoFactor.off")),
@@ -252,7 +248,7 @@ struct AccountSettingsView: View {
                     Label {
                         Text("settings.twoFactor.sms \(me.user.mfaPhoneHint ?? "")")
                     } icon: {
-                        Image(systemName: "message")
+                        BrandIcon("message")
                     }
                 case .unknown:
                     EmptyView()
@@ -288,7 +284,7 @@ struct AccountSettingsView: View {
                                 await model.load()
                             }
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                         .disabled(switching != nil)
                     }
@@ -299,6 +295,7 @@ struct AccountSettingsView: View {
             } label: {
                 Label("portfolio.link.title", systemImage: "link.badge.plus")
             }
+            .buttonStyle(SiteRowStyle())
         } header: {
             Text("settings.businesses.title")
         } footer: {

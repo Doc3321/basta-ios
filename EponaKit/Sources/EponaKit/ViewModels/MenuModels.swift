@@ -282,11 +282,15 @@ public final class SupplyOrderModel {
     public var canGoForward: Bool { day < JerusalemTime.adding(days: 14, to: today) }
 
     public func load() async {
+        let asked = day
         do {
-            plan = try await api.send(API.getSupplyOrderPlan(day: day))
+            let out = try await api.send(API.getSupplyOrderPlan(day: day))
+            guard asked == day else { return }
+            plan = out
             moved = []
             problem = nil
         } catch {
+            guard asked == day else { return }
             problem = APIError.from(error)
         }
     }
@@ -361,10 +365,14 @@ public final class StockModel {
     public func load() async {
         if branches.isEmpty { branches = (try? await api.send(API.listShopBranches())) ?? [] }
         if branch == nil { branch = (branches.first { $0.isDefault == true } ?? branches.first)?.id }
+        let asked = (day, branch)
         do {
-            rows = try await api.send(API.listShopStock(day: day, branch: branch)).sorted { $0.nameHe < $1.nameHe }
+            let out = try await api.send(API.listShopStock(day: day, branch: branch)).sorted { $0.nameHe < $1.nameHe }
+            guard asked == (day, branch) else { return }
+            rows = out
             problem = nil
         } catch {
+            guard asked == (day, branch) else { return }
             problem = APIError.from(error)
         }
     }
@@ -377,6 +385,7 @@ public final class StockModel {
     /// A new count for today (nil: not counted), or sold out on / off.
     @discardableResult
     public func set(_ row: ShopStockOut, quantity: Int?, soldOut: Bool) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -413,12 +422,15 @@ public final class MarkdownsModel {
 
     public func load() async {
         if branches.isEmpty { branches = (try? await api.send(API.listShopBranches())) ?? [] }
+        let asked = branch
         do {
             let out = try await api.send(API.getMarkdowns(branch: branch))
+            guard asked == branch else { return }
             markdowns = out
             branch = out.branchId
             problem = nil
         } catch {
+            guard asked == branch else { return }
             problem = APIError.from(error)
         }
     }
@@ -450,6 +462,7 @@ public final class MarkdownsModel {
     }
 
     public func end(_ deal: OverrideOut) async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -573,6 +586,7 @@ public final class HandoverModel {
     /// `POST /v1/pos/handovers` (idempotent by its uuid).
     @discardableResult
     public func start() async -> Bool {
+        guard !busy else { return false }
         guard let p = prefill, let cash = cashAgorot, cash >= 0 else {
             problem = .invalidInput
             return false
@@ -590,7 +604,7 @@ public final class HandoverModel {
         busy = true
         defer { busy = false }
         if mode == .station {
-            switch await Writes.sendOrQueue(api, queue, endpoint, id: startUUID, kind: .station, summary: p.workerName) {
+            switch await Writes.sendOrQueue(api, queue, endpoint, id: startUUID, kind: .station, summary: p.workerName, afterWaiting: true) {
             case .sent(let out):
                 pending.removeAll { $0.id == out.id }
                 pending.append(out)
@@ -602,6 +616,8 @@ public final class HandoverModel {
                 return false
             }
         } else {
+            // The till's waiting sales first: they belong to the shift that ends here.
+            if await queue.pendingCount > 0 { _ = await queue.flush(using: api) }
             do {
                 let out = try await api.send(endpoint)
                 pending.removeAll { $0.id == out.id }
@@ -630,6 +646,7 @@ public final class HandoverModel {
     /// The incoming worker accepts the counts, or records their own (a dispute).
     @discardableResult
     public func accept(_ h: HandoverOut) async -> Bool {
+        guard !busy else { return false }
         let usePin = acceptNeedsPin(h)
         if usePin && (incomingWorker == nil || incomingPin.count < 4) {
             problem = .invalidInput
@@ -676,6 +693,7 @@ public final class HandoverModel {
     /// The outgoing worker takes it back while it waits (on a shared till with their PIN).
     @discardableResult
     public func cancel(_ h: HandoverOut, pin: String? = nil) async -> Bool {
+        guard !busy else { return false }
         let body = mode == .till ? HandoverCancelIn(workerId: h.fromWorkerId, pin: pin) : HandoverCancelIn()
         busy = true
         defer { busy = false }
@@ -736,7 +754,13 @@ public final class HandoverTimelineModel {
 
     public func loadTimeline() async {
         guard let branch else { return }
-        do { timeline = try await api.send(API.getHandoverTimeline(branch: branch, day: day)) } catch { problem = APIError.from(error) }
+        let asked = day
+        do {
+            let out = try await api.send(API.getHandoverTimeline(branch: branch, day: asked))
+            if branch == self.branch, asked == day { timeline = out }
+        } catch {
+            if branch == self.branch, asked == day { problem = APIError.from(error) }
+        }
     }
 
     public func select(branch: UUID) async {
@@ -744,14 +768,15 @@ public final class HandoverTimelineModel {
         await loadTimeline()
     }
 
-    public func shift(days: Int) async {
-        day = JerusalemTime.adding(days: days, to: day)
+    public func show(day next: LocalDate) async {
+        day = next
         await loadTimeline()
     }
 
     /// Settles a dispute: who answers for the difference (`ops:manage`, audited).
     @discardableResult
     public func resolve(_ h: HandoverOut, to attribution: HandoverAttribution, note: String) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -805,11 +830,17 @@ public final class DecisionsModel {
 
     public func filter(_ kind: DecisionKind?) async {
         self.kind = kind
-        do { decisions = try await api.send(API.listDecisions(kind: kind)) } catch { problem = APIError.from(error) }
+        do {
+            let out = try await api.send(API.listDecisions(kind: kind))
+            if kind == self.kind { decisions = out }
+        } catch {
+            if kind == self.kind { problem = APIError.from(error) }
+        }
     }
 
     /// `chain:manage`.
     public func recompute() async {
+        guard !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -864,6 +895,7 @@ public final class CompetitionsModel {
 
     @discardableResult
     public func save(_ id: UUID?, _ body: CompetitionIn) async -> Bool {
+        guard !busy else { return false }
         guard !body.name.trimmingCharacters(in: .whitespaces).isEmpty else {
             problem = .invalidInput
             return false
@@ -895,6 +927,7 @@ public final class CompetitionsModel {
 
     @discardableResult
     public func cancel(_ id: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

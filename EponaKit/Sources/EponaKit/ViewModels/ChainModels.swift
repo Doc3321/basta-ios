@@ -120,12 +120,15 @@ public final class AlertsModel {
     public init(api: APIClient) { self.api = api }
 
     public func load() async {
+        let asked = openOnly
         do {
             let out = try await api.send(API.listChainAlerts(openOnly: openOnly))
+            guard asked == openOnly else { return }
             alerts = out.alerts
             unread = out.unread
             problem = nil
         } catch {
+            guard asked == openOnly else { return }
             problem = APIError.from(error)
         }
     }

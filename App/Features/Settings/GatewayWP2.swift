@@ -70,8 +70,6 @@ private struct PaymentGatewayRows: View {
         Section {
             if let notice = model.notice {
                 NoticeBannerText(text: Text(GatewayCopy.notice(notice)))
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                     .task(id: notice) {
                         try? await Task.sleep(for: .seconds(4))
                         model.notice = nil
@@ -79,13 +77,14 @@ private struct PaymentGatewayRows: View {
             }
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
             }
             if let g = model.gateway {
                 state(g)
-                Picker("gateway.setup.provider", selection: Binding(get: { model.provider }, set: { model.choose($0) })) {
-                    ForEach(GatewayRules.connectable, id: \.self) { p in Text(GatewayCopy.provider(p)).tag(p) }
+                LabeledContent("gateway.setup.provider") {
+                    Picker("gateway.setup.provider", selection: Binding(get: { model.provider }, set: { model.choose($0) })) {
+                        ForEach(GatewayRules.connectable, id: \.self) { p in Text(GatewayCopy.provider(p)).tag(p) }
+                    }
+                    .labelsHidden()
                 }
                 ForEach(model.keys, id: \.self) { key in field(key) }
                 Toggle("gateway.setup.sandbox", isOn: $model.sandbox)
@@ -135,17 +134,19 @@ private struct PaymentGatewayRows: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textContentType(.oneTimeCode)
+                .fieldStyle()
                 .environment(\.layoutDirection, .leftToRight)
         } else {
             TextField(GatewayCopy.field(key), text: binding)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .fieldStyle()
                 .environment(\.layoutDirection, .leftToRight)
         }
     }
 
     private func actions(_ g: GatewayOut) -> some View {
-        HStack(spacing: Space.s2) {
+        WrapRow(spacing: Space.s2) {
             Button {
                 Task { await model.save() }
             } label: {
@@ -154,7 +155,7 @@ private struct PaymentGatewayRows: View {
                     Text("gateway.setup.save")
                 }
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canSave)
             Button {
                 Task { await model.runTest() }
@@ -164,11 +165,11 @@ private struct PaymentGatewayRows: View {
                     Text("gateway.setup.test")
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(model.busy != nil)
             if g.connected {
                 Button("gateway.setup.disconnect", role: .destructive) { disconnecting = true }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.busy != nil)
             }
         }

@@ -31,7 +31,7 @@ struct EmployeeSignInView: View {
                             .keyboardType(.numberPad)
                             .ltrInput(.leading)
                             .textContentType(.oneTimeCode)
-                            .font(.system(.title2, design: .rounded).monospacedDigit())
+                            .font(.sansBold(22, relativeTo: .title2).monospacedDigit())
                             .focused($focused)
                             .fieldStyle()
                             .onChange(of: code) { _, value in
@@ -55,7 +55,7 @@ struct EmployeeSignInView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .controlSize(.extraLarge)
                     .disabled(session.busy || (session.phoneCodeSent ? code.filter(\.isNumber).count < 6 : phone.filter(\.isNumber).count < 9))
                     if !session.phoneCodeSent, session.providers.any {

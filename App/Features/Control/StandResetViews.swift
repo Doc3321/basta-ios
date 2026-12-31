@@ -84,7 +84,7 @@ struct StandResetSheet: View {
                 }
                 if !canEdit {
                     Section {
-                        Label("control.standReset.ownerOnly", systemImage: "info.circle")
+                        Label("control.standReset.ownerOnly", icon: "info.circle")
                             .font(.subheadline)
                             .foregroundStyle(BrandColor.inkMuted)
                     }
@@ -103,7 +103,7 @@ struct StandResetSheet: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .disabled(!model.dirty || model.busy != nil)
                         Button {
                             Task { if await model.runNow() { onRan() } }
@@ -114,12 +114,13 @@ struct StandResetSheet: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 36)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(model.busy != nil)
                     }
                     .listRowBackground(Color.clear)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.standReset.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

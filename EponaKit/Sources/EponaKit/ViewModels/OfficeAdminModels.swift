@@ -115,10 +115,14 @@ public final class ChainCompareModel {
     public func load() async {
         loading = true
         defer { loading = false }
+        let asked = (start, end)
         do {
-            data = try await api.send(API.getChainComparison(start: start, end: end))
+            let out = try await api.send(API.getChainComparison(start: start, end: end))
+            guard asked == (start, end) else { return }
+            data = out
             problem = nil
         } catch {
+            guard asked == (start, end) else { return }
             problem = APIError.from(error)
         }
     }

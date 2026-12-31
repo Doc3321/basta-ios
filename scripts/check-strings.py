@@ -77,6 +77,11 @@ def main() -> int:
                     errors.append(f"{path.name}: '{key}' has no {lang}")
             known.add(base(key))
             he = json.dumps(locs.get("he", {}), ensure_ascii=False)
+            for value in re.findall(r'"value": "((?:[^"\\]|\\.)*)"', he):
+                # Isolated arguments don't count as Hebrew: such a line would run left to right.
+                bare = re.sub(r"%(\d+\$)?(#@\w+@|lld|@|arg)", "", value)
+                if len(re.findall(r"%(?!%)", value)) > 1 and not re.search("[\u05d0-\u05ea\u200f]", bare):
+                    errors.append(f"{path.name}: '{key}' in Hebrew needs U+200F first (only placeholders)")
             if re.search(r"\b(kg|items|sales)\b", he):
                 errors.append(f"{path.name}: '{key}' has English in Hebrew copy")
     used: dict[str, str] = {}

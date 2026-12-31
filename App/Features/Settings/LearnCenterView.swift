@@ -27,63 +27,61 @@ struct LearnCenterView: View {
     @State private var confirmSkip = false
 
     var body: some View {
-        List {
-            Section {
-                HStack(alignment: .top, spacing: Space.s3) {
-                    AccentChip(symbol: "graduationcap", color: AccentHue.sun.color, size: 44)
-                    VStack(alignment: .leading, spacing: Space.s1) {
-                        Text("more.learn.subtitle").font(.subheadline).foregroundStyle(BrandColor.ink)
-                        Text("more.learn.progress \(model.doneCount) \(LearnCatalog.topics.count)")
-                            .font(.caption.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(BrandColor.inkMuted)
-                        ProgressView(value: Double(model.doneCount), total: Double(max(LearnCatalog.topics.count, 1)))
-                            .tint(BrandColor.meadow)
-                            .accessibilityHidden(true)
+        SitePage(title: Text("more.learn.title")) {
+            SiteSections {
+                Section {
+                    HStack(alignment: .top, spacing: Space.s3) {
+                        AccentChip(symbol: "graduationcap", color: AccentHue.sun.color, size: 44)
+                        VStack(alignment: .leading, spacing: Space.s1) {
+                            Text("more.learn.subtitle").font(.subheadline).foregroundStyle(BrandColor.ink)
+                            Text("more.learn.progress \(model.doneCount) \(LearnCatalog.topics.count)")
+                                .font(.caption.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(BrandColor.inkMuted)
+                            ProgressView(value: Double(model.doneCount), total: Double(max(LearnCatalog.topics.count, 1)))
+                                .tint(BrandColor.meadow)
+                                .accessibilityHidden(true)
+                        }
                     }
-                }
-                .padding(.vertical, Space.s1)
-                .accessibilityElement(children: .combine)
-                Button {
-                    open = LearnCatalog.overview
-                } label: {
-                    Label("more.learn.overviewButton", systemImage: "safari")
-                        .frame(minHeight: 36)
-                }
-                .buttonStyle(.glass)
-            }
-            if model.skippedAll {
-                NoticeBanner(text: "more.learn.skipped")
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                    .task {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.skippedAll = false
+                    .padding(.vertical, Space.s1)
+                    .accessibilityElement(children: .combine)
+                    Button {
+                        open = LearnCatalog.overview
+                    } label: {
+                        Label("more.learn.overviewButton", systemImage: "safari")
+                            .frame(minHeight: 36)
                     }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            }
-            Section {
-                ForEach(LearnCatalog.topics) { topic in
-                    Button { open = topic } label: { LearnTopicRow(topic: topic, state: model.state(topic)) }
-                        .buttonStyle(.plain)
+                    .buttonStyle(.brandSecondary)
                 }
-            } header: {
-                Text("more.learn.topics")
-            }
-            Section {
-                Button("more.learn.skipAll", systemImage: "forward.end") { confirmSkip = true }
-                    .disabled(model.busy)
-            } footer: {
-                Text("more.learn.skipAllHint")
+                if model.skippedAll {
+                    NoticeBanner(text: "more.learn.skipped")
+                        .sitePlain()
+                        .task {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.skippedAll = false
+                        }
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                Section {
+                    ForEach(LearnCatalog.topics) { topic in
+                        Button { open = topic } label: { LearnTopicRow(topic: topic, state: model.state(topic)) }
+                            .buttonStyle(.plain)
+                    }
+                } header: {
+                    Text("more.learn.topics")
+                }
+                Section {
+                    Button("more.learn.skipAll", systemImage: "forward.end") { confirmSkip = true }
+                        .disabled(model.busy)
+                } footer: {
+                    Text("more.learn.skipAllHint")
+                }
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
-        .navigationTitle(Text("more.learn.title"))
         .confirmationDialog(Text("more.learn.skipAll"), isPresented: $confirmSkip, titleVisibility: .visible) {
             Button("more.learn.skipAllConfirm") { Task { await model.skipAll() } }
             Button("action.cancel", role: .cancel) {}
@@ -113,7 +111,7 @@ private struct LearnTopicRow: View {
             }
             Spacer(minLength: Space.s2)
             if state == "done" {
-                Label("more.learn.done", systemImage: "checkmark.circle.fill")
+                Label("more.learn.done", icon: "checkmark.circle.fill")
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(BrandColor.success)
@@ -187,7 +185,7 @@ private struct LearnTopicSheet: View {
                     } label: {
                         Text("more.learn.back").frame(minHeight: 44).padding(.horizontal, Space.s2)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 Text("more.learn.count \(step + 1) \(topic.steps.count)")
                     .font(.footnote.weight(.semibold))
@@ -210,13 +208,13 @@ private struct LearnTopicSheet: View {
                     .frame(minHeight: 44)
                     .padding(.horizontal, Space.s2)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.busy)
             }
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
@@ -270,7 +268,7 @@ private struct LearnStepCard: View {
                     Label("more.learn.openScreen", systemImage: "arrow.up.forward.app")
                         .frame(minHeight: 36)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
         }
     }

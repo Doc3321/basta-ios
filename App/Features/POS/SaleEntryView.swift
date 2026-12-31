@@ -17,6 +17,8 @@ struct SaleEntryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var model: PosModel
     let proofs: PaymentProofModel
+    /// A stand employee's till: their top bar and goal; the stand and the seller are theirs.
+    var station: BusinessScope? = nil
 
     @State private var method: PayMethod = .cash
     @State private var query = ""
@@ -41,7 +43,7 @@ struct SaleEntryView: View {
     @State private var moreOptions = false
 
     enum Sheet: Identifiable {
-        case worker, shift, scan, sales, fullTill
+        case worker, shift, scan, sales, fullTill, voice, photo
         case receipt(Receipt)
         case options(PosCatalogItem)
         case handover(HandoverModel)
@@ -50,6 +52,8 @@ struct SaleEntryView: View {
             case .worker: "worker"
             case .shift: "shift"
             case .scan: "scan"
+            case .voice: "voice"
+            case .photo: "photo"
             case .sales: "sales"
             case .fullTill: "till"
             case .receipt(let r): "receipt-\(r.id)"
@@ -81,13 +85,25 @@ struct SaleEntryView: View {
 
     private var needsPhoto: Bool { proofs.needsPhoto(method, totalAgorot: preview.totalAgorot) }
 
-    private var items: [PosCatalogItem] {
-        let all = model.catalog?.items ?? []
+    /// The owner's menu, section by section, with what the search leaves of it.
+    private var sections: [PosTileSection] {
+        let all = model.tileSections.filter { !$0.tiles.isEmpty }
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return all }
-        if let exact = model.item(forCode: q) { return [exact] }
-        return all.filter {
-            $0.name(locale: locale).lowercased().contains(q) || $0.nameHe.lowercased().contains(q)
+        let exact = model.item(forCode: q)?.productId
+        return all.compactMap { section in
+            let hits = section.tiles.filter { tile in
+                switch tile {
+                case .product(let item):
+                    if let exact { return item.productId == exact }
+                    return item.name(locale: locale).lowercased().contains(q) || item.nameHe.lowercased().contains(q)
+                case .combo(let combo):
+                    return exact == nil
+                        && (combo.name(locale: locale).lowercased().contains(q) || combo.nameHe.lowercased().contains(q))
+                }
+            }
+            return hits.isEmpty ? nil : PosTileSection(id: section.id, kind: section.kind, name: section.name,
+                                                       color: section.color, tiles: hits)
         }
     }
 
@@ -95,12 +111,19 @@ struct SaleEntryView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { page in
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.s4) {
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    if station == nil {
+                        Text("till.title").font(.display(20, relativeTo: .title3)).foregroundStyle(BrandColor.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    bar
                     banners
                     if let last { LastSaleCard(receipt: last, proofs: proofs) { sheet = .receipt(last) } }
                     picker
-                    if !(model.catalog?.combos ?? []).isEmpty { combos }
+                    // An empty cart says nothing the tiles don't: the rest comes with the first product.
+                    if !model.cart.isEmpty {
                     summary
                     // A method whose camera was cancelled: the photo step stays for a retake,
                     // the library or the location (the bar below records once it's there).
@@ -110,21 +133,30 @@ struct SaleEntryView: View {
                         discount.padding(.top, Space.s2)
                         PosGiftCardField(model: model).padding(.top, Space.s2)
                     } label: {
-                        Text("sale.moreOptions")
+                        Text("till.moreOptions")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(BrandColor.ink)
                             .frame(minHeight: 44)
                     }
+                    .id("options")
+                    }
                 }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s4)
+                .padding(Space.s4)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Backdrop())
-            .safeAreaInset(edge: .bottom, spacing: 0) { saveBar }
-            .navigationTitle(Text("sale.title"))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !model.cart.isEmpty {
+                    saveBar {
+                        moreOptions = true
+                        withAnimation(Motion.snappy(reduceMotion)) { page.scrollTo("options", anchor: .top) }
+                    }
+                }
+            }
+            }
+            .navigationTitle(Text("till.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            .topBar(station: station) { await model.load() }
             .refreshable { await model.load() }
             .task {
                 await model.load()
@@ -155,6 +187,14 @@ struct SaleEntryView: View {
                 case .worker: WorkerSwitchSheet(model: model)
                 case .shift: ShiftSheet(model: model)
                 case .scan: ScanSheet(model: model) { self.sheet = nil }
+                case .voice:
+                    VoiceSaleSheet(pos: model, api: app.api) { needsOptions in
+                        addedTick += 1
+                        // Products with options open their picker, like a tap.
+                        if let first = needsOptions.first { later { self.sheet = .options(first) } }
+                    }
+                case .photo:
+                    PhotoSaleSheet(pos: model, api: app.api) { item in later { plus(item) } }
                 case .sales: TillSalesSheet(model: model)
                 case .fullTill: PosView(model: model, proofs: proofs).presentationDetents([.large])
                 case .receipt(let r): ReceiptSheet(receipt: r, proofs: proofs)
@@ -191,44 +231,94 @@ struct SaleEntryView: View {
         }
     }
 
-    // MARK: toolbar
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button { sheet = .worker } label: {
-                Label(model.worker?.worker.name ?? String(localized: "pos.whoSells"), systemImage: "person.crop.circle")
-                    .labelStyle(.titleAndIcon)
-                    .lineLimit(1)
-            }
-            .accessibilityHint(Text("pos.switchWorkerHint"))
+    /// After the sheet on the screen has gone.
+    private func later(_ act: @escaping @MainActor () -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            act()
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                if model.branches.count > 1 {
-                    Picker("pos.branch", selection: Binding(
-                        get: { model.branchID },
-                        set: { id in if let id { Task { await model.selectBranch(id) } } })) {
-                        ForEach(model.branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
+    }
+
+    // MARK: the bar
+
+    /// `.pos-bar`: the shift, the stand, who sells, the handover and the day's summary, in one
+    /// line that scrolls sideways.
+    private var bar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Space.s2) {
+                if model.shiftOpen {
+                    barButton("clock", { sheet = .shift }) {
+                        if let shift = model.shift {
+                            Text("till.onShift \(fmt.clock(shift.openedAt))")
+                        } else {
+                            Text("till.onShiftWaiting")
+                        }
                     }
+                } else {
+                    Button { sheet = .shift } label: { Label("till.clockIn", icon: "clock").lineLimit(1) }
+                        .buttonStyle(BrandButtonStyle(kind: .energy))
                 }
-                Button(model.shiftOpen ? LocalizedStringKey("pos.clockOut") : LocalizedStringKey("pos.clockIn"), systemImage: "clock") {
-                    sheet = .shift
+                if station == nil {
+                if model.branches.count > 1 { stands }
+                barButton("person", { sheet = .worker }) {
+                    if let name = model.worker?.worker.name { Text(verbatim: name) } else { Text("till.whoSells") }
                 }
-                Button("handover.title", systemImage: "arrow.left.arrow.right") {
+                .accessibilityHint(Text("pos.switchWorkerHint"))
+                }
+                barButton("arrow.left.arrow.right", {
                     let pos = model
                     sheet = .handover(HandoverModel(api: app.api, queue: app.queue, mode: .till, branch: pos.branchID,
                                                     token: { pos.activeWorkerToken }))
-                }
-                if !app.session.capabilities.employee {
-                    Button("pos.mySales", systemImage: "list.bullet.rectangle") { sheet = .sales }
-                }
-                Button("sale.fullTill", systemImage: "cart") { sheet = .fullTill }
-            } label: {
-                Image(systemName: "ellipsis")
+                }) { Text("till.handover") }
+                if station == nil { barButton("list.bullet.rectangle", { sheet = .sales }) { Text("till.summary") } }
+                barButton("cart", { sheet = .fullTill }) { Text("sale.fullTill") }
             }
-            .accessibilityLabel(Text("action.more"))
+            .padding(.vertical, 2)
         }
+        .scrollClipDisabled()
+    }
+
+    private func barButton<Words: View>(_ icon: String, _ act: @escaping () -> Void, @ViewBuilder _ words: () -> Words) -> some View {
+        Button(action: act) {
+            HStack(spacing: Space.s2) {
+                BrandIcon(icon).font(.sans(18))
+                words().lineLimit(1)
+            }
+            .font(.sansSemibold(14, relativeTo: .footnote))
+            .foregroundStyle(BrandColor.ink)
+            .padding(.horizontal, Space.s3)
+            .frame(minHeight: 48)
+            .background(BrandColor.surfaceRaised, in: .capsule)
+            .overlay(Capsule().strokeBorder(BrandColor.line, lineWidth: 1))
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The stand as the site's select: a field with its name and an arrow.
+    private var stands: some View {
+        Menu {
+            Picker("till.branch", selection: Binding(
+                get: { model.branchID },
+                set: { id in if let id { Task { await model.selectBranch(id) } } })) {
+                ForEach(model.branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
+            }
+        } label: {
+            HStack(spacing: Space.s2) {
+                Text(verbatim: model.branches.first { $0.id == model.branchID }?.name ?? "—")
+                    .lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: 128, alignment: .leading)
+                BrandIcon("chevron.down").font(.sans(16)).foregroundStyle(BrandColor.inkMuted)
+            }
+            .font(.sans(16))
+            .foregroundStyle(BrandColor.ink)
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: 48)
+            .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+        }
+        .accessibilityLabel(Text("till.branch"))
+        .accessibilityValue(Text(verbatim: model.branches.first { $0.id == model.branchID }?.name ?? ""))
     }
 
     // MARK: banners
@@ -240,9 +330,6 @@ struct SaleEntryView: View {
         }
         if model.pending > 0 || !model.refused.isEmpty {
             PendingBanner(model: model)
-        }
-        if !model.shiftOpen {
-            ShiftPrompt { sheet = .shift }
         }
         if let problem = model.problem {
             ProblemBanner(error: problem) { Task { await model.reloadCatalog() } }
@@ -259,58 +346,65 @@ struct SaleEntryView: View {
 
     private var picker: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(spacing: Space.s2) {
-                pickTitle.sectionTitle()
-                Spacer(minLength: Space.s2)
-            }
-            HStack(spacing: Space.s2) {
+            HStack(spacing: Space.s1) {
                 HStack(spacing: Space.s2) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(BrandColor.inkMuted)
-                    TextField("sale.search", text: $query)
+                    BrandIcon("magnifyingglass").foregroundStyle(BrandColor.inkMuted)
+                    TextField("till.search", text: $query)
                         .submitLabel(.search)
                         .autocorrectionDisabled()
                     if !query.isEmpty {
-                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        Button { query = "" } label: { BrandIcon("xmark.circle") }
                             .foregroundStyle(BrandColor.inkMuted)
                             .accessibilityLabel(Text("action.clear"))
                     }
                 }
                 .padding(.horizontal, Space.s3)
-                .frame(minHeight: 44)
-                .background(BrandColor.surfaceSunken, in: .capsule)
-                if CodeScanner.isAvailable {
-                    Button { sheet = .scan } label: {
-                        Image(systemName: "barcode.viewfinder").frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .accessibilityLabel(Text("pos.scan"))
-                }
+                .frame(minHeight: 48)
+                .background(BrandColor.surfaceRaised, in: .capsule)
+                .overlay(Capsule().strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+                tool("barcode.viewfinder", "till.scan") { sheet = .scan }
+                tool("mic", "voiceSale.button") { sheet = .voice }
+                tool("camera", "photoSale.button") { sheet = .photo }
             }
-            if model.catalog == nil {
+            if model.noStock {
+                // A stand employee with nothing to sell: say so (never a blank area).
+                EmptyState(title: "pos.noStock.title", message: "pos.noStock.body", symbol: "shippingbox")
+                    .frame(minHeight: 220)
+            } else if model.catalog == nil {
                 LazyVGrid(columns: columns, spacing: Space.s2) {
                     ForEach(0..<6, id: \.self) { _ in SaleTileSkeleton() }
                 }
-            } else if items.isEmpty {
+            } else if sections.isEmpty {
                 VStack(spacing: Space.s2) {
-                    Text(query.isEmpty ? LocalizedStringKey("sale.noProducts") : LocalizedStringKey("sale.noMatch"))
-                        .font(.subheadline)
-                        .foregroundStyle(BrandColor.inkMuted)
+                    BrandIcon("camera.macro").font(.sans(24)).foregroundStyle(BrandColor.inkMuted)
+                    Text(query.isEmpty ? LocalizedStringKey("till.noItems") : LocalizedStringKey("till.noMatch"))
+                        .font(.sansBold(16)).foregroundStyle(BrandColor.ink)
+                        .multilineTextAlignment(.center)
                     if !query.isEmpty {
-                        Button("sale.clearSearch") { query = "" }.buttonStyle(.glass)
+                        Button("sale.clearSearch") { query = "" }.buttonStyle(.brandSecondary)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Space.s6)
             } else {
-                LazyVGrid(columns: columns, spacing: Space.s2) {
-                    ForEach(items) { item in
-                        SaleTile(item: item, quantity: model.cart.quantity(of: item.productId)) {
-                            plus(item)
-                        } minus: {
-                            withAnimation(Motion.snappy(reduceMotion)) { model.cart.removeOne(of: item.productId) }
+                ForEach(sections) { section in
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        if !section.name.isEmpty {
+                            HStack(spacing: Space.s2) {
+                                if let color = MenuColor(token: section.color) {
+                                    Circle().fill(color.color).frame(width: 10, height: 10)
+                                }
+                                Text(verbatim: section.name).font(.display(16, relativeTo: .headline))
+                                    .foregroundStyle(BrandColor.inkMuted)
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
+                        }
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s2) {
+                            ForEach(section.tiles) { tile in cell(tile) }
                         }
                     }
+                    .padding(.bottom, Space.s2)
                 }
                 // A photo whose signed link expired: fresh links (at most twice a minute).
                 .environment(\.signedPhotoFailed, { [model] in Task { await model.photoFailed() } })
@@ -318,17 +412,33 @@ struct SaleEntryView: View {
         }
     }
 
-    /// "בחר סוגי זרים" in the business's own unit word, else "בחר מוצרים".
-    private var pickTitle: Text {
-        let th = app.scope?.control.control?.thresholds
-        let word = locale == "en" ? th?.unitEn : th?.unitHe
-        if let word, !word.trimmingCharacters(in: .whitespaces).isEmpty {
-            return Text("sale.pickUnit \(word)")
-        }
-        return Text("sale.pick")
+    private func tool(_ icon: String, _ label: LocalizedStringKey, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) { BrandIcon(icon).font(.sans(18)) }
+            .buttonStyle(.brandRound)
+            .accessibilityLabel(Text(label))
     }
 
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: 104, maximum: 180), spacing: Space.s2)] }
+    @ViewBuilder
+    private func cell(_ tile: PosTile) -> some View {
+        switch tile {
+        case .product(let item):
+            SaleTile(tile: tile, quantity: model.cart.quantity(of: item.productId)) {
+                plus(item)
+            } minus: {
+                withAnimation(Motion.snappy(reduceMotion)) { model.cart.removeOne(of: item.productId) }
+            }
+        case .combo(let combo):
+            let n = model.cart.combos.first { $0.combo.comboId == combo.comboId }?.quantity ?? 0
+            SaleTile(tile: tile, quantity: n) {
+                withAnimation(Motion.snappy(reduceMotion)) { model.addCombo(combo) }
+                addedTick += 1
+            } minus: {
+                withAnimation(Motion.snappy(reduceMotion)) { model.cart.setComboQuantity(combo.comboId, n - 1) }
+            }
+        }
+    }
+
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: 104), spacing: Space.s2, alignment: .top)] }
 
     private func plus(_ item: PosCatalogItem) {
         if item.options.isEmpty {
@@ -339,51 +449,14 @@ struct SaleEntryView: View {
         }
     }
 
-    /// The owner's combinations as chips (priced by the server, never a discount).
-    private var combos: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            GlassEffectContainer(spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    ForEach(model.catalog?.combos ?? []) { combo in
-                        let n = model.cart.combos.first { $0.combo.comboId == combo.comboId }?.quantity ?? 0
-                        let soldOut = (combo.remaining ?? 1) <= 0
-                        Button {
-                            withAnimation(Motion.snappy(reduceMotion)) { model.addCombo(combo) }
-                            addedTick += 1
-                        } label: {
-                            HStack(spacing: Space.s1) {
-                                Image(systemName: "square.stack.3d.up")
-                                Text(combo.name(locale: locale)).lineLimit(1)
-                                Text(fmt.money(combo.priceAgorot)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
-                                if n > 0 { CartBadge(count: n) }
-                            }
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(BrandColor.ink)
-                            .padding(.horizontal, Space.s3)
-                            .frame(minHeight: 44)
-                            .overlay(Capsule().strokeBorder(n > 0 ? theme.accent : Color.clear, lineWidth: 2))
-                            .contentShape(.capsule)
-                        }
-                        .buttonStyle(.plain)
-                        // Tappable chips over the tiles: interactive glass, like the till's section chips.
-                        .glassEffect(.regular.interactive(!soldOut), in: .capsule)
-                        .disabled(soldOut)
-                        .opacity(soldOut ? 0.5 : 1)
-                        .accessibilityLabel(Text("menu.comboTile \(combo.name(locale: locale))"))
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: total
 
     private var summary: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("sale.total").font(.subheadline.weight(.medium)).foregroundStyle(BrandColor.ink)
+                Text("till.toPay").font(.subheadline.weight(.medium)).foregroundStyle(BrandColor.ink)
                 Text(fmt.money(preview.totalAgorot, always: true))
-                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .font(.sansBold(26, relativeTo: .title).weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(BrandColor.ink)
                     .contentTransition(.numericText())
@@ -417,14 +490,14 @@ struct SaleEntryView: View {
                         .clipShape(.rect(cornerRadius: Radius.md))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Label("sale.proofReady", systemImage: "checkmark.circle")
+                        Label("sale.proofReady", icon: "checkmark.circle")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(BrandColor.ink)
                         Text("sale.proofReadyHint").font(.caption).foregroundStyle(BrandColor.inkMuted)
                     }
                     Spacer(minLength: Space.s2)
                     Button("proof.retake") { takePhoto() }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                 }
                 .padding(Space.s3)
@@ -433,7 +506,7 @@ struct SaleEntryView: View {
             } else {
                 Button { takePhoto() } label: {
                     VStack(spacing: Space.s1) {
-                        Image(systemName: "camera").font(.title3).foregroundStyle(theme.accent)
+                        BrandIcon("camera").font(.title3).foregroundStyle(theme.accent)
                         Text("sale.proofTitle \(String(localized: PayCopy.name(method)))")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(BrandColor.ink)
@@ -502,7 +575,7 @@ struct SaleEntryView: View {
                             .lineLimit(1)
                             .foregroundStyle(reason == nil ? BrandColor.inkMuted : BrandColor.ink)
                         Spacer(minLength: Space.s1)
-                        Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                        BrandIcon("chevron.up.chevron.down").font(.caption).foregroundStyle(BrandColor.inkMuted)
                     }
                     .font(.subheadline)
                     .padding(.horizontal, Space.s3)
@@ -539,40 +612,76 @@ struct SaleEntryView: View {
     /// The rush path, like the web's pay bar: the total and one big button per method. A tap
     /// records the sale; a method that needs a receipt photo (Bit/PayBox, large cash) opens the
     /// camera from that tap and records the sale as soon as the photo is taken.
-    private var saveBar: some View {
+    private func saveBar(options: @escaping () -> Void) -> some View {
         VStack(spacing: Space.s2) {
-            if !model.cart.isEmpty {
-                HStack {
-                    Text("sale.items \(preview.count)").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    Spacer()
-                    if model.paying { ProgressView() }
-                    Text(fmt.money(preview.totalAgorot)).font(.headline).monospacedDigit()
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Text("sale.items \(preview.count)").font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+                Text(fmt.money(preview.totalAgorot)).font(.sansBold(22, relativeTo: .title2)).monospacedDigit()
+                    .foregroundStyle(BrandColor.ink)
+                if preview.discountAgorot > 0 {
+                    Text("sale.discountApplied \(fmt.money(preview.discountAgorot))")
+                        .font(.sansBold(14, relativeTo: .footnote)).monospacedDigit()
+                        .foregroundStyle(BrandColor.gallopInk)
                 }
+                Spacer(minLength: 0)
+                if model.paying || saving { ProgressView() }
             }
-            GlassEffectContainer(spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    ForEach(Self.methods, id: \.self) { m in
-                        Button { fastPay(m) } label: {
-                            VStack(spacing: 2) {
-                                PaymentMark(method: m.rawValue, style: .icon, decorative: true)
-                                Text(PayCopy.name(m))
-                                    .font(.headline)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 60)
-                        }
-                        .buttonStyle(.glass)
-                        .accessibilityIdentifier("sale.pay.\(m.rawValue)")
-                        .accessibilityHint(proofs.needsPhoto(m, totalAgorot: preview.totalAgorot)
-                                           ? Text("sale.needPhoto") : Text(""))
+            HStack(spacing: Space.s3) {
+                if !model.cart.lines.isEmpty {
+                    Button(action: options) {
+                        Label("till.discount", icon: "percent")
+                            .font(.sansBold(18, relativeTo: .headline))
+                            .foregroundStyle(BrandColor.gallopInk)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(BrandColor.gallopSoft, in: .rect(cornerRadius: Radius.lg))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.gallop, lineWidth: 2))
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
+                }
+                Button(action: options) {
+                    Text("till.moreOptions").font(.sansSemibold(14, relativeTo: .footnote))
+                        .foregroundStyle(BrandColor.meadowStrong)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            HStack(spacing: Space.s2) {
+                ForEach(Self.methods, id: \.self) { m in
+                    let photoNeeded = proofs.needsPhoto(m, totalAgorot: preview.totalAgorot)
+                    Button { fastPay(m) } label: {
+                        VStack(spacing: Space.s1) {
+                            PaymentMark(method: m.rawValue, style: .icon, decorative: true)
+                            Text(PayCopy.name(m)).font(.sansBold(17, relativeTo: .headline))
+                                .foregroundStyle(BrandColor.ink)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.lineStrong, lineWidth: 2))
+                        .overlay(alignment: .topTrailing) {
+                            if photoNeeded {
+                                BrandIcon("camera").font(.sans(15)).foregroundStyle(BrandColor.inkMuted).padding(7)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sale.pay.\(m.rawValue)")
+                    .accessibilityHint(photoNeeded ? Text("sale.needPhoto") : Text(verbatim: ""))
                 }
             }
-            .disabled(model.cart.isEmpty || model.paying || saving || discountIssue != nil)
+            .disabled(model.paying || saving || discountIssue != nil)
+            .opacity(discountIssue != nil ? 0.5 : 1)
         }
+        .padding(Space.s3)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s2)
+        .padding(.bottom, Space.s4)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("sale.method"))
     }
@@ -631,86 +740,86 @@ struct SaleEntryView: View {
     }
 }
 
-/// A product to sell: its photo (or a calm placeholder), name, price, −/qty/+; the accent edge
-/// once chosen; sold out shown but not sellable.
+/// `.mn-cell`: a product or a combination to sell: the photo on its category's colour, the name on
+/// two lines, the owner's label, the price, what is left, and − / quantity / +; the green edge and
+/// ring once chosen; sold out shown but not sellable.
 struct SaleTile: View {
-    @Environment(Theme.self) private var theme
     @Environment(\.fmt) private var fmt
-    let item: PosCatalogItem
+    let tile: PosTile
     let quantity: Int
     let plus: () -> Void
     let minus: () -> Void
 
     private var locale: String { AppLocale.current.rawValue }
 
-    /// One soft colour per category (else per menu section) behind the photo; meadow without.
-    private var categoryTint: Color {
-        guard let key = item.categoryId ?? item.sectionId else { return AccentHue.meadow.color }
-        return AccentHash.hue(for: key).color
+    private var name: String {
+        switch tile {
+        case .product(let i): i.name(locale: locale)
+        case .combo(let c): c.name(locale: locale)
+        }
+    }
+
+    private var label: String? {
+        let (he, en) = switch tile {
+        case .product(let i): (i.tileLabelHe, i.tileLabelEn)
+        case .combo(let c): (c.tileLabelHe, c.tileLabelEn)
+        }
+        let words = locale == "en" ? (en ?? he) : he
+        return words?.isEmpty == false ? words : nil
+    }
+
+    private var remaining: Int? {
+        switch tile {
+        case .product(let i): i.remaining
+        case .combo(let c): c.remaining
+        }
+    }
+
+    private var soldOut: Bool {
+        switch tile {
+        case .product(let i): i.isSoldOut
+        case .combo(let c): (c.remaining ?? 1) <= 0
+        }
     }
 
     var body: some View {
-        let soldOut = item.isSoldOut
-        VStack(spacing: Space.s1) {
-            Button(action: plus) {
-                VStack(spacing: Space.s1) {
-                    ProductThumb(name: item.name(locale: locale), path: item.photoUrl, size: 64, tint: categoryTint)
-                    Text(item.name(locale: locale))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColor.ink)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Text(soldOut ? String(localized: "menu.soldOut") : fmt.money(item.priceAgorot))
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(soldOut ? BrandColor.danger : BrandColor.inkMuted)
-                }
-                .frame(maxWidth: .infinity)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(soldOut)
-            HStack(spacing: 0) {
-                Button(action: minus) {
-                    Image(systemName: "minus").frame(width: 32, height: 32)
-                }
-                .disabled(quantity == 0)
-                .accessibilityLabel(Text("sale.less \(item.name(locale: locale))"))
+        let on = quantity > 0
+        VStack(spacing: 0) {
+            Button(action: plus) { face }
+                .buttonStyle(.plain)
+                .disabled(soldOut)
+            Spacer(minLength: 0)
+            HStack(spacing: Space.s1) {
+                Button(action: minus) { step("minus", ink: BrandColor.ink, edge: BrandColor.lineStrong, fill: BrandColor.surfaceRaised) }
+                    .disabled(quantity == 0)
+                    .opacity(quantity == 0 ? 0.4 : 1)
+                    .accessibilityLabel(Text("sale.less \(name)"))
                 Text(verbatim: String(quantity))
-                    .font(.headline)
-                    .monospacedDigit()
-                    .foregroundStyle(quantity > 0 ? BrandColor.ink : BrandColor.inkMuted)
+                    .font(.sansBold(16)).monospacedDigit()
+                    .foregroundStyle(BrandColor.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity)
                     .contentTransition(.numericText())
                 Button(action: plus) {
-                    Image(systemName: "plus")
-                        .frame(width: 32, height: 32)
-                        .foregroundStyle(quantity > 0 ? theme.onAccent : BrandColor.ink)
-                        .background(quantity > 0 ? theme.accent : BrandColor.surfaceSunken, in: .circle)
+                    step("plus", ink: on ? BrandColor.onMeadow : BrandColor.meadowStrong, edge: BrandColor.meadow,
+                         fill: on ? BrandColor.meadow : BrandColor.surfaceRaised)
                 }
                 .disabled(soldOut)
                 .accessibilityIdentifier("sale.tile.add")
-                .accessibilityLabel(Text("sale.more \(item.name(locale: locale))"))
+                .accessibilityLabel(Text("sale.more \(name)"))
             }
             .buttonStyle(.plain)
+            .padding(.horizontal, 2)
+            .padding(.bottom, 2)
         }
-        .padding(Space.s2)
-        .frame(maxWidth: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceRaised)
-            if quantity > 0 {
-                RoundedRectangle(cornerRadius: Radius.lg).fill(theme.accent.opacity(0.06))
-            }
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.lg)
-                .strokeBorder(quantity > 0 ? theme.accent : BrandColor.line, lineWidth: quantity > 0 ? 2 : 1))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(on ? BrandColor.meadow : BrandColor.line, lineWidth: 2))
         .overlay {
-            // The accent ring around a chosen tile (a soft halo outside the edge).
-            if quantity > 0 {
-                RoundedRectangle(cornerRadius: Radius.lg + 3)
-                    .strokeBorder(theme.accent.opacity(0.25), lineWidth: 3)
-                    .padding(-4)
+            // The ring around a chosen tile, a hair off its edge.
+            if on {
+                RoundedRectangle(cornerRadius: Radius.lg + 4)
+                    .strokeBorder(BrandColor.meadow.opacity(0.45), lineWidth: 2).padding(-4)
                     .accessibilityHidden(true)
             }
         }
@@ -718,20 +827,95 @@ struct SaleTile: View {
         .accessibilityElement(children: .contain)
         .accessibilityValue(Text(verbatim: String(quantity)))
     }
+
+    /// A 36-point circle in a 44-point target.
+    private func step(_ icon: String, ink: Color, edge: Color, fill: Color) -> some View {
+        BrandIcon(icon).font(.sans(16)).foregroundStyle(ink)
+            .frame(width: 36, height: 36)
+            .background(fill, in: .circle)
+            .overlay(Circle().strokeBorder(edge, lineWidth: 1))
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
+    }
+
+    private var face: some View {
+        VStack(spacing: 2) {
+            switch tile {
+            case .product(let item):
+                SalePhoto(name: name, path: item.photoUrl,
+                          hue: (item.categoryId ?? item.sectionId).map { AccentHash.hue(for: $0) } ?? .meadow)
+                    .padding(.bottom, Space.s1)
+            case .combo(let combo):
+                HStack(spacing: Space.s1) {
+                    BrandIcon("square.stack.3d.up").font(.sans(12))
+                    Text("till.combo")
+                }
+                .font(.sansSemibold(13, relativeTo: .caption))
+                .foregroundStyle(BrandColor.ink)
+                .padding(.horizontal, Space.s2).padding(.vertical, 1)
+                .background((MenuColor(token: combo.color) ?? .hay).color.opacity(0.26), in: .capsule)
+                .padding(.vertical, Space.s1)
+            }
+            Text(verbatim: name).font(.sansBold(15, relativeTo: .subheadline)).foregroundStyle(BrandColor.ink)
+                .lineLimit(2, reservesSpace: true)
+            if let label {
+                Text(verbatim: label).font(.sans(13, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted).lineLimit(3)
+            }
+            HStack(spacing: Space.s2) {
+                Text(fmt.money(tile.priceAgorot)).font(.sansSemibold(14, relativeTo: .footnote))
+                if case .combo(let combo) = tile, combo.listTotalAgorot > combo.priceAgorot {
+                    Text(fmt.money(combo.listTotalAgorot)).font(.sans(13, relativeTo: .caption)).strikethrough()
+                }
+            }
+            .monospacedDigit()
+            .foregroundStyle(BrandColor.inkMuted)
+            if soldOut {
+                Text("menu.soldOut").font(.sans(13, relativeTo: .caption)).foregroundStyle(BrandColor.inkMuted)
+            } else if let remaining {
+                Text("till.left \(String(remaining))").font(.sans(13, relativeTo: .caption)).monospacedDigit()
+                    .foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Space.s2)
+        .padding(.top, Space.s2)
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+    }
+}
+
+/// `.mn-tile__photo`: the photo four by three on its category's tint, the first letter behind it.
+struct SalePhoto: View {
+    let name: String
+    let path: String?
+    let hue: AccentHue
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: Radius.md)
+            .fill(hue.soft)
+            .aspectRatio(4 / 3, contentMode: .fit)
+            .overlay {
+                GeometryReader { box in
+                    let size = CGSize(width: max(box.size.width - 12, 1), height: max(box.size.height - 12, 1))
+                    ZStack {
+                        Text(verbatim: String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
+                            .font(.display(28, relativeTo: .title)).foregroundStyle(hue.color)
+                        if let path {
+                            SignedThumb(path: path, size: max(size.width, size.height), circle: false)
+                                .frame(width: size.width, height: size.height)
+                                .clipShape(.rect(cornerRadius: Radius.sm))
+                        }
+                    }
+                    .frame(width: box.size.width, height: box.size.height)
+                }
+            }
+            .accessibilityHidden(true)
+    }
 }
 
 struct SaleTileSkeleton: View {
     var body: some View {
-        VStack(spacing: Space.s1) {
-            RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceSunken).frame(width: 64, height: 64)
-            Text(verbatim: "גרברות").font(.subheadline.weight(.semibold))
-            Text(verbatim: "₪60").font(.caption)
-            Text(verbatim: "0").font(.headline)
-        }
-        .padding(Space.s2)
-        .frame(maxWidth: .infinity)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .redacted(reason: .placeholder)
+        RoundedRectangle(cornerRadius: Radius.lg).fill(BrandColor.surfaceSunken).frame(height: 176)
         .accessibilityHidden(true)
     }
 }
@@ -795,9 +979,9 @@ struct CheckChip: View {
         HStack(spacing: Space.s1) {
             switch state {
             case .pending: ProgressView().controlSize(.mini)
-            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
-            case .fail: Image(systemName: "xmark.circle.fill").foregroundStyle(BrandColor.danger)
-            case .review: Image(systemName: "clock").foregroundStyle(BrandColor.warning)
+            case .ok: BrandIcon("checkmark.circle.fill").foregroundStyle(BrandColor.success)
+            case .fail: BrandIcon("xmark.circle.fill").foregroundStyle(BrandColor.danger)
+            case .review: BrandIcon("clock").foregroundStyle(BrandColor.warning)
             }
             Text(state == .fail ? fail : ok)
                 .foregroundStyle(BrandColor.ink)

@@ -50,6 +50,7 @@ struct BroadcastsView: View {
                 BroadcastSettingsSection(broadcasts: model)
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.broadcasts"))
         .toolbar {
             if caps.permissions.contains("clients:write") {
@@ -122,7 +123,7 @@ struct BroadcastRow: View {
                 if let n = broadcast.stats.whatsapp, n > 0 { Label(String(n), systemImage: "message") }
                 if let n = broadcast.stats.sms, n > 0 { Label(String(n), systemImage: "text.bubble") }
                 if let n = broadcast.stats.push, n > 0 { Label(String(n), systemImage: "bell") }
-                if broadcast.aiDrafted { Image(systemName: "sparkles").accessibilityLabel(Text("broadcasts.aiDrafted")) }
+                if broadcast.aiDrafted { BrandIcon("sparkles").accessibilityLabel(Text("broadcasts.aiDrafted")) }
             }
             .font(.caption)
             .monospacedDigit()
@@ -191,7 +192,7 @@ struct BroadcastComposer: View {
                                         .padding(Space.s2)
                                 }
                                 .buttonStyle(.plain)
-                                .glassEffect(quick?.kind == q.kind ? .regular.tint(BrandColor.meadow.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: Radius.md))
+                                .brandSurface(quick?.kind == q.kind ? .regular.tint(BrandColor.meadow.opacity(0.3)).interactive() : .regular.interactive(), in: .rect(cornerRadius: Radius.md))
                             }
                         }
                         .padding(.vertical, Space.s1)
@@ -218,7 +219,7 @@ struct BroadcastComposer: View {
                         Task { await model.aiDraft() }
                     } label: {
                         HStack {
-                            if model.drafting { ProgressView().controlSize(.small) } else { Image(systemName: "sparkles") }
+                            if model.drafting { ProgressView().controlSize(.small) } else { BrandIcon("sparkles") }
                             Text("broadcasts.aiDraft")
                         }
                     }
@@ -281,6 +282,7 @@ struct BroadcastComposer: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text("broadcasts.new"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -360,6 +362,7 @@ struct CampaignsView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.campaigns"))
         .refreshable { await model.load() }
         .task {
@@ -469,7 +472,7 @@ struct StallTodayView: View {
                         } label: {
                             Label("stallToday.goLive", systemImage: "dot.radiowaves.left.and.right").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .disabled(model.busy || (place == nil && typedPlace.trimmingCharacters(in: .whitespaces).isEmpty))
                     }
                 } header: {
@@ -484,17 +487,18 @@ struct StallTodayView: View {
                 NavigationLink {
                     StallWeekScreen()
                 } label: {
-                    Label("stallToday.weekly", systemImage: "calendar")
+                    Label("stallToday.weekly", icon: "calendar")
                 }
                 NavigationLink {
                     StallPlacesScreen()
                 } label: {
-                    Label("stallToday.places.title", systemImage: "mappin.and.ellipse")
+                    Label("stallToday.places.title", icon: "mappin.and.ellipse")
                 }
             } footer: {
                 Text("stallToday.week.linkHint")
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.stallToday"))
         .refreshable { await model.load() }
         .task { await model.load() }
@@ -544,6 +548,7 @@ struct StallTodayView: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear)
             }
         }
+        .siteGround()
         .navigationTitle(Text("stallToday.editToday"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

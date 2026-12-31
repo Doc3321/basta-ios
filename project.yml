@@ -70,6 +70,15 @@ targets:
         EPONA_ENV: $(EPONA_ENV)
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
+        # The brand's typefaces (App/Resources/Fonts, `BrandStyle.swift`).
+        UIAppFonts:
+          [
+            Assistant-Regular.ttf,
+            Assistant-SemiBold.ttf,
+            Assistant-Bold.ttf,
+            Fredoka-Medium.ttf,
+            Fredoka-SemiBold.ttf,
+          ]
         # "Continue with Google": the server's last redirect is epona-business://auth/google?code=…
         # (ASWebAuthenticationSession ends on it; the code is useless without this app's PKCE
         # verifier). Sign in with Apple is the entitlement in EponaBusiness.entitlements.

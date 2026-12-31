@@ -66,6 +66,7 @@ public final class ProductsModel {
     /// "+ מוצר חדש": the photo first (when taken), then the product, then its section.
     @discardableResult
     public func create(nameHe: String, priceAgorot: Int?, section: UUID?, category: UUID? = nil, photo: Data?) async -> UUID? {
+        guard !busy else { return nil }
         let name = nameHe.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, let price = priceAgorot, price >= 0 else {
             problem = .invalidInput
@@ -108,6 +109,7 @@ public final class ProductsModel {
     public func update(
         _ product: UUID, from original: ProductDraft, to edited: ProductDraft, newPhoto: Data?, removePhoto: Bool
     ) async -> Bool {
+        guard !busy else { return false }
         if ProductPatchDiff.validate(edited) != nil {
             problem = .invalidInput
             return false
@@ -144,6 +146,7 @@ public final class ProductsModel {
     /// `product-in-combo` (the combinations in `detail`) leaves it as it is.
     @discardableResult
     public func delete(_ product: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -160,6 +163,7 @@ public final class ProductsModel {
     /// "ביטול" on the toast, or "שחזור" in the archive.
     @discardableResult
     public func restore(_ product: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

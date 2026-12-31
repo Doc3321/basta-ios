@@ -44,5 +44,5 @@ if [ "$MODE" = build ]; then
   swift build 2>&1 | grep -E "error:|warning: unre|Compiling|Build complete|Build of" | grep -v "^\[" | tail -80
 else
   swift build --build-tests -Xlinker --allow-shlib-undefined 2>&1 | grep -E "error:|Build complete" | tail -80
-  swift test --skip-build -Xlinker --allow-shlib-undefined 2>&1 | grep -E "error|failed|Executed|passed after|Test Suite 'All tests'|✘|issue" | tail -60
+  swift test --skip-build -Xlinker --allow-shlib-undefined 2>&1 | grep -E "error|failed|Executed|Test Suite 'All tests'|✘|issue|Test run with" | tail -80
 fi

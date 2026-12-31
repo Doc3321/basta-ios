@@ -165,7 +165,7 @@ struct PhotoSlotView: View {
                         } else if failed {
                             Text("photo.failed").foregroundStyle(BrandColor.danger)
                         } else if done {
-                            Label("photo.done", systemImage: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                            Label("photo.done", icon: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
                         } else {
                             Text("photo.take")
                         }
@@ -175,7 +175,7 @@ struct PhotoSlotView: View {
                 }
                 Spacer()
                 if failed, let retry {
-                    Button("action.retry", action: retry).buttonStyle(.glass).controlSize(.small)
+                    Button("action.retry", action: retry).buttonStyle(.brandSecondary).controlSize(.small)
                 } else {
                     Image(systemName: jpeg == nil ? "camera" : "arrow.triangle.2.circlepath.camera")
                         .foregroundStyle(.tint)

@@ -171,7 +171,7 @@ struct LogicTests {
         // A stand employee: their station, the till, their own numbers.
         let employee = Capabilities(permissions: ["station:self", "pos:sell"], role: "staff")
         #expect(employee.employee)
-        #expect(employee.tabs == [.station, .pos, .me, .more])
+        #expect(employee.tabs == [.station, .me, .pos, .wallet, .closeDay])
         #expect(employee.home == .station)
         #expect(!employee.stallManager)
 

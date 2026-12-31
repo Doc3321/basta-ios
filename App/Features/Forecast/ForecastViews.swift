@@ -75,7 +75,7 @@ struct ForecastView: View {
                     }
                     if !order.suppliers.isEmpty {
                         ShareLink(item: Bidi.strip(order.shareText)) {
-                            Label("forecast.nextOrderShare", systemImage: "square.and.arrow.up")
+                            Label("forecast.nextOrderShare", icon: "square.and.arrow.up")
                         }
                     }
                 } header: {
@@ -96,12 +96,12 @@ struct ForecastView: View {
                                 Text(supplier.name ?? String(localized: "forecast.noSupplier")).font(.headline)
                                 Spacer()
                                 if let wa = supplier.whatsappUrl, let url = URL(string: wa) {
-                                    Button { openURL(url) } label: { Image(systemName: "message.fill") }
-                                        .buttonStyle(.glass)
+                                    Button { openURL(url) } label: { BrandIcon("message.fill") }
+                                        .buttonStyle(.brandSecondary)
                                         .accessibilityLabel(Text("forecast.whatsapp"))
                                 }
-                                ShareLink(item: Bidi.strip(supplier.shareText)) { Image(systemName: "square.and.arrow.up") }
-                                    .buttonStyle(.glass)
+                                ShareLink(item: Bidi.strip(supplier.shareText)) { BrandIcon("square.and.arrow.up") }
+                                    .buttonStyle(.brandSecondary)
                                     .accessibilityLabel(Text("forecast.share"))
                             }
                             ForEach(supplier.lines, id: \.name) { line in
@@ -122,11 +122,12 @@ struct ForecastView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("forecast.title"))
         .toolbar {
             if !model.shareText.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: Bidi.strip(model.shareText)) { Image(systemName: "square.and.arrow.up") }
+                    ShareLink(item: Bidi.strip(model.shareText)) { BrandIcon("square.and.arrow.up") }
                         .accessibilityLabel(Text("forecast.shareAll"))
                 }
             }
@@ -195,7 +196,7 @@ struct BriefingView: View {
                 if let latest = model.latest {
                     Card {
                         HStack {
-                            Image(systemName: "moon.stars.fill").foregroundStyle(BrandColor.gallop)
+                            BrandIcon("moon.stars.fill").foregroundStyle(BrandColor.gallop)
                             Text(JerusalemTime.shortDate(latest.day)).font(.subheadline.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
                         }
                         Text(latest.text(locale: AppLocale.current.rawValue))
@@ -203,7 +204,7 @@ struct BriefingView: View {
                             .foregroundStyle(BrandColor.ink)
                             .textSelection(.enabled)
                         if let insight = latest.insight {
-                            Label { Text(insight) } icon: { Image(systemName: "lightbulb") }
+                            Label { Text(insight) } icon: { BrandIcon("lightbulb") }
                                 .font(.subheadline)
                                 .padding(Space.s3)
                                 .background(BrandColor.hay, in: .rect(cornerRadius: Radius.md))
@@ -236,7 +237,7 @@ struct BriefingView: View {
                 Button {
                     Task { await model.sendNow() }
                 } label: {
-                    if model.sending { ProgressView() } else { Label("briefing.now", systemImage: "paperplane") }
+                    if model.sending { ProgressView() } else { Label("briefing.now", icon: "paperplane") }
                 }
                 .disabled(model.sending)
             }

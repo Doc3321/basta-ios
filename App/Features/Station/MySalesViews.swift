@@ -6,23 +6,31 @@ import SwiftUI
 /// report waits for a manager (a request of kind `sale_edit`), and only an approval changes the
 /// money and the stock. A sale without its payment photo ("חובתך לדווח") can be photographed here.
 struct MySalesView: View {
+    @State private var reload = 0
+
+    var body: some View {
+        ScrollView {
+            MySalesCard(reload: reload).padding(Space.s4)
+        }
+        .background(Backdrop())
+        .navigationTitle(Text("sale.mine.title"))
+        .refreshable { reload += 1 }
+    }
+}
+
+/// The same list as one card, inside "הארנק שלי".
+struct MySalesCard: View {
     @Environment(AppModel.self) private var app
+    var reload = 0
     @State private var model: MySalesModel?
     @State private var reporting: SaleReportModel?
     @State private var shooting: ManagedSaleOut?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity, minHeight: 160) }
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s12)
+        SiteCard(title: "sale.mine.title") {
+            if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
         }
-        .background(Backdrop())
-        .navigationTitle(Text("sale.mine.title"))
-        .refreshable { await model?.load() }
-        .task {
+        .task(id: reload) {
             if model == nil { model = MySalesModel(api: app.api) }
             while !Task.isCancelled {
                 await model?.load()
@@ -56,7 +64,7 @@ struct MySalesView: View {
             Label {
                 Text("sale.mine.mustReportBanner \(model.owed)")
             } icon: {
-                Image(systemName: "flag.fill")
+                BrandIcon("flag.fill")
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(BrandColor.danger)
@@ -72,9 +80,11 @@ struct MySalesView: View {
             if data.sales.isEmpty {
                 Text("sale.edit.empty").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
             }
-            ForEach(data.sales) { s in
-                SaleRowCard(sale: s, employee: true) {
-                    if SaleRowLogic.canReport(s) { actions(s, products: data.products) }
+            VStack(spacing: 0) {
+                ForEach(data.sales) { s in
+                    SaleRowCard(sale: s, employee: true) {
+                        if SaleRowLogic.canReport(s) { actions(s, products: data.products) }
+                    }
                 }
             }
         } else if model.problem == nil {
@@ -91,24 +101,24 @@ struct MySalesView: View {
                 Button {
                     shooting = s
                 } label: {
-                    Label("sale.mine.takePhoto", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.mine.takePhoto", icon: "camera").frame(minHeight: 40)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
             }
             if mustReport, !noPhoto {
                 Button {
                     reporting = SaleReportModel(api: app.api, sale: s, products: products)
                 } label: {
-                    Label("sale.mine.report", systemImage: "flag").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.mine.report", icon: "flag").frame(minHeight: 40)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
             } else {
                 Button {
                     reporting = SaleReportModel(api: app.api, sale: s, products: products)
                 } label: {
-                    Label("sale.mine.report", systemImage: "flag").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.mine.report", icon: "flag").frame(minHeight: 40)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
         }
     }
@@ -172,7 +182,7 @@ struct SaleReportSheet: View {
                     if model.uploading {
                         Label("photo.uploading", systemImage: "arrow.up.circle").frame(minHeight: 44)
                     } else if model.photoID != nil {
-                        Label("photo.done", systemImage: "checkmark.circle.fill")
+                        Label("photo.done", icon: "checkmark.circle.fill")
                             .foregroundStyle(BrandColor.success)
                             .frame(minHeight: 44)
                         Button("photo.remove", systemImage: "trash", role: .destructive) { model.removePhoto() }
@@ -181,13 +191,14 @@ struct SaleReportSheet: View {
                         Button {
                             photoMenu = true
                         } label: {
-                            Label("sale.mine.photo", systemImage: "camera").frame(minHeight: 44)
+                            Label("sale.mine.photo", icon: "camera").frame(minHeight: 44)
                         }
                     }
                 } footer: {
                     Text("sale.mine.approvalNote")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("sale.mine.reportTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -250,44 +261,5 @@ struct SaleReportSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(model.cancel == cancel ? .isSelected : [])
-    }
-}
-
-/// "המכירות שלי היום" as a row on My station and Me, with the number of sales to report.
-struct MySalesLink: View {
-    @Environment(AppModel.self) private var app
-    @State private var model: MySalesModel?
-
-    var body: some View {
-        NavigationLink {
-            MySalesView()
-        } label: {
-            HStack(spacing: Space.s3) {
-                AccentChip(symbol: "list.bullet.rectangle", color: AccentHue.meadow.color, size: 36)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("sale.mine.title").font(.headline).foregroundStyle(BrandColor.ink)
-                    Text("sale.mine.linkDetail").font(.caption).foregroundStyle(BrandColor.inkMuted)
-                }
-                Spacer(minLength: Space.s2)
-                if let owed = model?.owed, owed > 0 {
-                    Text("sale.mine.owed \(owed)")
-                        .font(.caption.weight(.bold))
-                        .padding(.horizontal, Space.s2)
-                        .padding(.vertical, 2)
-                        .background(BrandColor.danger, in: .capsule)
-                        .foregroundStyle(.white)
-                }
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(BrandColor.inkMuted)
-            }
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .padding(.horizontal, Space.s3)
-            .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .task {
-            if model == nil { model = MySalesModel(api: app.api) }
-            await model?.load()
-        }
     }
 }

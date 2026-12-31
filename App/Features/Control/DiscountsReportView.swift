@@ -29,74 +29,73 @@ struct DiscountsReportView: View {
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        List {
-            Section {
-                Text("discount.report.subtitle")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .listRowBackground(Color.clear)
-            }
-            filters
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if !model.rangeValid {
-                Text("discount.report.rangeInvalid")
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.danger)
-                    .listRowBackground(Color.clear)
-            } else if let d = model.summary {
-                Section { hero(d) }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+        SitePage(title: Text("hub.discounts")) {
+            SiteSections {
                 Section {
-                    row("discount.report.sales", fmt.number(Double(d.count)))
-                    row("discount.report.lines", fmt.number(Double(d.lines)))
-                    row("discount.report.avg", "\(fmt.number(d.avgPct))%")
-                    row("discount.report.max", "\(fmt.number(d.maxPct))%")
-                    row("discount.report.list", fmt.money(d.listRevenueAgorot))
-                    row("discount.report.charged", fmt.money(d.revenueAgorot))
+                    Text("discount.report.subtitle")
+                        .font(.subheadline)
+                        .foregroundStyle(BrandColor.inkMuted)
+                        .sitePlain()
                 }
-                if d.totalAgorot == 0 {
+                filters
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if !model.rangeValid {
+                    Text("discount.report.rangeInvalid")
+                        .font(.subheadline)
+                        .foregroundStyle(BrandColor.danger)
+                        .sitePlain()
+                } else if let d = model.summary {
+                    Section { hero(d) }
+                        .sitePlain()
                     Section {
-                        EmptyState(title: "discount.report.none", message: "discount.report.noneBody", symbol: "percent")
-                            .frame(minHeight: 200)
+                        row("discount.report.sales", fmt.number(Double(d.count)))
+                        row("discount.report.lines", fmt.number(Double(d.lines)))
+                        row("discount.report.avg", "\(fmt.number(d.avgPct))%")
+                        row("discount.report.max", "\(fmt.number(d.maxPct))%")
+                        row("discount.report.list", fmt.money(d.listRevenueAgorot))
+                        row("discount.report.charged", fmt.money(d.revenueAgorot))
                     }
-                    .listRowBackground(Color.clear)
-                } else {
-                    breakdown("discount.report.byReason", d.byReason.map {
-                        BarRow(id: $0.key, name: $0.name(locale: locale), amount: $0.amountAgorot, lines: $0.lines)
-                    })
-                    breakdown("discount.report.byWorker", d.byWorker.map {
-                        BarRow(id: $0.key.isEmpty ? "none" : $0.key,
-                               name: $0.key.isEmpty ? String(localized: "discount.report.noWorker") : $0.name(locale: locale),
-                               amount: $0.amountAgorot, lines: $0.lines)
-                    })
-                    if d.byStand.count > 1 || model.branch == nil {
-                        breakdown("discount.report.byStand", d.byStand.map {
+                    if d.totalAgorot == 0 {
+                        Section {
+                            EmptyState(title: "discount.report.none", message: "discount.report.noneBody", symbol: "percent")
+                                .frame(minHeight: 200)
+                        }
+                        .sitePlain()
+                    } else {
+                        breakdown("discount.report.byReason", d.byReason.map {
                             BarRow(id: $0.key, name: $0.name(locale: locale), amount: $0.amountAgorot, lines: $0.lines)
                         })
-                    }
-                    breakdown("discount.report.byProduct", d.byProduct.map {
-                        BarRow(id: $0.key.isEmpty ? "none" : $0.key,
-                               name: $0.label.isEmpty ? String(localized: "discount.report.unknown") : $0.name(locale: locale),
-                               amount: $0.amountAgorot, lines: $0.lines)
-                    })
-                    if d.byDay.count > 1 {
-                        breakdown("discount.report.byDay", d.byDay.map {
-                            BarRow(id: $0.day.description, name: dayTitle($0.day), amount: $0.amountAgorot, lines: $0.lines)
+                        breakdown("discount.report.byWorker", d.byWorker.map {
+                            BarRow(id: $0.key.isEmpty ? "none" : $0.key,
+                                   name: $0.key.isEmpty ? String(localized: "discount.report.noWorker") : $0.name(locale: locale),
+                                   amount: $0.amountAgorot, lines: $0.lines)
                         })
+                        if d.byStand.count > 1 || model.branch == nil {
+                            breakdown("discount.report.byStand", d.byStand.map {
+                                BarRow(id: $0.key, name: $0.name(locale: locale), amount: $0.amountAgorot, lines: $0.lines)
+                            })
+                        }
+                        breakdown("discount.report.byProduct", d.byProduct.map {
+                            BarRow(id: $0.key.isEmpty ? "none" : $0.key,
+                                   name: $0.label.isEmpty ? String(localized: "discount.report.unknown") : $0.name(locale: locale),
+                                   amount: $0.amountAgorot, lines: $0.lines)
+                        })
+                        if d.byDay.count > 1 {
+                            breakdown("discount.report.byDay", d.byDay.map {
+                                BarRow(id: $0.day.description, name: dayTitle($0.day), amount: $0.amountAgorot, lines: $0.lines)
+                            })
+                        }
                     }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 240)
+                        .sitePlain()
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 240)
-                    .listRowBackground(Color.clear)
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
-        .navigationTitle(Text("hub.discounts"))
         .refreshable { await model.load() }
         .task { await model.loadBranches() }
         .task(id: model.queryKey) {
@@ -162,11 +161,11 @@ struct DiscountsReportView: View {
 
     private func hero(_ d: DiscountsSummaryOut) -> some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Label("discount.report.total", systemImage: "percent")
+            Label("discount.report.total", icon: "percent")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BrandColor.gallopInk)
             Text(verbatim: fmt.money(d.totalAgorot))
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .font(.display(32, relativeTo: .largeTitle))
                 .monospacedDigit()
                 .foregroundStyle(BrandColor.ink)
             if let share = d.sharePct {

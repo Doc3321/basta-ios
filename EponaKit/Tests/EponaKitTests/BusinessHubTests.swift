@@ -205,7 +205,7 @@ struct BusinessFormattingTests {
         let pct = ParamOut(key: "max_pct", kind: "pct", defaultValue: 15, min: 1, max: 100)
         #expect(RuleLogic.display(15, pct, locale: .he) == "\u{2066}15%\u{2069}")
         let money = ParamOut(key: "tolerance_agorot", kind: "agorot", defaultValue: 100, min: 0, max: 100_000)
-        #expect(RuleLogic.display(1500, money, locale: .he) == "\u{2066}15\u{00A0}₪\u{2069}")
+        #expect(RuleLogic.display(1500, money, locale: .he) == "\u{2067}\u{2066}15\u{2069}\u{00A0}₪\u{2069}")
         #expect(RuleLogic.display(1500, money, locale: .en) == "₪15")
         #expect(RuleLogic.step(money) == 100)
         let body = RuleLogic.withValue(rule, param, 5000)

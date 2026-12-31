@@ -28,11 +28,10 @@ struct ProofSettingsView: View {
     @State private var removing: String?
 
     var body: some View {
-        Form {
+        SitePage(title: Text("proof.settings.title")) { SiteSections {
             if let notice = model.notice {
                 NoticeBannerText(text: Self.notice(notice))
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .sitePlain()
                     .task(id: notice) {
                         try? await Task.sleep(for: .seconds(4))
                         model.notice = nil
@@ -40,8 +39,7 @@ struct ProofSettingsView: View {
             }
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .sitePlain()
             }
             if model.settings != nil {
                 numbers
@@ -53,11 +51,7 @@ struct ProofSettingsView: View {
                 alerts
             }
             PaymentGatewaySection()
-        }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("proof.settings.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        } }
         .overlay {
             if model.settings == nil && model.problem == nil { ProgressView() }
         }
@@ -94,7 +88,7 @@ struct ProofSettingsView: View {
             }
             ForEach(model.phones, id: \.self) { phone in
                 HStack(spacing: Space.s3) {
-                    Image(systemName: "phone")
+                    BrandIcon("phone")
                         .foregroundStyle(BrandColor.meadow)
                         .accessibilityHidden(true)
                     Text(verbatim: fmt.phone(phone))
@@ -105,15 +99,12 @@ struct ProofSettingsView: View {
                     Button(role: .destructive) {
                         removing = phone
                     } label: {
-                        Image(systemName: "trash")
+                        BrandIcon("trash")
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
                     .disabled(model.busy != nil)
                     .accessibilityLabel(Text("proof.settings.remove \(fmt.phone(phone))"))
-                }
-                .swipeActions {
-                    Button("proof.settings.removeConfirm", systemImage: "trash", role: .destructive) { removing = phone }
                 }
             }
             if model.phones.count < ProofSettingsLogic.maxPhones {
@@ -124,16 +115,17 @@ struct ProofSettingsView: View {
                         .textContentType(.telephoneNumber)
                         .submitLabel(.done)
                         .onSubmit { Task { await model.addPhone() } }
+                        .fieldStyle()
                     Button {
                         Task { await model.addPhone() }
                     } label: {
                         HStack(spacing: Space.s1) {
-                            if model.busy == .phones { ProgressView().controlSize(.small) } else { Image(systemName: "plus") }
+                            if model.busy == .phones { ProgressView().controlSize(.small) } else { BrandIcon("plus") }
                             Text("proof.settings.addButton")
                         }
                         .frame(minHeight: 36)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(!model.canAddPhone)
                 }
             }
@@ -166,7 +158,7 @@ struct ProofSettingsView: View {
             }
             moneyField("proof.settings.cashFrom", text: draft.cashText)
             if model.issue == .cash {
-                Label("proof.settings.moneyInvalid", systemImage: "exclamationmark.circle")
+                Label("proof.settings.moneyInvalid", icon: "exclamationmark.circle")
                     .font(.footnote).foregroundStyle(BrandColor.danger)
             }
         } header: {
@@ -180,7 +172,7 @@ struct ProofSettingsView: View {
         Section {
             moneyField("proof.settings.tolerance", text: draft.toleranceText)
             if model.issue == .tolerance {
-                Label("proof.settings.moneyInvalid", systemImage: "exclamationmark.circle")
+                Label("proof.settings.moneyInvalid", icon: "exclamationmark.circle")
                     .font(.footnote).foregroundStyle(BrandColor.danger)
             }
             minutesStepper("proof.settings.timeWindow", value: draft.timeWindowMinutes)
@@ -217,6 +209,7 @@ struct ProofSettingsView: View {
         Section {
             TextField("proof.settings.accountNames", text: draft.accountNamesText, axis: .vertical)
                 .lineLimit(1...3)
+                .fieldStyle()
         } header: {
             Text("proof.settings.accountTitle")
         } footer: {
@@ -231,6 +224,7 @@ struct ProofSettingsView: View {
                 .keyboardType(.phonePad)
                 .ltrInput(.leading)
                 .textContentType(.telephoneNumber)
+                .fieldStyle()
         } header: {
             Text("proof.settings.alertsTitle")
         } footer: {
@@ -246,6 +240,7 @@ struct ProofSettingsView: View {
                 TextField(title, text: text, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
                     .ltrInput(.trailing)
+                    .fieldStyle()
                     .frame(maxWidth: 120)
                 Text(verbatim: "₪").foregroundStyle(BrandColor.inkMuted)
             }

@@ -162,8 +162,7 @@ struct OrdersBoardView: View {
             .padding(.vertical, Space.s2)
         }
         .buttonStyle(.plain)
-        .glassEffect(selected ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
-        .glassEffectID(s.rawValue, in: glass)
+        .brandSurface(selected ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -191,7 +190,7 @@ struct OrdersBoardView: View {
                 .padding(.horizontal, Space.s3)
                 .padding(.vertical, Space.s2)
         }
-        .glassEffect(filtered ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
+        .brandSurface(filtered ? .regular.tint(BrandColor.meadow.opacity(0.35)).interactive() : .regular.interactive(), in: .capsule)
         .accessibilityLabel(Text("orders.filter.title"))
     }
 
@@ -210,20 +209,20 @@ struct OrdersBoardView: View {
                 } label: {
                     Text("orders.bulk.markReady").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.bulkBusy || readyCount == 0)
                 Button {
                     Task { await runBulk(.confirmed) }
                 } label: {
                     Text("orders.bulk.markConfirmed").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(model.bulkBusy || confirmCount == 0)
                 if model.bulkBusy { ProgressView() }
             }
         }
         .padding(Space.s4)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
     }
@@ -242,7 +241,7 @@ struct OrdersBoardView: View {
             }
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s3)
-            .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+            .brandSurface(.regular, in: .rect(cornerRadius: Radius.lg))
             .padding(.bottom, selecting ? 120 : Space.s4)
             .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             .accessibilityElement(children: .combine)
@@ -282,7 +281,7 @@ struct OrderRow: View {
                     if let start = order.windowStart, let end = order.windowEnd {
                         Text(JerusalemTime.timeRange(startMinutes: start, endMinutes: end))
                     }
-                    if order.gift { Image(systemName: "gift").accessibilityLabel(Text("orders.gift")) }
+                    if order.gift { BrandIcon("gift").accessibilityLabel(Text("orders.gift")) }
                 }
                 .font(.caption)
                 .foregroundStyle(BrandColor.inkMuted)

@@ -38,13 +38,21 @@ public struct InventoryOut: Codable, Sendable, Hashable {
     /// The same figures apart per counting word, the business's word first.
     public let byUnit: [UnitTotalsOut]?
     public let left: Int?
+    /// Transfers in minus out, for a viewer who sees only some of the stands.
+    public var movedNet: Int? = nil
     public let opening: Int?
+    /// Returned to the supplier or written off.
+    public var removed: Int? = nil
     public let sold: Int?
+    /// What the day's counts don't explain.
+    public var unaccounted: Int? = nil
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case added
         case byUnit = "by_unit"
-        case left, opening, sold
+        case left
+        case movedNet = "moved_net"
+        case opening, removed, sold, unaccounted
     }
 }
 

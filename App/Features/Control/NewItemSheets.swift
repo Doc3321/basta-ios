@@ -153,7 +153,7 @@ struct NewProductSheet: View {
                     NavigationLink {
                         ProductCategoriesScreen { fresh in loadedCategories = CategoryLogic.sorted(fresh) }
                     } label: {
-                        Label("control.categories.manage", systemImage: "tag")
+                        Label("control.categories.manage", icon: "tag")
                     }
                     if !products.sections.isEmpty {
                         Picker("control.product.section", selection: $draft.sectionId) {
@@ -176,7 +176,7 @@ struct NewProductSheet: View {
                         Button {
                             fullEditor = true
                         } label: {
-                            Label("catalog.allDetails", systemImage: "slider.horizontal.3")
+                            Label("catalog.allDetails", icon: "slider.horizontal.3")
                         }
                         .disabled(products.busy)
                     } footer: {
@@ -209,6 +209,7 @@ struct NewProductSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(editing == nil ? LocalizedStringKey("control.product.new") : LocalizedStringKey("control.product.edit")))
             .sheet(isPresented: $fullEditor) {
                 if let editing {
@@ -360,7 +361,7 @@ struct NewWorkerSheet: View {
                                     }
                                 }
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .controlSize(.small)
                             .disabled(newStand.trimmingCharacters(in: .whitespaces).count < 2 || model.busy)
                         }
@@ -368,7 +369,7 @@ struct NewWorkerSheet: View {
                         Button {
                             addingStand = true
                         } label: {
-                            Label("control.worker.newStand", systemImage: "plus")
+                            Label("control.worker.newStand", icon: "plus")
                         }
                     }
                 } label: {
@@ -404,6 +405,7 @@ struct NewWorkerSheet: View {
                 Section { ProblemBanner(error: problem) }
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.worker.new"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -482,7 +484,7 @@ struct InviteStep: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(model.busy)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
@@ -492,6 +494,7 @@ struct InviteStep: View {
                 Section { ProblemBanner(error: problem) }
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.invite.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -518,7 +521,7 @@ struct InviteStep: View {
                 .textSelection(.enabled)
             if let url = URL(string: out.url) {
                 ShareLink(item: url, message: Text(message(out))) {
-                    Label("control.invite.share", systemImage: "square.and.arrow.up")
+                    Label("control.invite.share", icon: "square.and.arrow.up")
                 }
             }
             Button {

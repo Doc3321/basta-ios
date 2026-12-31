@@ -457,10 +457,14 @@ public final class SalesSummaryModel {
     public init(api: APIClient) { self.api = api }
 
     public func load() async {
+        let asked = days
         do {
-            summary = try await api.send(API.getSalesSummary(days: days))
+            let out = try await api.send(API.getSalesSummary(days: days))
+            guard asked == days else { return }
+            summary = out
             problem = nil
         } catch {
+            guard asked == days else { return }
             problem = APIError.from(error)
         }
     }

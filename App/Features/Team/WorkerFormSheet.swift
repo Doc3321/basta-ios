@@ -197,10 +197,10 @@ struct WorkerDetailsButton: View {
         Button {
             open = true
         } label: {
-            Label("team.worker.editDetails", systemImage: "square.and.pencil")
+            Label("team.worker.editDetails", icon: "square.and.pencil")
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.brandSecondary)
         .sheet(isPresented: $open) {
             WorkerFormSheet(workerID: workerID) { _ in onSaved() }
         }

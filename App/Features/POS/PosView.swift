@@ -200,12 +200,12 @@ struct PosView: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "storefront")
+                    BrandIcon("storefront")
                 }
                 .accessibilityLabel(Text("pos.branch"))
             }
             if CodeScanner.isAvailable {
-                Button { sheet = .scan } label: { Image(systemName: "barcode.viewfinder") }
+                Button { sheet = .scan } label: { BrandIcon("barcode.viewfinder") }
                     .accessibilityLabel(Text("pos.scan"))
             }
         }
@@ -222,7 +222,7 @@ struct PosView: View {
                                                     token: { pos.activeWorkerToken }))
                 }
             } label: {
-                Image(systemName: "ellipsis")
+                BrandIcon("ellipsis")
             }
             .accessibilityLabel(Text("action.more"))
         }
@@ -262,7 +262,7 @@ struct PosView: View {
             VStack(spacing: Space.s2) {
                 Button { sheet = .cart } label: {
                     HStack {
-                        Image(systemName: "cart.fill")
+                        BrandIcon("cart.fill")
                         Text("pos.cartCount \(model.cart.count)")
                         Spacer()
                         Text(fmt.money(model.cart.totalAgorot))
@@ -274,15 +274,13 @@ struct PosView: View {
                     .frame(height: 52)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .glassEffectID("cart", in: glass)
+                .brandSurface(.regular.interactive(), in: .capsule)
                 .disabled(model.cart.isEmpty)
 
                 // The discount, labelled and in reach (never hidden in the cart): opens the cart
                 // on the discount; once one is applied it shows the amount ("הנחה ‑₪X").
                 if !model.cart.lines.isEmpty {
                     DiscountButton(amountAgorot: model.cart.discountAgorot) { sheet = .discount }
-                        .glassEffectID("discount", in: glass)
                         .disabled(model.paying)
                 }
 
@@ -306,22 +304,20 @@ struct PosView: View {
                                     RoundedRectangle(cornerRadius: 22).strokeBorder(BrandColor.gallop, lineWidth: 3)
                                 }
                             }
-                            .glassEffect(method == .cash ? .regular.tint(theme.accent).interactive() : .regular.interactive(),
+                            .brandSurface(method == .cash ? .regular.tint(theme.accent).interactive() : .regular.interactive(),
                                          in: .rect(cornerRadius: 22))
-                            .glassEffectID("pay-\(method.rawValue)", in: glass)
                             .disabled(model.paying)
                             .accessibilityLabel(Text("pos.payWith \(String(localized: PayCopy.name(method)))"))
                         }
                         Button { sheet = .gateway } label: {
                             VStack(spacing: 2) {
-                                Image(systemName: "qrcode").font(.title3)
+                                BrandIcon("qrcode").font(.title3)
                                 Text("gateway.short").font(.subheadline.weight(.semibold))
                             }
                             .frame(maxWidth: .infinity, minHeight: 64)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
-                        .glassEffectID("pay-qr", in: glass)
+                        .brandSurface(.regular.interactive(), in: .rect(cornerRadius: 22))
                         .disabled(!model.qrAllowed || model.paying)
                         .accessibilityLabel(Text("gateway.title"))
                     }
@@ -406,7 +402,7 @@ struct ProductTile: View {
                             .foregroundStyle(left <= 3 ? BrandColor.gallopInk : BrandColor.inkMuted)
                     }
                     if !item.options.isEmpty {
-                        Image(systemName: "slider.horizontal.3").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                        BrandIcon("slider.horizontal.3").font(.caption).foregroundStyle(BrandColor.inkMuted)
                     }
                 }
             }
@@ -454,11 +450,11 @@ struct PendingBanner: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             if model.pending > 0 {
                 HStack {
-                    Image(systemName: "icloud.and.arrow.up")
+                    BrandIcon("icloud.and.arrow.up")
                     Text("pos.pending \(model.pending)")
                     Spacer()
                     Button("action.retry") { Task { await model.flush() } }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                 }
                 .foregroundStyle(BrandColor.warning)
@@ -519,7 +515,7 @@ struct ComboSuggestionBanner: View {
             }
             Spacer()
             Button("menu.apply", action: apply)
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.small)
         }
         .padding(Space.s4)

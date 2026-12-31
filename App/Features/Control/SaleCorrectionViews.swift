@@ -51,7 +51,7 @@ struct EmployeeSalesSection: View {
         .navigationDestination(isPresented: $goDayEnd) { DayEndScreen() }
         .navigationDestination(isPresented: $goCloses) {
             if let ops = app.scope?.ops {
-                ClosesReviewView(model: ops).background(Backdrop()).navigationTitle(Text("ops.closes"))
+                ClosesReviewView(model: ops)
             }
         }
     }
@@ -75,7 +75,7 @@ struct EmployeeSalesSection: View {
         }
         if canManage {
             NavigationLink(value: ControlRoute.saleCorrections) {
-                Label("sale.fix.title", systemImage: "tray.and.arrow.down")
+                Label("sale.fix.title", icon: "tray.and.arrow.down")
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: 44)
             }
@@ -113,15 +113,15 @@ struct EmployeeSalesSection: View {
                 Button {
                     editing = SaleEditModel(api: app.api, sale: s, products: products)
                 } label: {
-                    Label("sale.edit.edit", systemImage: "pencil.line").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("sale.edit.edit", icon: "pencil.line").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 Button(role: .destructive) {
                     cancelling = SaleCancelModel(api: app.api, sale: s)
                 } label: {
                     Label("sale.edit.cancel", systemImage: "nosign").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
         } else if s.locked {
             // Which close locks it: End of Day reopens under סגירת יום, a till or stand close
@@ -139,7 +139,7 @@ struct EmployeeSalesSection: View {
                         .font(.footnote.weight(.semibold))
                         .frame(minHeight: 44)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
             .padding(Space.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,6 +165,26 @@ struct EmployeeSalesSection: View {
 /// A recorded sale as a card: the time, the method's mark, the total; the items; the tags
 /// (בוטלה, ממתין לאישור הקבלה, אומת אוטומטית ✓, תוקנה, the request's state); the corrections
 /// log; then the caller's actions.
+/// `.cc-sale`: a line of a card with the next one under it (a sale to report is washed red with a
+/// red edge); on the manager's screen each sale is its own card.
+private struct SaleRowGround: ViewModifier {
+    let card: Bool
+    let must: Bool
+
+    func body(content: Content) -> some View {
+        if card {
+            content
+                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+                .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        } else {
+            content
+                .background(must ? BrandColor.danger.opacity(0.06) : .clear)
+                .overlay(alignment: .leading) { if must { BrandColor.danger.frame(width: 3) } }
+                .overlay(alignment: .bottom) { BrandColor.line.frame(height: 1) }
+        }
+    }
+}
+
 struct SaleRowCard<Actions: View>: View {
     @Environment(\.fmt) private var fmt
     let sale: ManagedSaleOut
@@ -223,11 +243,10 @@ struct SaleRowCard<Actions: View>: View {
             }
             actions
         }
-        .padding(Space.s3)
+        .padding(.vertical, Space.s3)
+        .padding(.horizontal, employee ? Space.s2 : Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
-        .overlay(RoundedRectangle(cornerRadius: Radius.lg)
-            .strokeBorder(employee && s.mustReport == true ? BrandColor.danger : BrandColor.line, lineWidth: 1))
+        .modifier(SaleRowGround(card: !employee, must: employee && s.mustReport == true))
         .opacity(cancelled ? 0.75 : 1)
     }
 
@@ -287,7 +306,7 @@ struct SaleDraftSections: View {
                         }
                     }
                 } label: {
-                    Label("sale.edit.addProduct", systemImage: "plus.circle").frame(minHeight: 44)
+                    Label("sale.edit.addProduct", icon: "plus.circle").frame(minHeight: 44)
                 }
             }
         } header: {
@@ -295,6 +314,7 @@ struct SaleDraftSections: View {
         } footer: {
             VStack(alignment: .leading, spacing: Space.s1) {
                 if editor.problem == .empty { Text("sale.edit.emptyHint") }
+                if editor.problem == .price { Text("catalog.issue.price").foregroundStyle(BrandColor.danger) }
                 Text("sale.edit.stockNote")
             }
         }
@@ -360,7 +380,7 @@ struct SaleDraftSections: View {
                         }
                     }
                 } label: {
-                    Label("sale.edit.swap", systemImage: "arrow.triangle.2.circlepath")
+                    Label("sale.edit.swap", icon: "arrow.triangle.2.circlepath")
                         .font(.subheadline.weight(.semibold))
                         .frame(minHeight: 44)
                 }
@@ -394,7 +414,7 @@ struct SaleDraftSections: View {
                 Button {
                     editor.unswap(line: instead.line)
                 } label: {
-                    Label("sale.edit.swapUndo", systemImage: "arrow.uturn.backward")
+                    Label("sale.edit.swapUndo", icon: "arrow.uturn.backward")
                         .font(.subheadline.weight(.semibold))
                         .frame(minHeight: 44)
                 }
@@ -443,7 +463,7 @@ struct QuickReasonChips: View {
                                 .contentShape(.capsule)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(.regular.tint(on ? BrandColor.meadow.opacity(0.25) : nil).interactive(), in: .capsule)
+                        .brandSurface(.regular.tint(on ? BrandColor.meadow.opacity(0.25) : nil).interactive(), in: .capsule)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
@@ -486,6 +506,7 @@ struct SaleEditSheet: View {
                 }
                 SaleDraftSections(editor: model.editor, reasonLabel: "sale.edit.reason", reasonHint: "sale.edit.reasonHint")
             }
+            .siteGround()
             .navigationTitle(Text("sale.edit.editTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -571,13 +592,14 @@ struct SaleCancelSheet: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.danger)
                     .disabled(!model.ready)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
             }
+            .siteGround()
             .navigationTitle(Text("sale.edit.cancelTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -737,18 +759,18 @@ private struct SaleCorrectionRequestRow: View {
                     } label: {
                         HStack(spacing: Space.s1) {
                             if model.deciding == r.id { ProgressView() }
-                            Label("sale.fix.approve", systemImage: "checkmark")
+                            Label("sale.fix.approve", icon: "checkmark")
                         }
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .tint(BrandColor.meadow)
                     Button {
                         Task { await model.decide(r, approve: false) }
                     } label: {
-                        Label("sale.fix.reject", systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 44)
+                        Label("sale.fix.reject", icon: "xmark").frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
                 .disabled(model.deciding != nil)
                 Text("sale.fix.hint").font(.caption).foregroundStyle(BrandColor.inkMuted)
@@ -786,7 +808,7 @@ struct SaleCorrectionsMoreLabel: View {
 
     var body: some View {
         HStack {
-            Label("sale.fix.title", systemImage: "tray.and.arrow.down")
+            Label("sale.fix.title", icon: "tray.and.arrow.down")
             Spacer()
             if let n = model?.pendingCount, n > 0 {
                 Text(String(n))

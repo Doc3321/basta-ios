@@ -15,7 +15,7 @@ struct PosGiftCardField: View {
     var body: some View {
         if let gift = model.giftCard {
             HStack(spacing: Space.s3) {
-                Image(systemName: "giftcard.fill")
+                BrandIcon("giftcard.fill")
                     .foregroundStyle(BrandColor.meadow)
                     .accessibilityHidden(true)
                 Text("pos.gift.applied") + Text(verbatim: " ") + Text(verbatim: Bidi.ltr("•••• \(gift.last4)")).monospacedDigit()
@@ -27,10 +27,9 @@ struct PosGiftCardField: View {
                 Button {
                     model.giftCard = nil
                 } label: {
-                    Image(systemName: "xmark").frame(width: 44, height: 44)
+                    BrandIcon("xmark").frame(width: 44, height: 44)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonStyle(.brandRound)
                 .accessibilityLabel(Text("pos.gift.remove"))
             }
             .frame(minHeight: 44)
@@ -43,10 +42,10 @@ struct PosGiftCardField: View {
                     check = GiftCardCheckModel(api: app.api, token: { pos.activeWorkerToken })
                 }
             } label: {
-                Label("pos.gift.have", systemImage: "giftcard")
+                Label("pos.gift.have", icon: "giftcard")
                     .frame(minHeight: 44)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(model.cart.isEmpty)
         } else if let check {
             form(check)
@@ -74,12 +73,12 @@ struct PosGiftCardField: View {
                         Text("pos.gift.apply")
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .frame(minHeight: 44)
                 .disabled(!check.canCheck)
             }
             if check.unusable {
-                Label("pos.gift.unusable", systemImage: "info.circle")
+                Label("pos.gift.unusable", icon: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(BrandColor.ink)
             }

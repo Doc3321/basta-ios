@@ -84,6 +84,7 @@ public final class MakeOwnerModel {
     /// Confirms the second factor, then sends the request again.
     @discardableResult
     public func verifyAndSubmit() async -> MakeOwnerOut? {
+        guard !busy else { return nil }
         busy = true
         problem = nil
         do {

@@ -15,7 +15,6 @@ struct CopilotCard: View {
     @State private var model: CopilotModel?
     @State private var voice = VoiceInput()
     @FocusState private var focused: Bool
-    @Namespace private var glass
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -94,22 +93,21 @@ struct CopilotCard: View {
         }
         .padding(Space.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .background(BrandColor.surface, in: .rect(cornerRadius: Radius.lg))
         .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
     }
 
     private var header: some View {
         HStack(alignment: .top, spacing: Space.s3) {
-            Image(systemName: "sparkles")
-                .font(.title3)
-                .foregroundStyle(BrandColor.meadow)
+            BrandIcon("sparkles")
+                .font(.sans(19))
+                .foregroundStyle(BrandColor.tintLilacInk)
                 .frame(width: 40, height: 40)
-                .background(BrandColor.meadowSoft, in: .circle)
+                .background(BrandColor.tintLilac, in: .circle)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("copilot.title")
-                    .font(.headline)
-                    .foregroundStyle(BrandColor.ink)
+                    .sectionTitle()
                     .accessibilityAddTraits(.isHeader)
                 Text("copilot.subtitle")
                     .font(.caption)
@@ -119,85 +117,85 @@ struct CopilotCard: View {
         }
     }
 
-    // MARK: the composer (the control layer: glass, like the ask screen's)
+    // MARK: the composer: the text, then "דברו" and "שלח" (as the site's form)
 
     private func composer(_ model: CopilotModel) -> some View {
         let draft = Binding(get: { model.draft }, set: { model.draft = String($0.prefix(600)) })
+        let listening = voice.state == .listening
         return VStack(alignment: .leading, spacing: Space.s2) {
             if voice.state == .unavailable || voice.state == .denied {
                 (voice.state == .denied ? Text("voice.denied") : Text("voice.unavailable"))
-                    .font(.footnote)
+                    .font(.sans(13, relativeTo: .footnote))
                     .foregroundStyle(BrandColor.inkMuted)
             }
-            GlassEffectContainer(spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    TextField(model.mode == .employee ? LocalizedStringKey("copilot.placeholder.employee")
-                                                      : LocalizedStringKey("copilot.placeholder.manager"),
-                              text: draft, axis: .vertical)
-                        .lineLimit(1...4)
-                        .focused($focused)
-                        .submitLabel(.send)
-                        .onSubmit { Task { await model.ask() } }
-                        .disabled(voice.state == .listening)
-                        .padding(.horizontal, Space.s4)
-                        .padding(.vertical, Space.s3)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                        .glassEffectID("field", in: glass)
-                        .accessibilityLabel(Text("copilot.title"))
-                    Button {
-                        focused = false
-                        Task { await voice.toggle(locale: .current) }
-                    } label: {
-                        Image(systemName: voice.state == .listening ? "stop.fill" : "mic.fill")
-                            .font(.title3)
-                            .symbolEffect(.variableColor.iterative, isActive: voice.state == .listening)
-                            .frame(width: 48, height: 48)
+            TextField(model.mode == .employee ? LocalizedStringKey("copilot.placeholder.employee")
+                                              : LocalizedStringKey("copilot.placeholder.manager"),
+                      text: draft, axis: .vertical)
+                .font(.sans(16))
+                .lineLimit(2...5)
+                .focused($focused)
+                .submitLabel(.send)
+                .onSubmit { Task { await model.ask() } }
+                .disabled(listening)
+                .padding(Space.s3)
+                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+                .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(focused ? BrandColor.meadow : BrandColor.lineStrong, lineWidth: 1))
+                .contentShape(.rect)
+                .onTapGesture { focused = true }
+                .accessibilityLabel(Text("copilot.title"))
+            HStack(spacing: Space.s2) {
+                Spacer(minLength: 0)
+                Button {
+                    focused = false
+                    Task { await voice.toggle(locale: .current) }
+                } label: {
+                    HStack(spacing: 6) {
+                        BrandIcon(listening ? "stop.fill" : "mic")
+                        listening ? Text("copilot.stop") : Text("copilot.start")
                     }
-                    .buttonStyle(.plain)
-                    .glassEffect(voice.state == .listening ? .regular.tint(BrandColor.danger.opacity(0.5)).interactive() : .regular.interactive(), in: .circle)
-                    .glassEffectID("mic", in: glass)
-                    .accessibilityLabel(voice.state == .listening ? Text("copilot.stop") : Text("copilot.start"))
-                    if model.canAsk {
-                        Button {
-                            focused = false
-                            Task { await model.ask() }
-                        } label: {
-                            Image(systemName: "arrow.up").font(.title3.weight(.bold)).frame(width: 48, height: 48)
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(BrandColor.onMeadow)
-                        .glassEffect(.regular.tint(BrandColor.meadow).interactive(), in: .circle)
-                        .glassEffectID("send", in: glass)
-                        .accessibilityLabel(Text("copilot.send"))
-                    }
+                    .frame(minHeight: 28)
                 }
+                .buttonStyle(.brandSecondary)
+                Button {
+                    focused = false
+                    Task { await model.ask() }
+                } label: {
+                    HStack(spacing: 6) {
+                        BrandIcon("paperplane")
+                        model.asking ? Text("copilot.thinking") : Text("copilot.send")
+                    }
+                    .frame(minHeight: 28)
+                }
+                .buttonStyle(.brandPrimary)
+                .disabled(!model.canAsk || model.asking)
             }
-            .animation(.snappy, value: model.canAsk)
+            .controlSize(.small)
         }
     }
 
     /// Three examples for this side; a tap asks it.
     private func examples(_ model: CopilotModel) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            GlassEffectContainer(spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    ForEach(CopilotLogic.examples(model.mode), id: \.self) { key in
-                        Button {
-                            focused = false
-                            Task { await model.ask(NSLocalizedString(key, comment: "")) }
-                        } label: {
-                            Text(LocalizedStringKey(key))
-                                .font(.footnote.weight(.semibold))
-                                .lineLimit(1)
-                                .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.glass)
-                    }
+        WrapRow(spacing: Space.s2) {
+            ForEach(CopilotLogic.examples(model.mode), id: \.self) { key in
+                Button {
+                    focused = false
+                    Task { await model.ask(NSLocalizedString(key, comment: "")) }
+                } label: {
+                    Text(LocalizedStringKey(key))
+                        .font(.sans(14, relativeTo: .footnote))
+                        .foregroundStyle(BrandColor.ink)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, Space.s3)
+                        .padding(.vertical, Space.s2)
+                        .frame(minHeight: 38)
+                        .background(BrandColor.surface, in: .capsule)
+                        .overlay(Capsule().strokeBorder(BrandColor.line, lineWidth: 1))
+                        .contentShape(.capsule)
                 }
-                .padding(.vertical, 2)
+                .buttonStyle(.plain)
             }
         }
-        .scrollClipDisabled()
     }
 
     /// "פתח את המסך": the app's own screen when it has one (pushes as a deep link), else the
@@ -235,7 +233,7 @@ private struct CopilotAnswer: View {
                     Button { open(reply.path) } label: {
                         Text("copilot.guide.open").frame(minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                 }
             case .action where !(reply.actions ?? []).isEmpty:
                 let actions = reply.actions ?? []
@@ -282,7 +280,7 @@ private struct CopilotAnswer: View {
             Button { open(reply.path) } label: {
                 Text("copilot.guide.open").frame(minHeight: 44)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
         }
     }
 }
@@ -335,11 +333,11 @@ private struct CopilotActionCard: View {
                         }
                         .frame(minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(model.running != nil)
                     Button("copilot.action.cancel") { model.dismiss() }
                         .frame(minHeight: 44)
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(model.running != nil)
                 }
             } else {
@@ -385,14 +383,14 @@ private struct CopilotCheckRow: View {
                         }
                         .frame(minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .disabled(model.running != nil)
                 }
                 if check.path != nil {
                     Button { open(check.path) } label: {
                         Text("copilot.checks.open").frame(minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                 }
             }
         }

@@ -29,30 +29,30 @@ struct ChainAlertSettingsView: View {
     let canManage: Bool
 
     var body: some View {
-        Form {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if model.draft != nil {
-                Section {
-                    Text("alerts.settings.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+        SitePage(title: Text("alerts.settings.title")) {
+            SiteSections {
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
                 }
-                ForEach(ChainAlertRule.allCases) { rule in
-                    ruleSection(rule)
+                if model.draft != nil {
+                    Section {
+                        Text("alerts.settings.subtitle").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(ChainAlertRule.allCases) { rule in
+                        ruleSection(rule)
+                    }
+                    Section {
+                        Toggle("alerts.settings.push", isOn: pushBinding)
+                    } footer: {
+                        if !canManage { Text("alerts.settings.readOnly") }
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 120).sitePlain()
                 }
-                Section {
-                    Toggle("alerts.settings.push", isOn: pushBinding)
-                } footer: {
-                    if !canManage { Text("alerts.settings.readOnly") }
-                }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 120).listRowBackground(Color.clear)
             }
         }
         .disabled(!canManage && model.draft != nil)
-        .navigationTitle(Text("alerts.settings.title"))
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canManage {
                 ToolbarItem(placement: .confirmationAction) {

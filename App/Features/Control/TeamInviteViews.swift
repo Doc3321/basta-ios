@@ -98,6 +98,7 @@ struct TeamInviteSheet: View {
                 listSections
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.team.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -147,7 +148,7 @@ struct TeamInviteSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canCreateOpen)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
@@ -184,7 +185,7 @@ struct TeamInviteSheet: View {
             .onDelete { offsets in model.remove(atOffsets: offsets) }
             if model.canAddRow {
                 Button { withAnimation { model.addRow() } } label: {
-                    Label("control.team.addRow", systemImage: "plus")
+                    Label("control.team.addRow", icon: "plus")
                 }
             }
         } header: {
@@ -216,10 +217,10 @@ struct TeamInviteSheet: View {
         if model.checkIsCurrent, let check = model.check {
             Section {
                 if check.ok {
-                    Label("control.team.checkOk", systemImage: "checkmark.circle.fill")
+                    Label("control.team.checkOk", icon: "checkmark.circle.fill")
                         .foregroundStyle(BrandColor.success)
                 } else {
-                    Label("control.team.checkFix \(model.warnings)", systemImage: "exclamationmark.triangle.fill")
+                    Label("control.team.checkFix \(model.warnings)", icon: "exclamationmark.triangle.fill")
                         .foregroundStyle(BrandColor.warning)
                 }
             }
@@ -240,7 +241,7 @@ struct TeamInviteSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             .disabled(!model.canCheck)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
@@ -257,7 +258,7 @@ struct TeamInviteSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canCreate)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: Space.s2, leading: 0, bottom: 0, trailing: 0))
@@ -286,7 +287,7 @@ struct TeamDraftRow: View {
                     .font(.body.weight(.semibold))
                 if canRemove {
                     Button(action: remove) {
-                        Image(systemName: "xmark.circle.fill")
+                        BrandIcon("xmark.circle.fill")
                             .foregroundStyle(BrandColor.lineStrong)
                             .frame(width: 32, height: 32)
                     }
@@ -315,7 +316,7 @@ struct TeamDraftRow: View {
                         Label {
                             Text(standsTitle).lineLimit(1)
                         } icon: {
-                            Image(systemName: "mappin.and.ellipse")
+                            BrandIcon("mappin.and.ellipse")
                         }
                         .font(.footnote.weight(.semibold))
                     }
@@ -352,7 +353,7 @@ struct TeamDraftRow: View {
                 Label {
                     Text(checked.status == .existing ? LocalizedStringKey("control.team.rowExisting") : LocalizedStringKey("control.team.rowOk"))
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill")
+                    BrandIcon("checkmark.circle.fill")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(BrandColor.success)
@@ -360,7 +361,7 @@ struct TeamDraftRow: View {
                 Label {
                     Text(ProblemCopy.slug(checked.problem))
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    BrandIcon("exclamationmark.triangle.fill")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(BrandColor.warning)
@@ -369,7 +370,7 @@ struct TeamDraftRow: View {
             Label {
                 Text(ProblemCopy.slug(localProblem.rawValue))
             } icon: {
-                Image(systemName: "exclamationmark.triangle")
+                BrandIcon("exclamationmark.triangle")
             }
             .font(.caption)
             .foregroundStyle(BrandColor.warning)
@@ -403,6 +404,7 @@ struct TeamPasteSheet: View {
                     Text("control.team.pasteHint")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.team.paste"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -498,6 +500,7 @@ struct TeamInviteLinkView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("control.team.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -590,7 +593,7 @@ struct TeamInvitesSheet: View {
                 }
                 if let newInvite {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button(action: newInvite) { Image(systemName: "plus") }
+                        Button(action: newInvite) { BrandIcon("plus") }
                             .accessibilityLabel(Text("control.team.title"))
                     }
                 }

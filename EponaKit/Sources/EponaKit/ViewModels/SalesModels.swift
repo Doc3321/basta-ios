@@ -47,6 +47,7 @@ public final class QuotesModel {
 
     /// A copy as a new draft; nil on a refusal (shown in `problem`).
     public func duplicate(_ id: UUID) async -> QuoteOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -62,6 +63,7 @@ public final class QuotesModel {
 
     @discardableResult
     public func delete(_ id: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -77,6 +79,7 @@ public final class QuotesModel {
 
     /// Issues the deposit or the final document (through the invoicing provider).
     public func invoice(_ id: UUID, kind: QuoteInvoiceKind) async -> QuoteOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -116,6 +119,7 @@ public final class QuotesModel {
     /// Texts the customer the link (`message`) or only makes it (`link`, to share by hand).
     /// Returns the answer with the link.
     public func send(_ id: UUID, byMessage: Bool) async -> QuoteSendOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -130,6 +134,7 @@ public final class QuotesModel {
     }
 
     public func move(_ id: UUID, to status: QuoteStatus) async -> QuoteOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -418,6 +423,7 @@ public final class GiftCardsModel {
     }
 
     public func lookup(_ code: String) async {
+        guard !busy else { return }
         let clean = GiftCardRules.normalize(code)
         guard !clean.isEmpty else { return }
         busy = true
@@ -433,6 +439,7 @@ public final class GiftCardsModel {
 
     @discardableResult
     public func issue(amountAgorot: Int, buyer: String?, recipient: String?, message: String?) async -> Bool {
+        guard !busy else { return false }
         guard amountAgorot > 0 else { return false }
         busy = true
         defer { busy = false }
@@ -458,6 +465,7 @@ public final class GiftCardsModel {
     /// once in `issued` (never stored on the phone).
     @discardableResult
     public func reissue(_ card: GiftCardOut, reason: String?) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -474,6 +482,7 @@ public final class GiftCardsModel {
 
     @discardableResult
     public func void(_ card: GiftCardOut, reason: String?) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -537,6 +546,7 @@ public final class WaOrderingModel {
     public func setNewCustomers(_ value: Bool) async { await save(CommerceSettingsIn(waNewCustomers: value)) }
 
     private func save(_ body: CommerceSettingsIn) async {
+        guard !saving else { return }
         saving = true
         defer { saving = false }
         do {

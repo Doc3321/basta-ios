@@ -36,10 +36,14 @@ public final class OrdersBoardModel {
     public func load() async {
         loading = orders.isEmpty
         defer { loading = false }
+        let asked = (day, branch)
         do {
-            orders = try await api.send(API.listShopOrdersFiltered(day: day, branch: branch, fulfilment: nil))
+            let out = try await api.send(API.listShopOrdersFiltered(day: day, branch: branch, fulfilment: nil))
+            guard asked == (day, branch) else { return }
+            orders = out
             problem = nil
         } catch {
+            guard asked == (day, branch) else { return }
             problem = APIError.from(error)
         }
         if branches.isEmpty, let list = try? await api.send(API.listShopBranches()) {

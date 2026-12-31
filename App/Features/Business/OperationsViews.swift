@@ -30,7 +30,7 @@ struct TransfersView: View {
                     Label {
                         Text("transfer.done \(moved)")
                     } icon: {
-                        Image(systemName: "checkmark.circle.fill")
+                        BrandIcon("checkmark.circle.fill")
                     }
                     .foregroundStyle(BrandColor.success)
                     .font(.subheadline.weight(.semibold))
@@ -118,7 +118,7 @@ struct SuggestionCard: View {
             }
             ForEach(suggestion.moves, id: \.fromBranchId) { m in
                 HStack(spacing: Space.s2) {
-                    Image(systemName: "arrow.uturn.backward").foregroundStyle(BrandColor.meadow).accessibilityHidden(true)
+                    BrandIcon("arrow.uturn.backward").foregroundStyle(BrandColor.meadow).accessibilityHidden(true)
                     Text("transfer.from \(m.fromBranch) \(m.quantity)").font(.subheadline)
                     Spacer()
                     Text("transfer.km \(fmt.number(m.km))").font(.caption).foregroundStyle(BrandColor.inkMuted)
@@ -136,15 +136,15 @@ struct SuggestionCard: View {
                 Spacer()
                 if let dismiss {
                     Button("transfer.dismiss", action: dismiss)
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(busy)
                         .accessibilityHint(Text("transfer.dismissHint"))
                 }
                 if canMove {
                     Button(action: move) {
-                        Label("transfer.move", systemImage: "arrow.left.arrow.right")
+                        Label("transfer.move", icon: "arrow.left.arrow.right")
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(busy)
                 }
             }
@@ -203,7 +203,7 @@ struct SupplySplitView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(product == nil || Int(total.filter(\.isNumber)) ?? 0 <= 0 || model.busy)
             } footer: {
                 Text("supplySplit.hint")
@@ -229,10 +229,10 @@ struct SupplySplitView: View {
                         .accessibilityElement(children: .combine)
                     }
                     if plan.applied {
-                        Label("supplySplit.applied", systemImage: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                        Label("supplySplit.applied", icon: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
                     } else {
                         Button("supplySplit.apply", systemImage: "tray.and.arrow.down") { confirmApply = true }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .disabled(model.busy)
                     }
                 } header: {
@@ -259,6 +259,7 @@ struct SupplySplitView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.supplySplit"))
         .task { await model.load() }
         .confirmationDialog(Text("supplySplit.applyTitle"), isPresented: $confirmApply, titleVisibility: .visible) {
@@ -413,8 +414,8 @@ struct FactorsView: View {
                     Text(fmt.day(w.day)).monospacedDigit()
                     Text(w.city).foregroundStyle(BrandColor.inkMuted)
                     Spacer()
-                    if w.rainy { Image(systemName: "cloud.rain").accessibilityLabel(Text("factors.rain")) }
-                    if w.hot { Image(systemName: "sun.max").accessibilityLabel(Text("factors.heat")) }
+                    if w.rainy { BrandIcon("cloud.rain").accessibilityLabel(Text("factors.rain")) }
+                    if w.hot { BrandIcon("sun.max").accessibilityLabel(Text("factors.heat")) }
                     if let max = w.tempMax { Text(Bidi.ltr(NumberText.decimal(max, maxFraction: 0) + "°")).monospacedDigit() }
                 }
                 .font(.subheadline)
@@ -444,7 +445,7 @@ struct RulesView: View {
                 Text("rules.readOnly").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
             if let run = model.lastRun {
-                Label { Text("rules.ran \(run.created)") } icon: { Image(systemName: "checkmark.circle") }
+                Label { Text("rules.ran \(run.created)") } icon: { BrandIcon("checkmark.circle") }
                     .font(.footnote).foregroundStyle(BrandColor.success)
             }
             ForEach(model.rules) { rule in
@@ -471,6 +472,7 @@ struct RulesView: View {
                     }
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.rules"))
         .toolbar {
             if model.canManage {
@@ -527,6 +529,7 @@ struct NewRuleSheet: View {
                 }
                 .accessibilityAddTraits(picked == type.key ? .isSelected : [])
             }
+            .siteGround()
             .navigationTitle(Text("rules.addTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -642,6 +645,7 @@ struct RuleEditorSheet: View {
                     Button("rules.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(verbatim: rule.name ?? type?.name(fmt.locale) ?? rule.type))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -771,6 +775,7 @@ struct RulePreviewSheet: View {
                     ProgressView().frame(maxWidth: .infinity)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("rules.previewTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("action.close", systemImage: "xmark") { dismiss() } } }
@@ -878,6 +883,7 @@ struct AuditLogView: View {
                 if model.loading { ProgressView().frame(maxWidth: .infinity) }
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.audit"))
         .refreshable { await model.load() }
         .task { await model.load() }
@@ -912,72 +918,82 @@ struct ExportsView: View {
     @State private var branches: [BranchOut] = []
 
     var body: some View {
-        Form {
-            Section {
-                Picker("exports.kind", selection: $kind) {
-                    ForEach(ExportKind.requestable, id: \.self) { k in Text(ExportCopy.kind(k)).tag(k) }
-                }
-                Picker("exports.range", selection: $range) {
-                    ForEach(ExportRange.allCases, id: \.self) { r in Text(RangeCopy.title(r)).tag(r) }
-                }
-                if branches.count > 1 {
-                    Picker("exports.stand", selection: $branch) {
-                        Text("exports.allStands").tag(UUID?.none)
-                        ForEach(branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
+        SitePage(title: Text("hub.exports")) {
+            SiteSections {
+                Section {
+                    LabeledContent("exports.kind") {
+                        Picker("exports.kind", selection: $kind) {
+                            ForEach(ExportKind.requestable, id: \.self) { k in Text(ExportCopy.kind(k)).tag(k) }
+                        }
+                        .labelsHidden()
                     }
-                }
-                Picker("exports.format", selection: $format) {
-                    Text(verbatim: "Excel").tag("xlsx")
-                    Text(verbatim: "PDF").tag("pdf")
-                    Text(verbatim: "CSV").tag("csv")
-                }
-                .pickerStyle(.segmented)
-                Button {
-                    let dates = range.dates(today: JerusalemTime.today())
-                    Task { await model.request(OpsExportIn(kind: kind, start: dates.start, end: dates.end, branchId: branch, format: format, locale: fmt.locale)) }
-                } label: {
-                    HStack {
-                        if model.busy { ProgressView().controlSize(.small) }
-                        Text("exports.request")
+                    LabeledContent("exports.range") {
+                        Picker("exports.range", selection: $range) {
+                            ForEach(ExportRange.allCases, id: \.self) { r in Text(RangeCopy.title(r)).tag(r) }
+                        }
+                        .labelsHidden()
                     }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(model.busy)
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem).listRowBackground(Color.clear)
-            }
-            if app.session.capabilities.isOwner {
-                BackupSection(exports: model)
-            }
-            Section("exports.recent") {
-                if model.jobs.isEmpty { Text("exports.none").foregroundStyle(BrandColor.inkMuted) }
-                ForEach(model.jobs) { job in
-                    VStack(alignment: .leading, spacing: Space.s2) {
+                    if branches.count > 1 {
+                        LabeledContent("exports.stand") {
+                            Picker("exports.stand", selection: $branch) {
+                                Text("exports.allStands").tag(UUID?.none)
+                                ForEach(branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
+                            }
+                            .labelsHidden()
+                        }
+                    }
+                    Picker("exports.format", selection: $format) {
+                        Text(verbatim: "Excel").tag("xlsx")
+                        Text(verbatim: "PDF").tag("pdf")
+                        Text(verbatim: "CSV").tag("csv")
+                    }
+                    .pickerStyle(.segmented)
+                    Button {
+                        let dates = range.dates(today: JerusalemTime.today())
+                        Task { await model.request(OpsExportIn(kind: kind, start: dates.start, end: dates.end, branchId: branch, format: format, locale: fmt.locale)) }
+                    } label: {
                         HStack {
-                            Text(ExportCopy.kind(job.exportKind)).font(.body.weight(.semibold))
-                            Spacer()
-                            ToneBadge(text: ExportCopy.status(job), tone: StatusTone.export(job))
+                            if model.busy { ProgressView().controlSize(.small) }
+                            Text("exports.request")
                         }
-                        HStack(spacing: Space.s2) {
-                            Text(fmt.dateTime(job.createdAt))
-                            Text(verbatim: job.format.uppercased())
-                            if let size = FileSize.text(job.size) { Text(verbatim: size) }
-                        }
-                        .font(.caption)
-                        .foregroundStyle(BrandColor.inkMuted)
-                        if job.done {
-                            FilePreviewButton(title: "exports.open", symbol: "doc.text") { await model.file(job) }
-                        }
-                        if let error = job.error, job.failed {
-                            Text(error).font(.caption).foregroundStyle(BrandColor.danger)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.brandPrimary)
+                    .disabled(model.busy)
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem).sitePlain()
+                }
+                if app.session.capabilities.isOwner {
+                    BackupSection(exports: model)
+                }
+                Section("exports.recent") {
+                    if model.jobs.isEmpty { Text("exports.none").foregroundStyle(BrandColor.inkMuted) }
+                    ForEach(model.jobs) { job in
+                        VStack(alignment: .leading, spacing: Space.s2) {
+                            HStack {
+                                Text(ExportCopy.kind(job.exportKind)).font(.body.weight(.semibold))
+                                Spacer()
+                                ToneBadge(text: ExportCopy.status(job), tone: StatusTone.export(job))
+                            }
+                            HStack(spacing: Space.s2) {
+                                Text(fmt.dateTime(job.createdAt))
+                                Text(verbatim: job.format.uppercased())
+                                if let size = FileSize.text(job.size) { Text(verbatim: size) }
+                            }
+                            .font(.caption)
+                            .foregroundStyle(BrandColor.inkMuted)
+                            if job.done {
+                                FilePreviewButton(title: "exports.open", symbol: "doc.text") { await model.file(job) }
+                            }
+                            if let error = job.error, job.failed {
+                                Text(error).font(.caption).foregroundStyle(BrandColor.danger)
+                            }
                         }
                     }
                 }
             }
         }
-        .navigationTitle(Text("hub.exports"))
         .refreshable { await model.load() }
         .task {
             await model.load()

@@ -86,20 +86,20 @@ struct TransferAlertCard: View {
                         if model.busy {
                             ProgressView()
                         } else {
-                            Label("control.transferAlert.done", systemImage: "checkmark.circle")
+                            Label("control.transferAlert.done", icon: "checkmark.circle")
                         }
                     }
                     .font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .layoutPriority(1)
                 Button(action: onOpen) {
                     Text("control.transferAlert.open")
                         .font(.body.weight(.semibold))
                         .frame(minWidth: 72, minHeight: 52)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
             }
             .disabled(model.busy)
             Text("control.transferAlert.doneHint")
@@ -139,7 +139,7 @@ struct TransferAlertCard: View {
 
     @ViewBuilder private func result(_ at: Date) -> some View {
         HStack(spacing: Space.s2) {
-            Image(systemName: "checkmark.circle.fill")
+            BrandIcon("checkmark.circle.fill")
                 .font(.title2)
                 .foregroundStyle(BrandColor.success)
                 .accessibilityHidden(true)
@@ -156,7 +156,7 @@ struct TransferAlertCard: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(BrandColor.inkMuted)
         TransferStockTable(from: suggestion.fromName, to: suggestion.toName, rows: TransferAlert.after(suggestion))
-        Label("control.transferAlert.synced", systemImage: "arrow.triangle.2.circlepath")
+        Label("control.transferAlert.synced", icon: "arrow.triangle.2.circlepath")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(BrandColor.ink)
         Text("control.transferAlert.doneAt \(fmt.clock(at))")
@@ -168,11 +168,10 @@ struct TransferAlertCard: View {
     @ViewBuilder private var closeButton: some View {
         if let onClose {
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                BrandIcon("xmark")
                     .frame(width: 32, height: 32)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.brandRound)
             .accessibilityLabel(Text("control.transferAlert.close"))
         }
     }

@@ -8,6 +8,9 @@ struct TicketListView: View {
     @Environment(AppModel.self) private var app
     let area: TicketArea
     var openID: UUID? = nil
+    /// "פתח בקשה": straight to a new one.
+    var startNew = false
+    @State private var started = false
     @State private var model: TicketListModel?
     @State private var open: OpenTicket?
     @State private var creating: NewTicketModel?
@@ -28,6 +31,10 @@ struct TicketListView: View {
         .task {
             if model == nil { model = TicketListModel(api: app.api, area: area) }
             if open == nil, let openID { open = OpenTicket(id: openID) }
+            if startNew, !started {
+                started = true
+                creating = NewTicketModel(api: app.api)
+            }
             await model?.load()
         }
     }
@@ -35,64 +42,50 @@ struct TicketListView: View {
     @ViewBuilder
     private func content(_ model: TicketListModel) -> some View {
         @Bindable var model = model
-        List {
+        SitePage(title: Text(area == .office ? LocalizedStringKey("tickets.inboxTitle") : LocalizedStringKey("tickets.myTitle")),
+                 subtitle: area == .office ? "tickets.inboxHint" : "tickets.myHint") {
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
             }
-            Section {
-                Text(area == .office ? LocalizedStringKey("tickets.inboxHint") : LocalizedStringKey("tickets.myHint"))
-                    .font(.subheadline)
-                    .foregroundStyle(BrandColor.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if area == .station {
-                    Button {
-                        creating = NewTicketModel(api: app.api)
-                    } label: {
-                        Label("tickets.open", systemImage: "plus.bubble")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(BrandColor.meadow)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+            if area == .station {
+                Button {
+                    creating = NewTicketModel(api: app.api)
+                } label: {
+                    Label("tickets.open", icon: "plus.bubble").frame(maxWidth: .infinity, minHeight: 36)
                 }
-                if area == .office {
-                    Picker("tickets.filters", selection: $model.filter) {
-                        ForEach(TicketLogic.InboxFilter.allCases, id: \.self) { f in
-                            Text(TicketCopy.filter(f)).tag(f)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: model.filter) { _, _ in Task { await model.load() } }
-                    if let branches = model.data?.branches, branches.count > 1 {
-                        Picker("tickets.stand", selection: $model.branch) {
-                            Text("tickets.allStands").tag(UUID?.none)
-                            ForEach(branches) { b in Text(b.name).tag(UUID?.some(b.id)) }
-                        }
+                .buttonStyle(.brandPrimary)
+            } else {
+                SiteChips(label: "tickets.filters", value: $model.filter, options: TicketLogic.InboxFilter.allCases.map { f in
+                    (f, Text(TicketCopy.filter(f)), model.data.flatMap { Self.count(f, $0.counts) })
+                })
+                .onChange(of: model.filter) { _, _ in Task { await model.load() } }
+                if let branches = model.data?.branches, branches.count > 1 {
+                    SiteSelect(label: "tickets.stand", placeholder: "tickets.allStands", value: $model.branch,
+                               options: branches.map { ($0.id, $0.name) }, none: "tickets.allStands")
                         .onChange(of: model.branch) { _, _ in Task { await model.load() } }
-                    }
                 }
             }
-            Section {
-                if let tickets = model.data?.tickets {
-                    if tickets.isEmpty {
-                        Text(area == .office ? LocalizedStringKey("tickets.inboxEmpty") : LocalizedStringKey("tickets.myEmpty"))
-                            .font(.subheadline)
-                            .foregroundStyle(BrandColor.inkMuted)
-                    }
+            if let counts = model.data?.counts, counts.unread > 0 {
+                Text("tickets.unreadCount \(counts.unread)").font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            }
+            if let tickets = model.data?.tickets {
+                if tickets.isEmpty {
+                    EmptyState(title: area == .office ? "tickets.inboxEmpty" : "tickets.myEmpty",
+                               message: area == .office ? "tickets.inboxEmptyHint" : nil, symbol: "text.bubble")
+                }
+                VStack(spacing: Space.s2) {
                     ForEach(tickets) { t in
-                        Button { open = OpenTicket(id: t.id) } label: { TicketRowView(ticket: t, showOpener: area == .office) }
-                            .buttonStyle(.plain)
+                        Button { open = OpenTicket(id: t.id) } label: {
+                            TicketRowView(ticket: t, showOpener: area == .office)
+                                .padding(Space.s3)
+                                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+                                .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(BrandColor.line, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                     }
-                } else if model.problem == nil {
-                    ProgressView().frame(maxWidth: .infinity)
                 }
-            } header: {
-                if let counts = model.data?.counts, counts.unread > 0 {
-                    Text("tickets.unreadCount \(counts.unread)")
-                }
+            } else if model.problem == nil {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 160)
             }
         }
         .refreshable { await model.load() }
@@ -108,6 +101,14 @@ struct TicketListView: View {
                 Task { await model.load() }
                 open = OpenTicket(id: opened)
             }
+        }
+    }
+
+    private static func count(_ filter: TicketLogic.InboxFilter, _ counts: TicketCountsOut) -> Int? {
+        switch filter {
+        case .active: counts.active
+        case .mine: counts.mine
+        case .decided, .all: nil
         }
     }
 
@@ -208,21 +209,21 @@ struct TicketDetailView: View {
     let assignees: [TicketPersonOut]
 
     var body: some View {
-        Form {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let d = model.detail {
-                summary(d.ticket, supply: d.supplyRequest)
-                if model.area == .office { managerActions(d.ticket) } else { employeeActions(d.ticket) }
-                thread(d)
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity)
+        SitePage(title: title) {
+            SiteSections {
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if let d = model.detail {
+                    summary(d.ticket, supply: d.supplyRequest)
+                    if model.area == .office { managerActions(d.ticket) } else { employeeActions(d.ticket) }
+                    thread(d)
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("action.close", systemImage: "xmark") { dismiss() }
@@ -288,21 +289,21 @@ struct TicketDetailView: View {
     private func managerActions(_ t: TicketOut) -> some View {
         if t.canDecide {
             Section {
-                TextField("tickets.decisionNote", text: $model.note, axis: .vertical)
+                TextField("tickets.decisionNote", text: $model.note, axis: .vertical).fieldStyle()
                 Button {
                     Task { await model.decide(approve: true) }
                 } label: {
-                    Label("tickets.approve", systemImage: "checkmark").frame(maxWidth: .infinity, minHeight: 48)
+                    Label("tickets.approve", icon: "checkmark").frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .tint(BrandColor.meadow)
                 .disabled(model.busy)
                 Button {
                     Task { await model.decide(approve: false) }
                 } label: {
-                    Label("tickets.reject", systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 48)
+                    Label("tickets.reject", icon: "xmark").frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(model.busy)
             } footer: {
                 if t.linkType != nil { Text("tickets.linkedNote") }
@@ -317,18 +318,24 @@ struct TicketDetailView: View {
                 if TicketLogic.isActive(t.status) {
                     Button("tickets.closeTicket") { Task { await model.setStatus("closed") } }
                         .frame(minHeight: 44)
-                    Picker("tickets.assignee", selection: Binding(
-                        get: { t.assigneeUserId },
-                        set: { user in Task { await model.assign(user) } })) {
-                        Text("tickets.unassigned").tag(UUID?.none)
-                        ForEach(assignees) { p in Text(p.name).tag(UUID?.some(p.userId)) }
-                    }
-                    Picker("tickets.priorityLabel", selection: Binding(
-                        get: { t.priority },
-                        set: { p in Task { await model.setPriority(p) } })) {
-                        ForEach(TicketPriority.allCases, id: \.self) { p in
-                            Text(TicketCopy.priority(p)).tag(p)
+                    LabeledContent("tickets.assignee") {
+                        Picker("tickets.assignee", selection: Binding(
+                            get: { t.assigneeUserId },
+                            set: { user in Task { await model.assign(user) } })) {
+                            Text("tickets.unassigned").tag(UUID?.none)
+                            ForEach(assignees) { p in Text(p.name).tag(UUID?.some(p.userId)) }
                         }
+                        .labelsHidden()
+                    }
+                    LabeledContent("tickets.priorityLabel") {
+                        Picker("tickets.priorityLabel", selection: Binding(
+                            get: { t.priority },
+                            set: { p in Task { await model.setPriority(p) } })) {
+                            ForEach(TicketPriority.allCases, id: \.self) { p in
+                                Text(TicketCopy.priority(p)).tag(p)
+                            }
+                        }
+                        .labelsHidden()
                     }
                 } else {
                     Button("tickets.reopen") { Task { await model.setStatus("open") } }
@@ -368,12 +375,12 @@ struct TicketDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: m.mine ? .trailing : .leading)
             }
-            TextField("tickets.reply", text: $model.reply, axis: .vertical)
+            TextField("tickets.reply", text: $model.reply, axis: .vertical).fieldStyle()
                 .lineLimit(1...5)
             Button {
                 Task { await model.send() }
             } label: {
-                Label("tickets.send", systemImage: "paperplane").frame(maxWidth: .infinity, minHeight: 44)
+                Label("tickets.send", icon: "paperplane").frame(maxWidth: .infinity, minHeight: 44)
             }
             .disabled(!model.canSend)
         }
@@ -414,6 +421,7 @@ struct NewTicketSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(model.kind.map(TicketCopy.kind) ?? "tickets.newTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

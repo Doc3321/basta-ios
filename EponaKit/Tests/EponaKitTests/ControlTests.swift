@@ -306,6 +306,19 @@ struct ControlModelTests {
         #expect(model.kind == .received)  // already has stock today
     }
 
+    @Test func aProductsPackIsSetAndCleared() throws {
+        func sent(_ pack: PackLogic.Pack?) throws -> String {
+            var patch = ShopProductPatch()
+            patch.setPack(pack)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            return String(decoding: try encoder.encode(patch), as: UTF8.self)
+        }
+        #expect(try sent(PackLogic.pack(size: 7, unit: "bucket")) == #"{"pack_size":7,"pack_unit":"bucket"}"#)
+        #expect(try sent(nil) == #"{"pack_size":null}"#)
+        #expect(ShopProductPatch().isEmpty)
+    }
+
     @Test func dayLockPlanReopensWidestFirstAndNamesWhoCan() {
         let now = Date()
         func lock(_ kind: DayLockKind, _ id: String, can: Bool = true, who: [String] = []) -> DayLockOut {

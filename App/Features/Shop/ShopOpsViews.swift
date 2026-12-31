@@ -19,7 +19,7 @@ private struct DayStepper: View {
             Button { step(-1) } label: {
                 Label("shopops.prevDay", systemImage: "chevron.backward").labelStyle(.iconOnly)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
             DatePicker("shopops.day", selection: Binding(
                 get: { JerusalemTime.start(of: day).addingTimeInterval(12 * 3600) },
                 set: { day = JerusalemTime.day(of: $0) }), displayedComponents: .date)
@@ -28,7 +28,7 @@ private struct DayStepper: View {
             Button { step(1) } label: {
                 Label("shopops.nextDay", systemImage: "chevron.forward").labelStyle(.iconOnly)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.brandSecondary)
         }
     }
 }
@@ -95,57 +95,60 @@ struct ProductionView: View {
     @Bindable var model: ProductionModel
 
     var body: some View {
-        List {
-            Section {
-                DayStepper(day: $model.day) { model.step($0) }
-                if model.stands.count > 1 {
-                    Picker("production.stand", selection: $model.branch) {
-                        Text("production.allStands").tag(UUID?.none)
-                        ForEach(model.stands) { b in Text(verbatim: b.name).tag(UUID?.some(b.id)) }
-                    }
-                }
-            } header: {
-                Text("production.title \(dayTitle(model.day))").textCase(nil)
-            } footer: {
-                if let p = model.production { Text("production.orders \(p.orders)").monospacedDigit() }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let p = model.production {
-                if p.groups.isEmpty {
-                    EmptyState(title: "production.emptyTitle", message: "production.emptyBody", symbol: "frying.pan")
-                        .frame(minHeight: 220)
-                        .listRowBackground(Color.clear)
-                } else {
-                    ForEach(p.groups) { g in
-                        Section {
-                            ForEach(g.rows) { r in row(r) }
-                        } header: {
-                            HStack {
-                                Text(verbatim: ShopOpsLogic.window(start: g.windowStart, end: g.windowEnd) ?? "")
-                                if g.windowStart == nil { Text("production.anyTime") }
-                                if !g.place.isEmpty { Text(verbatim: "· \(g.place)") }
-                                Spacer()
-                                Text("production.items \(g.total)").monospacedDigit()
+        SitePage(title: Text("hub.production")) {
+            SiteSections {
+                Section {
+                    DayStepper(day: $model.day) { model.step($0) }
+                    if model.stands.count > 1 {
+                        LabeledContent("production.stand") {
+                            Picker("production.stand", selection: $model.branch) {
+                                Text("production.allStands").tag(UUID?.none)
+                                ForEach(model.stands) { b in Text(verbatim: b.name).tag(UUID?.some(b.id)) }
                             }
-                            .textCase(nil)
+                                .labelsHidden()
                         }
                     }
-                    Section {
-                        ForEach(p.totals) { r in row(r) }
-                    } header: {
-                        Text("production.totals").textCase(nil)
-                    }
+                } header: {
+                    Text("production.title \(dayTitle(model.day))").textCase(nil)
+                } footer: {
+                    if let p = model.production { Text("production.orders \(p.orders)").monospacedDigit() }
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 200).listRowBackground(Color.clear)
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if let p = model.production {
+                    if p.groups.isEmpty {
+                        EmptyState(title: "production.emptyTitle", message: "production.emptyBody", symbol: "frying.pan")
+                            .frame(minHeight: 220)
+                            .sitePlain()
+                    } else {
+                        ForEach(p.groups) { g in
+                            Section {
+                                ForEach(g.rows) { r in row(r) }
+                            } header: {
+                                HStack {
+                                    Text(verbatim: ShopOpsLogic.window(start: g.windowStart, end: g.windowEnd) ?? "")
+                                    if g.windowStart == nil { Text("production.anyTime") }
+                                    if !g.place.isEmpty { Text(verbatim: "· \(g.place)") }
+                                    Spacer()
+                                    Text("production.items \(g.total)").monospacedDigit()
+                                }
+                                .textCase(nil)
+                            }
+                        }
+                        Section {
+                            ForEach(p.totals) { r in row(r) }
+                        } header: {
+                            Text("production.totals").textCase(nil)
+                        }
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200).sitePlain()
+                }
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.production"))
         .refreshable { await model.load() }
         .task { await model.loadBranches() }
         .task(id: model.queryKey) { await model.load() }
@@ -191,41 +194,44 @@ struct DeliveriesView: View {
     @Bindable var model: DeliveriesModel
 
     var body: some View {
-        List {
-            Section {
-                DayStepper(day: $model.day) { model.step($0) }
-                if !model.couriers.isEmpty {
-                    Picker("deliveries.courier", selection: $model.courier) {
-                        Text("deliveries.everyone").tag(UUID?.none)
-                        ForEach(model.couriers) { w in Text(verbatim: w.name).tag(UUID?.some(w.id)) }
+        SitePage(title: Text("hub.deliveries")) {
+            SiteSections {
+                Section {
+                    DayStepper(day: $model.day) { model.step($0) }
+                    if !model.couriers.isEmpty {
+                        LabeledContent("deliveries.courier") {
+                            Picker("deliveries.courier", selection: $model.courier) {
+                                Text("deliveries.everyone").tag(UUID?.none)
+                                ForEach(model.couriers) { w in Text(verbatim: w.name).tag(UUID?.some(w.id)) }
+                            }
+                                .labelsHidden()
+                        }
                     }
+                } header: {
+                    Text("deliveries.title \(dayTitle(model.day))").textCase(nil)
                 }
-            } header: {
-                Text("deliveries.title \(dayTitle(model.day))").textCase(nil)
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if model.loaded && model.rows.isEmpty && model.problem == nil {
-                EmptyState(title: "deliveries.emptyTitle", message: "deliveries.emptyBody", symbol: "truck.box")
-                    .frame(minHeight: 220)
-                    .listRowBackground(Color.clear)
-            } else if !model.loaded {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 200).listRowBackground(Color.clear)
-            }
-            ForEach(model.rows) { r in
-                Section { card(r) }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if model.loaded && model.rows.isEmpty && model.problem == nil {
+                    EmptyState(title: "deliveries.emptyTitle", message: "deliveries.emptyBody", symbol: "truck.box")
+                        .frame(minHeight: 220)
+                        .sitePlain()
+                } else if !model.loaded {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200).sitePlain()
+                }
+                ForEach(model.rows) { r in
+                    Section { VStack(alignment: .leading, spacing: Space.s2) { card(r) } }
+                }
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.deliveries"))
         .toolbar {
             if !model.rows.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     ShareLink(item: ShopOpsLogic.shareText(model.rows, cardLabel: String(localized: "deliveries.card"))) {
-                        Label("deliveries.share", systemImage: "square.and.arrow.up")
+                        Label("deliveries.share", icon: "square.and.arrow.up")
                     }
                 }
             }
@@ -272,7 +278,7 @@ struct DeliveriesView: View {
             Label {
                 Text(verbatim: card)
             } icon: {
-                Image(systemName: "envelope")
+                BrandIcon("envelope")
             }
             .font(.subheadline)
             .foregroundStyle(BrandColor.inkMuted)
@@ -306,53 +312,56 @@ struct ShopShiftsView: View {
     @State private var fixing: PosShiftOut?
 
     var body: some View {
-        List {
-            Section("shopShifts.nowTitle") {
-                if model.onShift.isEmpty {
-                    Text("shopShifts.nobody").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(model.onShift) { s in
-                    HStack {
-                        Text(verbatim: s.personName)
-                        Spacer()
-                        Text("shopShifts.since \(fmt.clock(s.openedAt))")
-                            .font(.caption).foregroundStyle(BrandColor.inkMuted).monospacedDigit()
-                        if s.sales > 0 {
-                            Text("shopShifts.salesN \(s.sales)").font(.caption).foregroundStyle(BrandColor.inkMuted)
+        SitePage(title: Text("hub.shopShifts")) {
+            SiteSections {
+                Section("shopShifts.nowTitle") {
+                    if model.onShift.isEmpty {
+                        Text("shopShifts.nobody").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(model.onShift) { s in
+                        HStack {
+                            Text(verbatim: s.personName)
+                            Spacer()
+                            Text("shopShifts.since \(fmt.clock(s.openedAt))")
+                                .font(.caption).foregroundStyle(BrandColor.inkMuted).monospacedDigit()
+                            if s.sales > 0 {
+                                Text("shopShifts.salesN \(s.sales)").font(.caption).foregroundStyle(BrandColor.inkMuted)
+                            }
                         }
                     }
                 }
-            }
-            Section {
-                PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
-            } footer: {
-                Text("shopShifts.fixHint")
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let shifts = model.shifts {
-                if shifts.isEmpty {
-                    EmptyState(title: "shopShifts.empty", message: "shopShifts.fixHint", symbol: "clock")
-                        .frame(minHeight: 200)
-                        .listRowBackground(Color.clear)
+                Section {
+                    PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
+                } footer: {
+                    Text("shopShifts.fixHint")
                 }
-                ForEach(shifts) { s in
-                    Section {
-                        ShiftRow(shift: s)
-                            .contentShape(Rectangle())
-                            .onTapGesture { fixing = s }
-                            .accessibilityAddTraits(.isButton)
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if let shifts = model.shifts {
+                    if shifts.isEmpty {
+                        EmptyState(title: "shopShifts.empty", message: "shopShifts.fixHint", symbol: "clock")
+                            .frame(minHeight: 200)
+                            .sitePlain()
                     }
+                    // A card each, and only those on screen: a month of a chain is hundreds.
+                    LazyVStack(spacing: Space.s4) {
+                        ForEach(shifts) { s in
+                            ShiftRow(shift: s)
+                                .brandSection()
+                                .contentShape(Rectangle())
+                                .onTapGesture { fixing = s }
+                                .accessibilityAddTraits(.isButton)
+                        }
+                    }
+                    .sitePlain()
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200).sitePlain()
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 200).listRowBackground(Color.clear)
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.shopShifts"))
         .refreshable { await model.load() }
         .task(id: model.queryKey) { await model.load() }
         .sheet(item: $fixing) { s in ShiftFixSheet(model: model, shift: s) }
@@ -447,6 +456,7 @@ struct ShiftFixSheet: View {
                 }
                 if let problem = model.fixProblem { Section { ProblemBanner(error: problem) } }
             }
+            .siteGround()
             .navigationTitle(Text("shopShifts.fixTitle \(shift.personName)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -499,59 +509,57 @@ struct ShopWorkersView: View {
     @State private var editing: WorkerFormTarget?
 
     var body: some View {
-        List {
-            if model.showBoard {
-                Section {
-                    PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
-                } header: {
-                    Text("shopWorkers.leaderboard").textCase(nil)
-                } footer: {
-                    Text("shopWorkers.estimateNote")
-                }
-                if let problem = model.problem {
-                    ProblemBanner(error: problem) { Task { await model.load() } }
-                        .listRowBackground(Color.clear)
-                }
-                if let board = model.board {
+        SitePage(title: Text("hub.shopWorkers")) {
+            SiteSections {
+                if model.showBoard {
                     Section {
-                        ForEach(Array(board.rows.enumerated()), id: \.element.id) { index, r in
-                            boardRow(rank: index + 1, r)
-                        }
+                        PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
+                    } header: {
+                        Text("shopWorkers.leaderboard").textCase(nil)
+                    } footer: {
+                        Text("shopWorkers.estimateNote")
                     }
-                }
-                Section {
-                    WorkerExportButton(start: model.range.start, end: model.range.end)
-                } footer: {
-                    Text("team.export.footer")
-                }
-            }
-            Section("shopWorkers.workers") {
-                if model.workers.isEmpty {
-                    Text("shopWorkers.emptyBody").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(model.workers) { w in
-                    NavigationLink {
-                        WorkerReportScreen(workerID: w.id)
-                    } label: {
-                        HStack {
-                            Text(verbatim: w.name)
-                            Spacer()
-                            if w.onShift { ToneBadge(text: Text("shopWorkers.onShift"), tone: .success) }
-                            if !w.active { ToneBadge(text: Text("shopWorkers.inactive"), tone: .neutral) }
-                        }
+                    if let problem = model.problem {
+                        ProblemBanner(error: problem) { Task { await model.load() } }
+                            .sitePlain()
                     }
-                    .swipeActions(edge: .trailing) {
-                        if app.session.capabilities.manageShop {
-                            Button("team.worker.edit", systemImage: "square.and.pencil") {
-                                editing = WorkerFormTarget(workerID: w.id)
+                    if let board = model.board {
+                        Section {
+                            ForEach(Array(board.rows.enumerated()), id: \.element.id) { index, r in
+                                boardRow(rank: index + 1, r)
                             }
-                            .tint(BrandColor.meadow)
                         }
                     }
-                    .contextMenu {
-                        if app.session.capabilities.manageShop {
-                            Button("team.worker.editDetails", systemImage: "square.and.pencil") {
-                                editing = WorkerFormTarget(workerID: w.id)
+                    Section {
+                        WorkerExportButton(start: model.range.start, end: model.range.end)
+                    } footer: {
+                        Text("team.export.footer")
+                    }
+                }
+                Section("shopWorkers.workers") {
+                    if model.workers.isEmpty {
+                        Text("shopWorkers.emptyBody").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(model.workers) { w in
+                        HStack(spacing: Space.s2) {
+                            NavigationLink {
+                                WorkerReportScreen(workerID: w.id)
+                            } label: {
+                                HStack {
+                                    Text(verbatim: w.name)
+                                    Spacer()
+                                    if w.onShift { ToneBadge(text: Text("shopWorkers.onShift"), tone: .success) }
+                                    if !w.active { ToneBadge(text: Text("shopWorkers.inactive"), tone: .neutral) }
+                                }
+                            }
+                            .buttonStyle(SiteRowStyle())
+                            if app.session.capabilities.manageShop {
+                                Button { editing = WorkerFormTarget(workerID: w.id) } label: {
+                                    BrandIcon("square.and.pencil").frame(minWidth: 44, minHeight: 44)
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(BrandColor.meadow)
+                                .accessibilityLabel(Text("team.worker.editDetails"))
                             }
                         }
                     }
@@ -573,8 +581,6 @@ struct ShopWorkersView: View {
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("hub.shopWorkers"))
         .refreshable { await model.load() }
         .task(id: model.queryKey) { await model.load() }
     }
@@ -598,7 +604,7 @@ struct ShopWorkersView: View {
             }
         }
         if r.kind == "worker" {
-            NavigationLink { WorkerReportScreen(workerID: r.id) } label: { label }
+            NavigationLink { WorkerReportScreen(workerID: r.id) } label: { label }.buttonStyle(SiteRowStyle())
         } else {
             label
         }
@@ -625,77 +631,77 @@ struct WorkerReportView: View {
     @Bindable var model: WorkerReportModel
 
     var body: some View {
-        List {
-            Section {
-                PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let d = model.detail {
+        SitePage(title: Text(verbatim: model.detail?.name ?? "")) {
+            SiteSections {
                 Section {
-                    statRow("shopWorkers.revenue", fmt.money(d.revenueAgorot))
-                    statRow("shopWorkers.sales", fmt.number(Double(d.sales)))
-                    statRow("shopWorkers.average", fmt.money(d.averageAgorot))
-                    if let perHour = d.perHourAgorot { statRow("shopWorkers.perHour", fmt.money(perHour)) }
-                    statRow("shopWorkers.hours", fmt.number(d.hours))
-                    statRow("shopWorkers.cashDiff", fmt.signedMoney(d.cashDifferenceAgorot))
-                    statRow("shopWorkers.voids", fmt.number(Double(d.voids)))
-                    statRow("shopWorkers.tips", fmt.money(d.tipsAgorot))
-                } header: {
-                    Text(verbatim: d.name).font(.headline).textCase(nil)
+                    PeriodPickerRows(period: $model.period, start: $model.customStart, end: $model.customEnd)
                 }
-                if d.wageEstimateAgorot != nil || d.commissionEstimateAgorot != nil {
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if let d = model.detail {
                     Section {
-                        if let wage = d.wageEstimateAgorot { statRow("shopWorkers.wageEstimate", fmt.money(wage)) }
-                        if let commission = d.commissionEstimateAgorot {
-                            statRow("shopWorkers.commissionEstimate", fmt.money(commission))
-                        }
+                        statRow("shopWorkers.revenue", fmt.money(d.revenueAgorot))
+                        statRow("shopWorkers.sales", fmt.number(Double(d.sales)))
+                        statRow("shopWorkers.average", fmt.money(d.averageAgorot))
+                        if let perHour = d.perHourAgorot { statRow("shopWorkers.perHour", fmt.money(perHour)) }
+                        statRow("shopWorkers.hours", fmt.number(d.hours))
+                        statRow("shopWorkers.cashDiff", fmt.signedMoney(d.cashDifferenceAgorot))
+                        statRow("shopWorkers.voids", fmt.number(Double(d.voids)))
+                        statRow("shopWorkers.tips", fmt.money(d.tipsAgorot))
                     } header: {
-                        Text("shopWorkers.estimates").textCase(nil)
-                    } footer: {
-                        Text("shopWorkers.estimateNote")
+                        Text(verbatim: d.name).font(.headline).textCase(nil)
                     }
-                }
-                if !d.byDay.isEmpty {
-                    Section("shopWorkers.byDay") {
-                        ForEach(d.byDay, id: \.key) { day in
-                            LabeledContent {
-                                Text(verbatim: fmt.money(day.revenueAgorot)).monospacedDigit()
-                            } label: {
-                                Text(verbatim: LocalDate(day.key).map(dayTitle) ?? day.key)
+                    if d.wageEstimateAgorot != nil || d.commissionEstimateAgorot != nil {
+                        Section {
+                            if let wage = d.wageEstimateAgorot { statRow("shopWorkers.wageEstimate", fmt.money(wage)) }
+                            if let commission = d.commissionEstimateAgorot {
+                                statRow("shopWorkers.commissionEstimate", fmt.money(commission))
                             }
-                            .font(.subheadline)
+                        } header: {
+                            Text("shopWorkers.estimates").textCase(nil)
+                        } footer: {
+                            Text("shopWorkers.estimateNote")
                         }
                     }
-                }
-                if !d.byProduct.isEmpty {
-                    Section("shopWorkers.byProduct") {
-                        ForEach(d.byProduct, id: \.name) { p in
-                            HStack {
-                                Text(verbatim: p.name)
-                                Spacer()
-                                Text("shopWorkers.quantityValue \(p.quantity)")
-                                    .foregroundStyle(BrandColor.inkMuted).monospacedDigit()
-                                Text(verbatim: fmt.money(p.revenueAgorot)).monospacedDigit()
+                    if !d.byDay.isEmpty {
+                        Section("shopWorkers.byDay") {
+                            ForEach(d.byDay, id: \.key) { day in
+                                LabeledContent {
+                                    Text(verbatim: fmt.money(day.revenueAgorot)).monospacedDigit()
+                                } label: {
+                                    Text(verbatim: LocalDate(day.key).map(dayTitle) ?? day.key)
+                                }
+                                .font(.subheadline)
                             }
-                            .font(.subheadline)
                         }
                     }
-                }
-                if !d.shifts.isEmpty {
-                    Section("hub.shopShifts") {
-                        ForEach(d.shifts) { s in ShiftRow(shift: s) }
+                    if !d.byProduct.isEmpty {
+                        Section("shopWorkers.byProduct") {
+                            ForEach(d.byProduct, id: \.name) { p in
+                                HStack {
+                                    Text(verbatim: p.name)
+                                    Spacer()
+                                    Text("shopWorkers.quantityValue \(p.quantity)")
+                                        .foregroundStyle(BrandColor.inkMuted).monospacedDigit()
+                                    Text(verbatim: fmt.money(p.revenueAgorot)).monospacedDigit()
+                                }
+                                .font(.subheadline)
+                            }
+                        }
                     }
+                    if !d.shifts.isEmpty {
+                        Section("hub.shopShifts") {
+                            SiteLazyRows(items: d.shifts) { s in ShiftRow(shift: s) }
+                        }
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 240).sitePlain()
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 240).listRowBackground(Color.clear)
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text(verbatim: model.detail?.name ?? ""))
         .refreshable { await model.load() }
         .task(id: model.queryKey) { await model.load() }
     }
@@ -716,39 +722,39 @@ struct ShopTemplatesView: View {
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        List {
-            Section {
-                Text("shopSetup.body").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-            } footer: {
-                Text("shopSetup.prices")
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if model.unavailable {
-                Section { Text("shopSetup.unavailable").foregroundStyle(BrandColor.warning) }
-            }
-            if let added = model.added {
+        SitePage(title: Text("shopSetup.templates")) {
+            SiteSections {
                 Section {
-                    Label {
-                        Text("shopSetup.added \(added.name(locale: locale))")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                    Text("shopSetup.body").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                } footer: {
+                    Text("shopSetup.prices")
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if model.unavailable {
+                    Section { Text("shopSetup.unavailable").foregroundStyle(BrandColor.warning) }
+                }
+                if let added = model.added {
+                    Section {
+                        Label {
+                            Text("shopSetup.added \(added.name(locale: locale))")
+                        } icon: {
+                            BrandIcon("checkmark.circle.fill").foregroundStyle(BrandColor.success)
+                        }
                     }
                 }
-            }
-            if model.templates != nil {
-                ForEach(model.ordered) { tpl in
-                    Section { row(tpl) }
+                if model.templates != nil {
+                    ForEach(model.ordered) { tpl in
+                        Section { VStack(alignment: .leading, spacing: Space.s2) { row(tpl) } }
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200).sitePlain()
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 200).listRowBackground(Color.clear)
             }
         }
         .background(Backdrop())
-        .scrollContentBackground(.hidden)
-        .navigationTitle(Text("shopSetup.templates"))
         .refreshable { await model.load() }
         .task { if model.templates == nil { await model.load() } }
     }
@@ -767,10 +773,10 @@ struct ShopTemplatesView: View {
             if model.installing == tpl.key {
                 ProgressView()
             } else {
-                Label("shopSetup.add", systemImage: "plus.square.on.square")
+                Label("shopSetup.add", icon: "plus.square.on.square")
             }
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.brandSecondary)
         .disabled(model.unavailable || model.installing != nil)
     }
 }

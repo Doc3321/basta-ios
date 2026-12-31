@@ -253,11 +253,14 @@ public final class BroadcastOptInsModel {
     public init(api: APIClient) { self.api = api }
 
     public func load() async {
+        let asked = (query, filter)
         do {
             let out = try await api.send(API.listBroadcastOptIns(query: query, status: filter.rawValue))
+            guard asked == (query, filter) else { return }
             rows = OptInLogic.sorted(out)
             problem = nil
         } catch {
+            guard asked == (query, filter) else { return }
             problem = APIError.from(error)
         }
         loaded = true

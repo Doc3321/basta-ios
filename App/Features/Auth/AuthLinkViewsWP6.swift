@@ -4,8 +4,8 @@ import SwiftUI
 
 // The links from emails and texts that open the app (Associated Domains, `applinks:` on the
 // office host): office staff invites (`/invite`), stand employee, partner and team join links
-// (`/join/*`), the emailed password reset and email verification. Each is the web page's flow
-// (`InviteAcceptForm`, `EmployeeJoin`, `PartnerJoin`, `TeamJoin`, `VerifyEmailForm`) natively.
+// (`/join/*`), and the password reset. Each is the web page's flow
+// (`InviteAcceptForm`, `EmployeeJoin`, `PartnerJoin`, `TeamJoin`) natively.
 
 extension AppModel {
     /// A universal link on the office host: a sign-in flow as a sheet, an office path as the
@@ -34,8 +34,6 @@ struct AuthLinkSheet: View {
             PasswordResetFlow(token: nil) { app.authLink = nil }
         case .resetPassword(let token):
             PasswordResetFlow(token: token) { app.authLink = nil }
-        case .verifyEmail(let token):
-            AuthLinkFrame { EmailVerifyScreen(token: token) }
         case .staffInvite(let token):
             AuthLinkFrame { InviteGate { StaffInviteScreen(token: token) } }
         case .employeeInvite(let token):
@@ -93,7 +91,7 @@ private struct InviteGate<Content: View>: View {
             AuthColumn {
                 AuthHeading(title: Text("signIn.link.signedInTitle"), subtitle: Text("signIn.link.signedInBody"))
                 if let name = app.session.me?.user.name {
-                    Label { Text(verbatim: name) } icon: { Image(systemName: "person.crop.circle") }
+                    Label { Text(verbatim: name) } icon: { BrandIcon("person.crop.circle") }
                         .foregroundStyle(BrandColor.ink)
                 }
                 AuthPrimaryButton(title: Text("signIn.link.signOutContinue"), busy: signingOut, enabled: true) {
@@ -104,7 +102,7 @@ private struct InviteGate<Content: View>: View {
                     }
                 }
                 Button("signIn.link.keep") { app.authLink = nil }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -141,55 +139,6 @@ private struct LinkLoadView<Value: Sendable & Equatable, Content: View>: View {
         case .ready(let value):
             content(value)
         }
-    }
-}
-
-// MARK: email verification
-
-private struct EmailVerifyScreen: View {
-    @Environment(AppModel.self) private var app
-    let token: String
-
-    var body: some View { EmailVerifyHost(api: app.api, token: token) }
-}
-
-private struct EmailVerifyHost: View {
-    @Environment(AppModel.self) private var app
-    @State private var model: EmailVerifyModel
-
-    init(api: APIClient, token: String) { _model = State(initialValue: EmailVerifyModel(api: api, token: token)) }
-
-    var body: some View {
-        AuthColumn {
-            if model.done {
-                AuthDoneCard(title: Text("signIn.verify.doneTitle"), message: Text("signIn.verify.doneBody"))
-                AuthPrimaryButton(title: Text("signIn.verify.continue"), busy: false, enabled: true) {
-                    app.authLink = nil
-                }
-            } else {
-                AuthHeading(title: Text("signIn.verify.title"), subtitle: Text("signIn.verify.body"))
-                if let problem = model.problem {
-                    AuthProblemBanner(error: problem)
-                    // A fresh link goes to the signed-in account's email; signed out, from the office.
-                    if app.session.phase == .signedIn {
-                        if model.resent {
-                            AuthHint(text: Text("signIn.verify.resent"))
-                        } else {
-                            Button("signIn.verify.resend") { Task { await model.resend() } }
-                                .buttonStyle(.glass)
-                                .frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        AuthHint(text: Text("signIn.verify.requestNew"))
-                    }
-                }
-                AuthPrimaryButton(title: Text("signIn.verify.submit"), busy: model.busy, enabled: true) {
-                    Task { await model.confirm() }
-                }
-            }
-        }
-        .navigationTitle(Text("signIn.verify.title"))
-        .sensoryFeedback(.success, trigger: model.done) { _, new in new }
     }
 }
 
@@ -490,7 +439,7 @@ private struct TeamJoinHost: View {
                 }
             }
             Button("signIn.team.back") { model.backToDetails() }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .frame(maxWidth: .infinity)
                 // "Next" leads here: the code goes out at once.
                 .autoSendCode(for: AutoSend.mobile(model.phone, when: model.hint == nil)) { await model.sendCode() }
@@ -528,7 +477,7 @@ private struct TeamJoinHost: View {
                     if let preview {
                         Image(uiImage: preview).resizable().scaledToFill()
                     } else {
-                        Image(systemName: "camera")
+                        BrandIcon("camera")
                             .font(.title2)
                             .foregroundStyle(BrandColor.inkMuted)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -542,14 +491,14 @@ private struct TeamJoinHost: View {
                     Label(preview == nil ? LocalizedStringKey("signIn.team.photoAdd") : LocalizedStringKey("signIn.team.photoChange"),
                           systemImage: "photo")
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 if preview != nil {
                     Button {
                         preview = nil
                         model.photo = nil
                         pick = nil
                     } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
+                        BrandIcon("xmark").frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(Text("signIn.team.photoRemove"))

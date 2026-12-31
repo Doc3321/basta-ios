@@ -123,6 +123,7 @@ public final class ManualTransferModel {
     /// Moves the stock now; true when it went through.
     @discardableResult
     public func send() async -> Bool {
+        guard !busy else { return false }
         guard let source, let destination, let receiver, canSend else { return false }
         busy = true
         defer { busy = false }
@@ -153,6 +154,7 @@ public final class ManualTransferModel {
     /// the screen then confirms and sends. Stops at the first refusal.
     @discardableResult
     public func reopen(reason: String) async -> Bool {
+        guard !busy else { return false }
         guard canReopenAndSend else { return false }
         busy = true
         defer { busy = false }

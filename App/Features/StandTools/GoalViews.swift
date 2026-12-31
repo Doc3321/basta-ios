@@ -204,7 +204,7 @@ struct GoalSettingsView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(!model.canSave)
             } header: {
                 Text("goals.title")
@@ -255,6 +255,7 @@ struct GoalSettingsView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("goals.title"))
         .refreshable { await model.load() }
         .task { await model.load() }

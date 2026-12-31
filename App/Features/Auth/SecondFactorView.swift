@@ -37,7 +37,7 @@ struct SecondFactorView: View {
                         } label: {
                             Label(session.smsHint == nil ? LocalizedStringKey("mfa.sendCode") : LocalizedStringKey("mfa.resend"), systemImage: "message")
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .accessibilityIdentifier("mfa.sendCode")
                         if let hint = session.smsHint {
                             Text("mfa.smsSent \(Bidi.ltr(hint))")
@@ -53,7 +53,7 @@ struct SecondFactorView: View {
                     } label: {
                         Text("mfa.verifySubmit").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .controlSize(.extraLarge)
                     .disabled(code.filter(\.isNumber).count < 6 || session.busy)
                     Button("mfa.signOut") { Task { await app.signOut() } }
@@ -138,7 +138,7 @@ struct SetupSecondFactorView: View {
                                     Label("mfa.openAuthenticator", systemImage: "key.viewfinder")
                                         .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                                 Text("mfa.secretLabel").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                                 Text(setup.secret)
                                     .font(.system(.body, design: .monospaced))
@@ -151,7 +151,7 @@ struct SetupSecondFactorView: View {
                             } label: {
                                 Text("mfa.verify").frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .controlSize(.extraLarge)
                             .disabled(code.count < 6 || session.busy)
                         } else if session.appSetupFailed {
@@ -160,7 +160,7 @@ struct SetupSecondFactorView: View {
                             } label: {
                                 Text("action.retry").frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .controlSize(.extraLarge)
                             .accessibilityIdentifier("mfa.retrySetup")
                         } else {
@@ -178,7 +178,7 @@ struct SetupSecondFactorView: View {
                         } label: {
                             Text(session.smsHint == nil ? LocalizedStringKey("mfa.sendCode") : LocalizedStringKey("mfa.resend")).frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .disabled(phone.count < 9 || session.busy)
                         if session.smsHint != nil {
                             CodeField(code: $code)
@@ -187,7 +187,7 @@ struct SetupSecondFactorView: View {
                             } label: {
                                 Text("mfa.verify").frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                             .controlSize(.extraLarge)
                             .disabled(code.count < 6 || session.busy)
                         }

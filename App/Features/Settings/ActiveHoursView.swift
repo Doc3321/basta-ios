@@ -19,16 +19,14 @@ struct ActiveHoursScreen: View {
     private var bad: [Int] { ActiveHoursLogic.badDays(rows) }
 
     var body: some View {
-        Form {
+        SitePage(title: Text("activeHours.title"), subtitle: "activeHours.subtitle") { SiteSections {
             if let problem {
                 ProblemBanner(error: APIError.from(problem)) { Task { await load() } }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .sitePlain()
             }
             if notice {
                 NoticeBanner(text: "activeHours.saved")
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .sitePlain()
                     .task {
                         try? await Task.sleep(for: .seconds(3))
                         notice = false
@@ -40,16 +38,14 @@ struct ActiveHoursScreen: View {
                 }
                 if canEdit {
                     Section("activeHours.presets") {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: Space.s2) {
-                                ForEach(ActiveHoursPreset.allCases, id: \.self) { preset in
-                                    Button {
-                                        rows = ActiveHoursLogic.apply(preset, to: rows)
-                                    } label: {
-                                        Text(Self.presetTitle(preset))
-                                    }
-                                    .buttonStyle(.bordered)
+                        WrapRow(spacing: Space.s2) {
+                            ForEach(ActiveHoursPreset.allCases, id: \.self) { preset in
+                                Button {
+                                    rows = ActiveHoursLogic.apply(preset, to: rows)
+                                } label: {
+                                    Text(Self.presetTitle(preset))
                                 }
+                                .buttonStyle(.brandSecondary)
                             }
                         }
                     }
@@ -65,11 +61,7 @@ struct ActiveHoursScreen: View {
                     Section { Text("activeHours.ownerOnly").foregroundStyle(BrandColor.inkMuted) }
                 }
             }
-        }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text("activeHours.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        } }
         .overlay { if saved == nil && problem == nil { ProgressView() } }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if saved != nil && canEdit {
@@ -99,7 +91,7 @@ struct ActiveHoursScreen: View {
                 .font(.subheadline)
                 .disabled(!canEdit)
                 if bad.contains(row.wrappedValue.day) {
-                    Label("activeHours.badTimes", systemImage: "exclamationmark.circle")
+                    Label("activeHours.badTimes", icon: "exclamationmark.circle")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(BrandColor.danger)
                 }
@@ -181,7 +173,7 @@ struct ActiveHoursState: View {
                 .font(.subheadline)
                 .foregroundStyle(BrandColor.inkMuted)
         } else {
-            Label("activeHours.notSet", systemImage: "bell.slash")
+            Label("activeHours.notSet", icon: "bell.slash")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(BrandColor.ink)
         }
@@ -199,19 +191,24 @@ struct ActiveHoursBanner: View {
                 NavigationLink {
                     ActiveHoursScreen()
                 } label: {
-                    HStack(alignment: .top, spacing: Space.s2) {
-                        Image(systemName: "bell.slash")
-                        VStack(alignment: .leading, spacing: Space.s1) {
-                            Text("activeHours.banner").font(.subheadline.weight(.semibold))
-                            Text("activeHours.bannerAction").font(.footnote.weight(.bold))
-                                .foregroundStyle(BrandColor.meadowStrong)
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                            BrandIcon("bell.slash")
+                            Text("activeHours.banner").fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 0)
+                        Text("activeHours.bannerAction")
+                            .font(.sansBold(15, relativeTo: .subheadline))
+                            .foregroundStyle(BrandColor.meadowStrong)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     }
+                    .font(.sansSemibold(15, relativeTo: .subheadline))
                     .foregroundStyle(BrandColor.ink)
                     .padding(Space.s3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(BrandColor.warning.opacity(0.18), in: .rect(cornerRadius: Radius.md))
+                    .background {
+                        RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.surfaceRaised)
+                        RoundedRectangle(cornerRadius: Radius.md).fill(BrandColor.warning.opacity(0.18))
+                    }
                 }
                 .buttonStyle(.plain)
             }

@@ -120,6 +120,7 @@ public final class ControlCenterModel {
         quantities: [UUID: Int] = [:], clientUUIDs: [UUID: String] = [:],
         done: Bool = false
     ) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -162,6 +163,7 @@ public final class ControlCenterModel {
     /// caller keeps `clientUUIDs`, so a retry after a failure returns the same transfers.
     @discardableResult
     public func markDone(_ suggestion: StandTransferSuggestionOut, clientUUIDs: [UUID: String]) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -183,6 +185,7 @@ public final class ControlCenterModel {
     /// "התעלם": no suggestion for that stand and product for two hours.
     @discardableResult
     public func ignore(_ suggestion: StandTransferSuggestionOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -202,6 +205,7 @@ public final class ControlCenterModel {
     /// still holds it (409 `manual-transfer-sold` otherwise).
     @discardableResult
     public func undoManual(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         guard let batch = transfer.batch else { return false }
         busy = true
         defer { busy = false }
@@ -219,6 +223,7 @@ public final class ControlCenterModel {
     }
 
     public func cancel(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -238,6 +243,7 @@ public final class ControlCenterModel {
     /// the receiving stand's employee accepting it (`POST /transfers/{id}/complete`).
     @discardableResult
     public func complete(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -258,6 +264,7 @@ public final class ControlCenterModel {
     /// "אשר הנחה חריגה" (`ops:manage`, audited); the action leaves the list on the next load.
     @discardableResult
     public func reviewDiscount(_ discount: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -378,6 +385,7 @@ public final class EmployeesModel {
     /// A new worker (`POST /v1/shop/workers`) with their till PIN; the photo follows when given.
     /// "+ דוכן חדש" from the new-worker sheet (`POST /v1/shop/branches`).
     public func createStand(name: String) async -> BranchOut? {
+        guard !busy else { return nil }
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard clean.count >= 2 else { return nil }
         busy = true
@@ -395,6 +403,7 @@ public final class EmployeesModel {
     public func createWorker(
         name: String, phone: String?, branches: [UUID], pin: String, photo: Data?, googleEmail: String? = nil
     ) async -> ShopWorkerOut? {
+        guard !busy else { return nil }
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, PinCode.isValid(pin) else {
             problem = .invalidInput
@@ -423,6 +432,7 @@ public final class EmployeesModel {
 
     /// The employee app invite: a link to share, and an SMS when asked.
     public func invite(_ worker: UUID, phone: String?, bundle: InviteBundle, sendSms: Bool) async -> EmployeeInviteOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         do {
@@ -439,6 +449,7 @@ public final class EmployeesModel {
 
     @discardableResult
     public func revokeInvite(_ worker: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -557,6 +568,7 @@ public final class EmployeeDetailModel {
     /// closed day with `stand-day-closed`, the removals stay done). Both idempotent by client uuid.
     @discardableResult
     public func sendAdding(removedNote: String? = nil) async -> Bool {
+        guard !busy else { return false }
         guard let d = detail, hasStockChanges else { return false }
         busy = true
         defer { busy = false }
@@ -630,6 +642,7 @@ public final class EmployeeDetailModel {
     /// empty removes it.
     @discardableResult
     public func setGoogle(_ email: String) async -> Bool {
+        guard !busy else { return false }
         let clean = email.trimmingCharacters(in: .whitespacesAndNewlines)
         busy = true
         defer { busy = false }
@@ -649,6 +662,7 @@ public final class EmployeeDetailModel {
     /// server (a shift or stand manager: the worker's stands).
     @discardableResult
     public func setRole(_ bundle: InviteBundle) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -668,6 +682,7 @@ public final class EmployeeDetailModel {
     /// have an open shift at a stand they'd leave).
     @discardableResult
     public func setStands(_ ids: [UUID]) async -> Bool {
+        guard !busy else { return false }
         guard !ids.isEmpty else { return false }
         busy = true
         defer { busy = false }
@@ -698,6 +713,7 @@ public final class EmployeeDetailModel {
 
     /// "מחיקת עובד/ת": `DELETE /v1/stall-ops/workers/{id}`, with the fixes accepted so far.
     public func deleteWorker(adding fix: DeleteFix? = nil) async -> WorkerDeleteOut? {
+        guard !busy else { return nil }
         busy = true
         defer { busy = false }
         adminProblem = nil
@@ -721,6 +737,7 @@ public final class EmployeeDetailModel {
 
     @discardableResult
     public func reviewDiscount(_ discount: EmployeeDiscountOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -736,6 +753,7 @@ public final class EmployeeDetailModel {
 
     @discardableResult
     public func cancel(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -812,10 +830,67 @@ public final class StockIssueModel {
 
     public var chosenWorker: ShopWorkerOut? { workers.first { $0.id == worker } }
 
-    /// The worker's own stands (all of them when the worker has none set).
-    public var workerStands: [BranchOut] {
-        guard let w = chosenWorker, !w.branchIds.isEmpty else { return branches }
-        return branches.filter { w.branchIds.contains($0.id) }
+    /// A stand the day can open at, with who already works it today.
+    public struct Stand: Sendable, Hashable, Identifiable {
+        public let id: UUID
+        public let name: String
+        public let takenBy: [String]
+    }
+
+    /// The worker's own stands (all of them when the worker has none set), without those another
+    /// worker works today; when that leaves nothing the taken ones come back with their names.
+    /// The stand a link asked for is always there. Mirrors the web's `openDayStands`.
+    public var workerStands: [Stand] {
+        var others: [UUID: [String]] = [:]
+        var mine: Set<UUID> = []
+        for row in employees?.rows ?? [] {
+            if row.workerId == worker {
+                mine.insert(row.branchId)
+            } else if row.supplied > 0 {
+                others[row.branchId, default: []].append(row.name)
+            }
+        }
+        let own = branches.filter { (chosenWorker?.branchIds ?? []).contains($0.id) }
+        let candidates = own.isEmpty ? branches : own
+        let free = candidates.filter { mine.contains($0.id) || others[$0.id] == nil }
+        var list = free.isEmpty ? candidates : free
+        if let branch, !list.contains(where: { $0.id == branch }), let linked = branches.first(where: { $0.id == branch }) {
+            list.append(linked)
+        }
+        return list.map { b in
+            Stand(id: b.id, name: b.name, takenBy: mine.contains(b.id) ? [] : (others[b.id] ?? []).filter { !$0.isEmpty })
+        }
+    }
+
+    /// Why the stock can't go out yet (the line above the button); nil when it can.
+    public enum Missing: Sendable, Hashable { case worker, stand, quantity, reopening }
+    public var missing: Missing? {
+        if busy { return nil }
+        if worker == nil { return .worker }
+        if stand == nil { return .stand }
+        if total == 0 { return .quantity }
+        return locked && !DayLockPlan.canReopenAll(locks) ? .reopening : nil
+    }
+
+    // MARK: buckets and cartons
+
+    /// "המר לדליים / קרטונים": how many units come in one, set once on the product (nil: single
+    /// units again). What is sent stays units.
+    public func setPack(_ product: UUID, _ pack: PackLogic.Pack?) async -> Bool {
+        guard !busy else { return false }
+        busy = true
+        defer { busy = false }
+        var patch = ShopProductPatch()
+        patch.setPack(pack)
+        do {
+            _ = try await api.send(API.patchShopProduct(product, patch))
+            products = (try? await api.send(API.listStallControlProducts())) ?? products
+            problem = nil
+            return true
+        } catch {
+            problem = APIError.from(error)
+            return false
+        }
     }
 
     /// The stand to use: the chosen one, else the worker's only stand.
@@ -840,7 +915,7 @@ public final class StockIssueModel {
     public func quantity(_ product: UUID) -> Int { quantities[product] ?? 0 }
 
     public func set(_ product: UUID, _ value: Int) {
-        quantities[product] = max(0, min(value, 10_000))
+        quantities[product] = max(0, min(value, 999))
     }
 
     /// The last order ("כמו פעם שעברה") for the chosen worker and stand, nil until asked.
@@ -849,7 +924,8 @@ public final class StockIssueModel {
     /// Reads the last order for the chosen worker and stand (nothing sent).
     public func loadLastIssue() async {
         guard let worker, let stand else { lastIssue = nil; return }
-        lastIssue = try? await api.send(API.getLastIssue(worker: worker, branch: stand))
+        let out = try? await api.send(API.getLastIssue(worker: worker, branch: stand))
+        if worker == self.worker, stand == self.stand { lastIssue = out }
     }
 
     /// Fills the grid with the last order (products still on the grid only); editable after.
@@ -887,13 +963,15 @@ public final class StockIssueModel {
             lock = nil
             return
         }
-        lock = try? await api.send(API.getDayLock(worker: worker, branch: stand))
+        let out = try? await api.send(API.getDayLock(worker: worker, branch: stand))
+        if worker == self.worker, stand == self.stand { lock = out }
     }
 
     /// Reopens exactly the closes the server listed (End of Day, the stand, the worker's own;
     /// audited, with `reason`), then sends the stock for today. Stops at the first refusal.
     @discardableResult
     public func reopenAndSend(workerName: String = "", reason: String) async -> StationOut? {
+        guard !busy else { return nil }
         guard canReopenAndSend else { return nil }
         busy = true
         do {
@@ -919,7 +997,7 @@ public final class StockIssueModel {
     /// Sends the stock; the employee is pushed and confirms "קיבלתי" on their phone.
     @discardableResult
     public func submit(workerName: String = "") async -> StationOut? {
-        guard let worker, let stand = stand, total > 0, !locked else { return nil }
+        guard !busy, let worker, let stand = stand, total > 0, !locked else { return nil }
         busy = true
         defer { busy = false }
         let kind = self.kind
@@ -991,6 +1069,7 @@ public final class StationReceiptModel {
     /// "קיבלתי את המלאי" (`received_confirmed_at`, audited).
     @discardableResult
     public func confirm() async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -1007,6 +1086,7 @@ public final class StationReceiptModel {
     /// "הגיע – קיבלתי": the stock moves now (`transfer_out` there, `transfer_in` here).
     @discardableResult
     public func accept(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -1023,6 +1103,7 @@ public final class StationReceiptModel {
     /// "לא הגיע": nothing moves; the manager sees it.
     @discardableResult
     public func decline(_ transfer: StandTransferOut) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

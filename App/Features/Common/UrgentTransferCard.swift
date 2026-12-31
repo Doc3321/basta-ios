@@ -62,7 +62,7 @@ struct UrgentTransferAlertCard: View {
                     Label {
                         Text("alerts.urgent.transfer.earn \(fmt.money(shekels * 100))")
                     } icon: {
-                        Image(systemName: "sparkles")
+                        BrandIcon("sparkles")
                     }
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(BrandColor.success)
@@ -154,13 +154,13 @@ struct UrgentTransferAlertCard: View {
                         if model.sending {
                             ProgressView()
                         } else {
-                            Label("alerts.urgent.transfer.go", systemImage: "checkmark.circle")
+                            Label("alerts.urgent.transfer.go", icon: "checkmark.circle")
                         }
                     }
                     .font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
             }
             HStack(spacing: Space.s2) {
                 Button {
@@ -170,7 +170,7 @@ struct UrgentTransferAlertCard: View {
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 Button {
                     Task {
                         await model.dismiss(alert)
@@ -181,7 +181,7 @@ struct UrgentTransferAlertCard: View {
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 if model.deck.hasMore {
                     Button {
                         model.next()
@@ -246,10 +246,9 @@ struct UrgentTransferResultCard: View {
                 Button {
                     model.closeResult()
                 } label: {
-                    Image(systemName: "xmark").frame(width: 48, height: 48)
+                    BrandIcon("xmark").frame(width: 48, height: 48)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonStyle(.brandRound)
                 .accessibilityLabel(Text("alerts.urgent.transfer.close"))
             }
             .padding(Space.s3)
@@ -293,13 +292,13 @@ struct UrgentTransferResultCard: View {
                         if model.sending {
                             ProgressView()
                         } else {
-                            Label("alerts.urgent.transfer.confirm", systemImage: "shippingbox")
+                            Label("alerts.urgent.transfer.confirm", icon: "shippingbox")
                         }
                     }
                     .font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.sending)
             }
         }

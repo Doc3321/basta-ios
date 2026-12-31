@@ -167,10 +167,14 @@ public final class ReportsModel {
 
     public func load() async {
         let r = range
+        let asked = (range.start, range.end)
         do {
-            report = try await api.send(API.getShopReport(start: r.start, end: r.end))
+            let out = try await api.send(API.getShopReport(start: r.start, end: r.end))
+            guard asked == (range.start, range.end) else { return }
+            report = out
             problem = nil
         } catch {
+            guard asked == (range.start, range.end) else { return }
             problem = APIError.from(error)
         }
     }

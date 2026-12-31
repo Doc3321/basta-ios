@@ -17,7 +17,7 @@ struct MoneyTests {
 
     @Test func hebrewIsIsolatedWithTheSymbolAfter() {
         let s = Money.format(12990, locale: .he)
-        #expect(s == "\(LRI)129.90\u{00A0}₪\(PDI)")
+        #expect(s == "\u{2067}\(LRI)129.90\(PDI)\u{00A0}₪\(PDI)")
         #expect(Bidi.strip(Money.format(-4550, locale: .he)) == "-45.50\u{00A0}₪")
     }
 

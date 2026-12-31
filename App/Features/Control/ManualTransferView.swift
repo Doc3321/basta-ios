@@ -15,43 +15,29 @@ struct ManualTransferView: View {
     private var unit: String { model.setup?.unit(locale: locale) ?? String(localized: "control.manual.unitFallback") }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                if let problem = model.problem {
-                    ProblemBanner(error: problem)
-                }
-                if let result = model.result {
-                    ManualTransferResult(result: result, unit: unit, busy: model.busy,
-                                         undo: { Task { await model.undo() } },
-                                         another: { model.another() })
-                } else if model.setup == nil {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 120)
-                } else if model.stands.count < 2 {
-                    Text("control.manual.noStands").foregroundStyle(BrandColor.inkMuted)
-                } else {
-                    stepHeader
-                    switch model.step {
-                    case .from: fromStep
-                    case .to: toStep
-                    case .what: whatStep
-                    }
-                }
+        SitePage(title: Text("control.manual.title"), subtitle: "control.manual.subtitle") {
+            if let problem = model.problem {
+                ProblemBanner(error: problem)
             }
-            .padding(Space.s4)
-            .padding(.bottom, 120)
-        }
-        .background(Backdrop())
-        .navigationTitle(Text("control.manual.title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if model.result == nil && model.step != .from {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("control.manual.back") { model.back() }
+            if let result = model.result {
+                ManualTransferResult(result: result, unit: unit, busy: model.busy,
+                                     undo: { Task { await model.undo() } },
+                                     another: { model.another() })
+            } else if model.setup == nil {
+                if model.problem == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
+            } else if model.stands.count < 2 {
+                EmptyState(title: "control.manual.noStands", message: nil, symbol: "storefront")
+            } else {
+                stepHeader
+                switch model.step {
+                case .from: fromStep
+                case .to: toStep
+                case .what: whatStep
                 }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if model.result == nil && model.step == .what { bar }
+            if model.result == nil && model.stands.count > 1 { bar }
         }
         .confirmationDialog(Text("control.manual.confirmTitle"), isPresented: $confirm, titleVisibility: .visible) {
             Button("control.manual.confirm") {
@@ -76,15 +62,27 @@ struct ManualTransferView: View {
 
     // MARK: steps
 
+    /// `.mt-step__head`: the step's number in a circle, its question, and the way back.
     private var stepHeader: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("control.manual.stepOf \(model.step.rawValue)")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(BrandColor.meadowStrong)
-            Text(stepTitle).font(.title3.weight(.bold)).foregroundStyle(BrandColor.ink)
-            Text(stepHint).font(.footnote).foregroundStyle(BrandColor.inkMuted)
+        HStack(alignment: .top, spacing: Space.s3) {
+            Text(verbatim: String(model.step.rawValue))
+                .font(.sansBold(16)).foregroundStyle(BrandColor.onMeadow)
+                .frame(width: 36, height: 36)
+                .background(BrandColor.meadow, in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("control.manual.stepOf \(model.step.rawValue)")
+                    .font(.sansSemibold(13, relativeTo: .footnote)).foregroundStyle(BrandColor.meadowStrong)
+                Text(stepTitle).font(.sansBold(16, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                Text(stepHint).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            if model.step != .from {
+                TransferPill(title: "control.manual.back") { model.back() }
+            }
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var stepTitle: LocalizedStringKey {
@@ -131,14 +129,14 @@ struct ManualTransferView: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             if let s = model.source, let d = model.destination {
                 HStack(spacing: Space.s2) {
-                    Text(verbatim: s.name).font(.headline)
-                    Image(systemName: "arrow.forward").flipsForRightToLeftLayoutDirection(true)
-                        .accessibilityHidden(true)
-                    Text(verbatim: d.name).font(.headline)
-                    Spacer()
-                    Button("control.manual.change") { model.step = .from }
-                        .buttonStyle(.glass)
-                        .frame(minHeight: 48)
+                    WrapRow(spacing: Space.s2) {
+                        Text(verbatim: s.name)
+                        Image(systemName: "arrow.forward").accessibilityHidden(true)
+                        Text(verbatim: d.name)
+                    }
+                    .font(.sansBold(17, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    TransferPill(title: "control.manual.change") { model.step = .from }
                 }
                 receiverPicker(d)
             }
@@ -149,10 +147,9 @@ struct ManualTransferView: View {
                 DayLockNotice(locks: model.locks, name: model.receiver?.name ?? "")
             }
             if model.products.isEmpty {
-                Text("control.manual.nothingHere").foregroundStyle(BrandColor.inkMuted)
+                EmptyState(title: "control.manual.nothingHere", message: nil, symbol: "camera.macro")
             } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())],
-                          spacing: Space.s3) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 164), spacing: Space.s3, alignment: .top)], spacing: Space.s3) {
                     ForEach(model.products) { p in
                         ManualProductTile(
                             product: p, quantity: model.quantity(p.productId), held: model.held(p.productId),
@@ -163,10 +160,15 @@ struct ManualTransferView: View {
                     }
                 }
             }
-            TextField("control.manual.note", text: $model.note, axis: .vertical)
-                .lineLimit(1...3)
-                .padding(Space.s3)
-                .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.md))
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("control.manual.note").font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                    .accessibilityHidden(true)
+                TextField(text: Binding(get: { model.note }, set: { model.note = String($0.prefix(300)) }),
+                          prompt: Text("control.manual.notePlaceholder"), axis: .vertical) { Text("control.manual.note") }
+                    .lineLimit(2...4)
+                    .padding(.vertical, Space.s2)
+                    .fieldStyle()
+            }
         }
     }
 
@@ -174,68 +176,77 @@ struct ManualTransferView: View {
     private func receiverPicker(_ d: ManualStandOut) -> some View {
         let own = d.receivers
         if own.count != 1 || d.receiver == nil {
-            Picker("control.manual.pickReceiver", selection: Binding(
-                get: { model.receiver?.workerId },
-                set: { model.receiverID = $0 })) {
-                Text("control.manual.pickReceiver").tag(UUID?.none)
-                if own.isEmpty {
-                    ForEach(model.workers) { w in Text(verbatim: w.name).tag(UUID?.some(w.id)) }
-                } else {
-                    ForEach(own) { r in Text(verbatim: r.name).tag(UUID?.some(r.workerId)) }
-                }
-            }
-            .pickerStyle(.menu)
-            .frame(minHeight: 48)
+            SiteSelect(
+                label: "control.manual.pickReceiver", placeholder: "control.manual.pickReceiver",
+                value: Binding(get: { model.receiver?.workerId }, set: { model.receiverID = $0 }),
+                options: own.isEmpty ? model.workers.map { ($0.id, $0.name) } : own.map { ($0.workerId, $0.name) })
         } else if let r = d.receiver {
-            Label { Text("control.manual.receiverLine \(r.name)") } icon: { Image(systemName: "person.fill") }
+            Label { Text("control.manual.receiverLine \(r.name)") } icon: { BrandIcon("person.fill") }
                 .font(.subheadline)
                 .foregroundStyle(BrandColor.inkMuted)
         }
     }
 
+    /// `.mt-bar`: the total and what is missing beside the button, on every step.
     private var bar: some View {
-        HStack(spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("control.manual.total \(model.total) \(unit)")
-                    .font(.headline)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                if let why = model.blocker {
-                    Text(whyText(why)).font(.caption).foregroundStyle(BrandColor.inkMuted)
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.s3) {
+                barInfo
+                Spacer(minLength: Space.s2)
+                barButton
             }
-            Spacer(minLength: Space.s2)
-            if model.closedOnly && !model.locks.isEmpty {
-                Button {
-                    Task {
-                        if await model.reopen(reason: String(localized: "control.manual.reopenReason")) {
-                            confirm = model.canSend
-                        }
-                    }
-                } label: {
-                    Label("control.manual.reopenAndSend", systemImage: "lock.open")
-                        .frame(minHeight: 48)
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(!model.canReopenAndSend)
-            } else {
-                Button { confirm = true } label: {
-                    HStack(spacing: Space.s2) {
-                        if model.busy { ProgressView() }
-                        Text("control.manual.submit \(model.total) \(unit)").lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, Space.s2)
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(!model.canSend)
+            VStack(alignment: .leading, spacing: Space.s2) {
+                barInfo
+                barButton
             }
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.lg))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.1), radius: 12, y: 4)
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    private var barInfo: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("control.manual.total \(model.total) \(unit)")
+                .font(.sansSemibold(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            if let why = model.blocker, !model.busy {
+                Text(whyText(why)).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var barButton: some View {
+        if model.closedOnly && !model.locks.isEmpty {
+            Button {
+                Task {
+                    if await model.reopen(reason: String(localized: "control.manual.reopenReason")) {
+                        confirm = model.canSend
+                    }
+                }
+            } label: {
+                Label("control.manual.reopenAndSend", icon: "lock.open").lineLimit(1).fixedSize().frame(minHeight: 52)
+            }
+            .buttonStyle(.brandPrimary)
+            .disabled(!model.canReopenAndSend)
+        } else {
+            Button { confirm = true } label: {
+                HStack(spacing: Space.s2) {
+                    if model.busy { ProgressView() } else { BrandIcon("arrow.left.arrow.right") }
+                    Text("control.manual.submit \(model.total) \(unit)").lineLimit(1).fixedSize()
+                }
+                .frame(minHeight: 52)
+            }
+            .buttonStyle(.brandPrimary)
+            .disabled(!model.canSend)
+        }
     }
 
     private func whyText(_ b: ManualTransferLogic.Blocker) -> LocalizedStringKey {
@@ -252,6 +263,24 @@ struct ManualTransferView: View {
     }
 }
 
+/// `.mt-step__back`: a small outlined pill.
+private struct TransferPill: View {
+    let title: LocalizedStringKey
+    let run: () -> Void
+
+    var body: some View {
+        Button(action: run) {
+            Text(title).font(.sansSemibold(14, relativeTo: .footnote)).foregroundStyle(BrandColor.ink)
+                .padding(.horizontal, Space.s3)
+                .frame(minHeight: 48)
+                .background(BrandColor.surface, in: .capsule)
+                .overlay(Capsule().strokeBorder(BrandColor.lineStrong, lineWidth: 1))
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// One stand to pick: its name, what it holds now, who receives there and a closed day.
 struct ManualStandRow: View {
     let stand: ManualStandOut
@@ -265,18 +294,18 @@ struct ManualStandRow: View {
     var body: some View {
         Button(action: pick) {
             HStack(spacing: Space.s3) {
-                Image(systemName: "storefront")
+                BrandIcon("storefront")
                     .font(.title3)
                     .frame(width: 44, height: 44)
                     .background(BrandColor.meadowSoft, in: .rect(cornerRadius: Radius.md))
                     .foregroundStyle(BrandColor.meadowStrong)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: stand.name).font(.headline).foregroundStyle(BrandColor.ink)
+                    Text(verbatim: stand.name).font(.sansBold(17, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
                     if stand.left > 0 {
                         Text("control.manual.standLeft \(stand.left) \(unit)")
-                            .font(.subheadline).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+                            .font(.sans(16)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
                     } else {
-                        Text("control.manual.standEmpty").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                        Text("control.manual.standEmpty").font(.sans(16)).foregroundStyle(BrandColor.inkMuted)
                     }
                     if showReceiver {
                         if let receiver {
@@ -292,14 +321,18 @@ struct ManualStandRow: View {
                     ToneBadge(text: Text("control.manual.standClosed"), tone: .warning)
                 }
                 if selected {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(BrandColor.meadowStrong)
+                    BrandIcon("checkmark.circle.fill").foregroundStyle(BrandColor.meadowStrong)
                 }
             }
-            .padding(Space.s3)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s3)
             .frame(minHeight: 72)
+            .background(selected ? BrandColor.meadowSoft.opacity(0.45) : .clear, in: .rect(cornerRadius: Radius.lg))
             .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
             .overlay(RoundedRectangle(cornerRadius: Radius.lg)
-                .strokeBorder(selected ? BrandColor.meadow : BrandColor.line, lineWidth: selected ? 2 : 1))
+                .strokeBorder(selected ? BrandColor.meadow : BrandColor.line, lineWidth: 2))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -321,51 +354,75 @@ struct ManualProductTile: View {
     private var locale: String { AppLocale.current.rawValue }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(alignment: .top, spacing: Space.s2) {
-                ProductThumb(name: product.name(locale: locale), path: product.photoUrl, size: 56)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: product.name(locale: locale))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(BrandColor.ink)
-                        .lineLimit(2)
+        VStack(alignment: .leading, spacing: 0) {
+            BrandColor.meadowSoft
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .overlay {
+                    if let photo = product.photoUrl {
+                        SignedThumb(path: photo, size: 200, circle: false)
+                    } else {
+                        BrandIcon("camera.macro").font(.system(size: 32)).foregroundStyle(BrandColor.meadowStrong)
+                    }
+                }
+                .clipped()
+                .accessibilityHidden(true)
+                .overlay(alignment: .bottomLeading) {
                     Text("control.manual.heldHere \(held)")
-                        .font(.caption).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+                        .font(.sansBold(13, relativeTo: .footnote)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 2)
+                        .background(BrandColor.surfaceRaised, in: .capsule)
+                        .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
+                        .padding(Space.s2)
                 }
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: product.name(locale: locale)).font(.sansBold(16)).foregroundStyle(BrandColor.ink)
+                ManualBeforeAfter(stand: fromName, before: held, after: held - quantity, up: false)
+                ManualBeforeAfter(stand: toName, before: toBefore, after: toBefore + quantity, up: true)
             }
-            ManualBeforeAfter(stand: fromName, before: held, after: held - quantity, up: false)
-            ManualBeforeAfter(stand: toName, before: toBefore, after: toBefore + quantity, up: true)
-            HStack(spacing: Space.s2) {
-                Button { set(quantity - 1) } label: {
-                    Image(systemName: "minus").frame(width: 48, height: 48)
+            .padding(EdgeInsets(top: 10, leading: 12, bottom: 4, trailing: 12))
+            VStack(spacing: Space.s2) {
+                HStack(spacing: Space.s2) {
+                    round("minus", "control.manual.less", filled: false, disabled: quantity <= 0) { set(quantity - 1) }
+                    Text(verbatim: String(quantity))
+                        .font(.sansBold(21, relativeTo: .title2)).foregroundStyle(BrandColor.ink)
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity)
+                        .contentTransition(.numericText())
+                    round("plus", "control.manual.more", filled: true, disabled: quantity >= held) { set(quantity + 1) }
                 }
-                .buttonStyle(.glass)
-                .disabled(quantity <= 0)
-                .accessibilityLabel(Text("control.manual.less"))
-                Text(String(quantity))
-                    .font(.system(.title2, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity)
-                    .contentTransition(.numericText())
-                Button { set(quantity + 1) } label: {
-                    Image(systemName: "plus").frame(width: 48, height: 48)
+                Button(action: all) {
+                    let on = quantity > 0 && quantity == held
+                    Text("control.manual.all").font(.sansBold(16)).foregroundStyle(BrandColor.meadowStrong)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(on ? BrandColor.meadowSoft : .clear, in: .capsule)
+                        .overlay(Capsule().strokeBorder(BrandColor.meadow, style: StrokeStyle(lineWidth: 1, dash: on ? [] : [4, 3])))
+                        .contentShape(.capsule)
                 }
-                .buttonStyle(.glass)
-                .disabled(quantity >= held)
-                .accessibilityLabel(Text("control.manual.more"))
+                .buttonStyle(.plain)
             }
-            Button(action: all) {
-                Text("control.manual.all").frame(maxWidth: .infinity, minHeight: 48)
-            }
-            .buttonStyle(.glass)
+            .padding(EdgeInsets(top: 8, leading: 12, bottom: 12, trailing: 12))
         }
-        .padding(Space.s3)
-        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .background(BrandColor.surfaceRaised)
+        .clipShape(.rect(cornerRadius: Radius.lg))
         .overlay(RoundedRectangle(cornerRadius: Radius.lg)
-            .strokeBorder(quantity > 0 ? BrandColor.meadow : BrandColor.line, lineWidth: quantity > 0 ? 2 : 1))
+            .strokeBorder(quantity > 0 ? BrandColor.meadow : BrandColor.line, lineWidth: 2))
         .accessibilityElement(children: .contain)
         .accessibilityValue(Text(String(quantity)))
+    }
+
+    /// `.mt-btn`: a round − or +.
+    private func round(_ icon: String, _ label: LocalizedStringKey, filled: Bool, disabled: Bool, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            BrandIcon(icon).font(.sans(20)).foregroundStyle(filled ? BrandColor.onMeadow : BrandColor.ink)
+                .frame(width: 48, height: 48)
+                .background(filled ? BrandColor.meadow : BrandColor.surface, in: .circle)
+                .overlay(Circle().strokeBorder(filled ? BrandColor.meadow : BrandColor.lineStrong, lineWidth: 1))
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.4 : 1)
+        .accessibilityLabel(Text(label))
     }
 }
 
@@ -382,13 +439,12 @@ struct ManualBeforeAfter: View {
             Text(verbatim: String(before)).foregroundStyle(BrandColor.inkMuted)
             if before != after {
                 Image(systemName: "arrow.forward").font(.caption2)
-                    .flipsForRightToLeftLayoutDirection(true)
                     .accessibilityHidden(true)
                 Text(verbatim: String(after)).bold()
                     .foregroundStyle(up ? BrandColor.meadowStrong : BrandColor.ink)
             }
         }
-        .font(.caption)
+        .font(.sans(13, relativeTo: .footnote))
         .monospacedDigit()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("control.manual.beforeAfterA11y \(stand) \(before) \(after)"))
@@ -434,16 +490,16 @@ struct ManualTransferResult: View {
                 Text("control.manual.receiverLine \(r.name)").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }
             Button(action: another) {
-                Label("control.manual.another", systemImage: "arrow.left.arrow.right")
+                Label("control.manual.another", icon: "arrow.left.arrow.right")
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             if !result.undone && result.canUndo {
                 Button(action: undo) {
-                    Label("control.manual.undo", systemImage: "arrow.uturn.backward")
+                    Label("control.manual.undo", icon: "arrow.uturn.backward")
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(busy)
                 Text("control.manual.successUndoHint").font(.footnote).foregroundStyle(BrandColor.inkMuted)
             }

@@ -38,7 +38,7 @@ struct ProofStepSheet: View {
                     Text("proof.title \(String(localized: PayCopy.name(method)))")
                         .font(.title3.weight(.semibold))
                     Text(fmt.money(totalAgorot, always: true))
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.display(34, relativeTo: .largeTitle))
                         .monospacedDigit()
                     Text("proof.required")
                         .font(.footnote)
@@ -54,7 +54,7 @@ struct ProofStepSheet: View {
                     } else {
                         Button { camera = true } label: {
                             VStack(spacing: Space.s3) {
-                                Image(systemName: "camera.fill").font(.system(size: 48))
+                                BrandIcon("camera.fill").font(.system(size: 48))
                                 Text("proof.takePhoto").font(.headline)
                                 Text(method == .cash ? LocalizedStringKey("proof.cashHint") : LocalizedStringKey("proof.screenHint"))
                                     .font(.footnote)
@@ -85,21 +85,21 @@ struct ProofStepSheet: View {
                             Button { camera = true } label: {
                                 Label("proof.retake", systemImage: "arrow.triangle.2.circlepath.camera").frame(maxWidth: .infinity, minHeight: 52)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                         } else if proofs.rules?.galleryAllowed == true || !CameraCapture.hasCamera {
                             Button { gallery = true } label: {
-                                Label("proof.gallery", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity, minHeight: 52)
+                                Label("proof.gallery", icon: "photo.on.rectangle").frame(maxWidth: .infinity, minHeight: 52)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                         }
                         Button(action: send) {
                             HStack {
                                 if sending { ProgressView() }
-                                Label("proof.sendSale", systemImage: "checkmark.circle.fill")
+                                Label("proof.sendSale", icon: "checkmark.circle.fill")
                             }
                             .frame(maxWidth: .infinity, minHeight: 52)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .disabled(photo == nil || sending)
                     }
                 }
@@ -197,11 +197,11 @@ struct ProofCheckRow: View {
             case .pending:
                 ProgressView().controlSize(.small).frame(width: 22)
             case .ok:
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(BrandColor.success).frame(width: 22)
+                BrandIcon("checkmark.circle.fill").foregroundStyle(BrandColor.success).frame(width: 22)
             case .fail:
-                Image(systemName: "xmark.circle.fill").foregroundStyle(BrandColor.danger).frame(width: 22)
+                BrandIcon("xmark.circle.fill").foregroundStyle(BrandColor.danger).frame(width: 22)
             case .review:
-                Image(systemName: "clock").foregroundStyle(BrandColor.warning).frame(width: 22)
+                BrandIcon("clock").foregroundStyle(BrandColor.warning).frame(width: 22)
             }
             Text(state == .fail ? fail : ok)
                 .font(.subheadline.weight(state == .ok ? .semibold : .regular))
@@ -288,12 +288,12 @@ struct QrPaySheet: View {
         if let problem = m.problem { ProblemBanner(error: problem) }
         if let checkout = m.checkout {
             Text(fmt.money(checkout.amountAgorot, always: true))
-                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .font(.display(40, relativeTo: .largeTitle))
                 .monospacedDigit()
             switch checkout.status {
             case .paid:
                 VStack(spacing: Space.s3) {
-                    Image(systemName: "checkmark.circle.fill")
+                    BrandIcon("checkmark.circle.fill")
                         .font(.system(size: 120))
                         .foregroundStyle(BrandColor.success)
                         .symbolEffect(.bounce, value: reduceMotion ? 0 : 1)
@@ -388,7 +388,7 @@ struct DiscountSheet: View {
                                 HStack {
                                     Text(r.label(locale: AppLocale.current.rawValue)).foregroundStyle(BrandColor.ink)
                                     Spacer()
-                                    if reason == r.key { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                                    if reason == r.key { BrandIcon("checkmark").foregroundStyle(.tint) }
                                 }
                             }
                         }
@@ -411,7 +411,7 @@ struct DiscountSheet: View {
                         } label: {
                             Text("discount.apply").frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.brandPrimary)
                         .disabled(discount <= 0 || issue != nil)
                         .listRowBackground(Color.clear)
                         if line.discountAgorot > 0 {
@@ -423,6 +423,7 @@ struct DiscountSheet: View {
                     }
                 }
             }
+            .siteGround()
             .navigationTitle(Text("pos.discount"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -30,10 +30,14 @@ public final class TicketListModel {
         let endpoint = area == .office
             ? API.listTickets(status: filter.status, assignedToMe: filter.assignedToMe, branch: branch, kind: kind)
             : API.listMyTickets()
+        let asked = (filter, branch, kind)
         do {
-            data = try await api.send(endpoint)
+            let out = try await api.send(endpoint)
+            guard asked == (filter, branch, kind) else { return }
+            data = out
             problem = nil
         } catch {
+            guard asked == (filter, branch, kind) else { return }
             problem = APIError.from(error)
         }
     }

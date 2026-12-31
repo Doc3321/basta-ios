@@ -56,7 +56,7 @@ struct JoinRequestRow: View {
                             Text(verbatim: standNames).lineLimit(2)
                         }
                     } icon: {
-                        Image(systemName: "mappin.and.ellipse")
+                        BrandIcon("mappin.and.ellipse")
                     }
                     .font(.caption)
                     .foregroundStyle(BrandColor.inkMuted)
@@ -77,12 +77,12 @@ struct JoinRequestRow: View {
                     }
                     .frame(minHeight: 36)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(busy)
                 Button(role: .destructive, action: reject) {
                     Text("control.join.reject").frame(minHeight: 36)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .disabled(busy)
                 Spacer(minLength: 0)
                 if stands.count > 1 {
@@ -100,10 +100,10 @@ struct JoinRequestRow: View {
                         }
                     } label: {
                         if noStand {
-                            Label("control.join.assignStandOptional", systemImage: "mappin.and.ellipse")
+                            Label("control.join.assignStandOptional", icon: "mappin.and.ellipse")
                                 .frame(minHeight: 36)
                         } else {
-                            Image(systemName: "mappin.and.ellipse")
+                            BrandIcon("mappin.and.ellipse")
                                 .frame(width: 36, height: 36)
                         }
                     }

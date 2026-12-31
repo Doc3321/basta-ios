@@ -7,8 +7,15 @@ struct AppointmentsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fmt) private var fmt
     @State private var model: CalendarModel?
-    @State private var selected: CalendarItemOut?
+    @State private var selected: Selected?
     @State private var booking = false
+
+    /// The appointment in the sheet and whose column it is in.
+    private struct Selected: Identifiable {
+        let item: CalendarItemOut
+        let staff: UUID
+        var id: UUID { item.id }
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,13 +28,9 @@ struct AppointmentsView: View {
             }
             .background { Backdrop() }
             .navigationTitle(Text("appointments.title"))
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("appointments.book", systemImage: "plus") { booking = true }
-                        .disabled(model?.types.isEmpty ?? true)
-                }
-            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: .title)
+            .modifier(SalonTopBar { await model?.load() })
         }
         .task {
             if model == nil {
@@ -38,30 +41,26 @@ struct AppointmentsView: View {
     }
 
     private func content(_ model: CalendarModel) -> some View {
-        List {
-            Section {
-                DayStepper(model: model)
-                if model.people.count > 1 {
-                    PersonPicker(model: model)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Space.s4) {
+                Text("appointments.title").font(.display(28, relativeTo: .title)).foregroundStyle(BrandColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                DayStepper(model: model) { booking = true }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                }
+                if !model.loaded {
+                    ProgressView().frame(maxWidth: .infinity).padding(Space.s4)
+                } else {
+                    day(model)
+                    if !model.waiting.isEmpty { waiting(model) }
                 }
             }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if !model.loaded {
-                ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
-            } else {
-                day(model)
-                if !model.waiting.isEmpty { waiting(model) }
-            }
+            .padding(Space.s4)
         }
-        .scrollContentBackground(.hidden)
         .refreshable { await model.load() }
-        .sheet(item: $selected) { item in
-            AppointmentSheet(model: model, item: item, staff: model.current?.userId)
+        .sheet(item: $selected) { chosen in
+            AppointmentSheet(model: model, item: chosen.item, staff: chosen.staff)
         }
         .sheet(isPresented: $booking) {
             BookSheet(model: model)
@@ -70,144 +69,72 @@ struct AppointmentsView: View {
 
     @ViewBuilder
     private func day(_ model: CalendarModel) -> some View {
-        let items = model.current?.items ?? []
-        if items.isEmpty {
-            EmptyState(title: "appointments.emptyTitle", message: "appointments.emptyBody", symbol: "calendar")
-                .listRowBackground(Color.clear)
-        } else {
-            Section {
-                ForEach(items) { item in
-                    Button { selected = item } label: { AppointmentRow(item: item) }
-                        .buttonStyle(.plain)
-                        .disabled(!item.isAppointment)
-                }
+        if model.people.isEmpty {
+            // No answer yet (its problem is above), or nobody here can be booked.
+            if model.problem == nil {
+                EmptyState(title: "appointments.emptyTitle", message: "appointments.emptyBody", symbol: "calendar")
             }
+        } else {
+            DayGrid(people: model.people, day: model.day) { selected = Selected(item: $0, staff: $1) }
         }
     }
 
     private func waiting(_ model: CalendarModel) -> some View {
-        Section {
-            ForEach(Array(model.waiting.enumerated()), id: \.offset) { _, w in
+        SiteCard(title: "appointments.waiting", subtitle: "appointments.waitingHint") {
+            ForEach(Array(model.waiting.enumerated()), id: \.offset) { index, w in
+                if index > 0 { BrandColor.line.frame(height: 1) }
                 HStack {
-                    Text(verbatim: w.client).font(.body.weight(.semibold))
+                    Text(verbatim: w.client).font(.sansSemibold(16))
                     Spacer()
-                    Text(verbatim: w.service).font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                    Text(verbatim: w.service).font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
                 }
                 .accessibilityElement(children: .combine)
             }
-        } header: {
-            ChipSectionHeader(title: "appointments.waiting", symbol: "bell", color: AccentHue.sun.color)
-        } footer: {
-            Text("appointments.waitingHint")
         }
     }
 }
 
-/// "‹ יום רביעי, 23 בדצמבר ›" and a way back to today.
+/// The site's `CalendarHeader`: the day, then today, one day either side, and booking.
 private struct DayStepper: View {
     let model: CalendarModel
+    let book: () -> Void
 
     var body: some View {
-        HStack(spacing: Space.s2) {
-            Button { Task { await model.step(-1) } } label: {
-                Image(systemName: "chevron.backward").frame(minWidth: 44, minHeight: 44)
-            }
-            .accessibilityLabel(Text("appointments.prevDay"))
-            Spacer(minLength: 0)
-            Button { Task { await model.go(to: JerusalemTime.today()) } } label: {
-                Text(verbatim: ShiftText.day(model.day))
-                    .font(.headline)
-                    .foregroundStyle(BrandColor.ink)
-                    .frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("appointments.today"))
-            Spacer(minLength: 0)
-            Button { Task { await model.step(1) } } label: {
-                Image(systemName: "chevron.forward").frame(minWidth: 44, minHeight: 44)
-            }
-            .accessibilityLabel(Text("appointments.nextDay"))
-        }
-        .buttonStyle(.glass)
-    }
-}
-
-/// Whose day: a chip per person, each in their own colour.
-private struct PersonPicker: View {
-    let model: CalendarModel
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.s2) {
-                ForEach(model.people) { p in
-                    let hue = AccentHash.hue(for: p.userId)
-                    let on = p.userId == model.current?.userId
-                    Button { model.person = p.userId } label: {
-                        HStack(spacing: Space.s1) {
-                            Text(verbatim: p.name).font(.subheadline.weight(.semibold))
-                            Text(verbatim: String(p.items.filter(\.isAppointment).count))
-                                .font(.caption.weight(.bold)).monospacedDigit()
-                        }
-                        .foregroundStyle(on ? hue.color : BrandColor.ink)
-                        .padding(.horizontal, Space.s3)
-                        .frame(minHeight: 44)
-                        .background(on ? hue.soft : BrandColor.surfaceRaised, in: .capsule)
-                        .overlay(Capsule().strokeBorder(on ? hue.color : BrandColor.line, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text(verbatim: ShiftText.day(model.day))
+                .font(.display(22, relativeTo: .title3)).foregroundStyle(BrandColor.ink)
+            HStack(spacing: Space.s1) {
+                Button("appointments.today") { Task { await model.go(to: JerusalemTime.today()) } }
+                    .buttonStyle(.brandSecondary)
+                arrow("chevron.backward", "appointments.prevDay", -1)
+                arrow("chevron.forward", "appointments.nextDay", 1)
+                Button(action: book) { Label("appointments.book", icon: "calendar.badge.plus").lineLimit(1) }
+                    .buttonStyle(.brandPrimary)
+                    .disabled(model.types.isEmpty)
             }
         }
     }
-}
 
-/// The time, who, what for, and where it stands.
-private struct AppointmentRow: View {
-    @Environment(\.fmt) private var fmt
-    let item: CalendarItemOut
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: fmt.clock(item.startsAt)).font(.headline)
-                Text(verbatim: fmt.clock(item.endsAt)).font(.caption).foregroundStyle(BrandColor.inkMuted)
-            }
-            .monospacedDigit()
-            .frame(width: 56, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Group {
-                    if item.isTimeOff { Text("appointments.timeOff") } else { Text(verbatim: item.client) }
-                }
-                .font(.body.weight(.semibold))
-                .foregroundStyle(BrandColor.ink)
-                if let service = item.service {
-                    Text(verbatim: service).font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                }
-            }
-            Spacer(minLength: 0)
-            if item.isAppointment { AppointmentBadge(item: item) }
+    private func arrow(_ symbol: String, _ label: LocalizedStringKey, _ days: Int) -> some View {
+        Button { Task { await model.step(days) } } label: {
+            Image(systemName: symbol).font(.body.weight(.medium)).frame(width: 44, height: 44).contentShape(.rect)
         }
-        .frame(minHeight: 48)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .foregroundStyle(BrandColor.ink)
+        .accessibilityLabel(Text(label))
     }
 }
 
-/// One word for where it stands: paid, no show, done, coming, booked.
-private struct AppointmentBadge: View {
-    @Environment(\.fmt) private var fmt
-    let item: CalendarItemOut
+/// The site's top bar for the shop's owner; a barber has no bell, and keeps the business's button.
+struct SalonTopBar: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let refresh: @MainActor () async -> Void
 
-    var body: some View {
-        if let paid = item.paidAgorot {
-            ShiftBadge(text: Text(verbatim: fmt.money(paid)), tone: .success)
-        } else if item.status == .noShow {
-            ShiftBadge(text: Text("appointments.status.noShow"), tone: .warning)
-        } else if item.status == .done {
-            ShiftBadge(text: Text("appointments.status.done"), tone: .info)
-        } else if item.confirmed {
-            ShiftBadge(text: Text("appointments.status.confirmed"), tone: .success)
+    func body(content: Content) -> some View {
+        if app.session.capabilities.calendarOnly {
+            content.toolbar { ToolbarItem(placement: .topBarLeading) { BusinessSwitcherButton() } }
+        } else {
+            content.siteTopBar(refresh: refresh)
         }
     }
 }
@@ -255,6 +182,7 @@ private struct AppointmentSheet: View {
                     }
                 }
             }
+            .siteGround()
             .disabled(model.busy)
             .navigationTitle(Text(verbatim: item.client))
             .navigationBarTitleDisplayMode(.inline)
@@ -312,7 +240,7 @@ private struct AppointmentSheet: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .tint(BrandColor.meadow)
                 .disabled((Money.parse(amount) ?? 0) <= 0)
             }
@@ -394,6 +322,7 @@ private struct BookSheet: View {
                         .environment(\.timeZone, JerusalemTime.zone)
                 }
             }
+            .siteGround()
             .disabled(model.busy)
             .navigationTitle(Text("appointments.book"))
             .navigationBarTitleDisplayMode(.inline)
@@ -444,27 +373,25 @@ struct BarbersView: View {
     @State private var removing: BarberOut?
 
     var body: some View {
-        List {
+        SitePage(title: Text("barbers.title"), subtitle: "barbers.intro") {
+            Button {
+                name = ""
+                phone = ""
+                model?.problem = nil
+                adding = true
+            } label: { Label("barbers.add", icon: "person.badge.plus") }
+                .buttonStyle(.brandPrimary)
             if let model {
-                if let problem = model.problem {
-                    ProblemBanner(error: problem).listRowBackground(Color.clear)
+                if let problem = model.problem, !adding { ProblemBanner(error: problem) }
+                if let added = model.added { addedCard(added) }
+                if model.loaded, model.list.isEmpty, model.problem == nil {
+                    EmptyState(title: "barbers.emptyTitle", message: "barbers.emptyBody", symbol: "person.2")
                 }
-                Section {
-                    ForEach(model.list) { b in row(b) }
-                    Button("barbers.add", systemImage: "person.badge.plus") {
-                        name = ""
-                        phone = ""
-                        model.problem = nil
-                        adding = true
-                    }
-                } footer: {
-                    Text("barbers.intro")
-                }
+                ForEach(model.list) { b in row(b) }
             } else {
-                ProgressView()
+                ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(Text("barbers.title"))
         .refreshable { await model?.load() }
         .task {
             if model == nil { model = BarbersModel(api: app.api) }
@@ -486,23 +413,36 @@ struct BarbersView: View {
         }
     }
 
-    private func row(_ b: BarberOut) -> some View {
-        HStack(spacing: Space.s3) {
-            WorkerFace(name: b.name, photo: nil, size: 40, id: b.userId)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: b.name).font(.body.weight(.semibold))
-                Text("barbers.upcoming \(b.upcoming)").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                if !b.hasHours {
-                    Text("barbers.noHours").font(.footnote).foregroundStyle(BrandColor.warning)
-                }
+    /// Whether the SMS went out; the link itself either way, so it can be sent by hand.
+    private func addedCard(_ added: BarberAddedOut) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text("barbers.addedTitle \(added.name)").font(.display(18, relativeTo: .headline))
+            Text(added.smsSent ? "barbers.addedSms" : "barbers.addedNoSms")
+                .font(.sans(14, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            if let url = URL(string: added.loginUrl) {
+                ShareLink(item: url) { Label("barbers.shareLink", icon: "square.and.arrow.up") }
+                    .buttonStyle(.brandSecondary)
             }
         }
-        .swipeActions {
-            Button("barbers.remove", role: .destructive) { removing = b }
+        .brandSection()
+    }
+
+    private func row(_ b: BarberOut) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(spacing: Space.s3) {
+                WorkerFace(name: b.name, photo: nil, size: 40, id: b.userId)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: b.name).font(.display(18, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+                    Text("barbers.upcoming \(b.upcoming)").font(.sans(13, relativeTo: .footnote))
+                        .foregroundStyle(BrandColor.inkMuted)
+                }
+            }
+            if !b.hasHours {
+                Text("barbers.noHours").font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.warning)
+            }
+            Button("barbers.remove") { removing = b }.buttonStyle(.brandGhost)
         }
-        .contextMenu {
-            Button("barbers.remove", systemImage: "trash", role: .destructive) { removing = b }
-        }
+        .brandSection()
     }
 
     private var addSheet: some View {
@@ -518,6 +458,7 @@ struct BarbersView: View {
                     Text("barbers.addHint")
                 }
             }
+            .siteGround()
             .navigationTitle(Text("barbers.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -545,39 +486,30 @@ struct StaffRevenueView: View {
     @State private var period: RevenuePeriod = .today
 
     var body: some View {
-        List {
-            Section {
-                Picker("revenue.period", selection: $period) {
-                    Text("revenue.today").tag(RevenuePeriod.today)
-                    Text("revenue.week").tag(RevenuePeriod.week)
-                    Text("revenue.month").tag(RevenuePeriod.month)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: period) { _, next in Task { await model?.load(next) } }
-            }
-            .listRowBackground(Color.clear)
+        SitePage(title: Text("revenue.title")) {
+            SiteSegments(label: "revenue.period", value: $period, options: [
+                (.today, "revenue.today"), (.week, "revenue.week"), (.month, "revenue.month"),
+            ])
+            .onChange(of: period) { _, next in Task { await model?.load(next) } }
             if let problem = model?.problem {
-                ProblemBanner(error: problem) { Task { await model?.load() } }.listRowBackground(Color.clear)
+                ProblemBanner(error: problem) { Task { await model?.load() } }
             }
             if let report = model?.report {
                 if report.staff.isEmpty {
                     EmptyState(title: "revenue.emptyTitle", message: "revenue.emptyBody", symbol: "banknote")
-                        .listRowBackground(Color.clear)
                 } else {
-                    Section {
-                        HStack {
-                            Text("revenue.total").font(.headline)
-                            Spacer()
-                            Text(verbatim: fmt.money(report.revenueAgorot)).font(.title2.weight(.bold)).monospacedDigit()
-                        }
+                    HStack {
+                        Text("revenue.total")
+                        Spacer()
+                        Text(verbatim: fmt.money(report.revenueAgorot)).monospacedDigit()
                     }
-                    ForEach(report.staff) { s in person(s) }
+                    .font(.display(22, relativeTo: .title2)).foregroundStyle(BrandColor.ink)
+                    SiteSections { ForEach(report.staff) { s in person(s) } }
                 }
             } else if model?.problem == nil {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(Text("revenue.title"))
         .refreshable { await model?.load() }
         .task {
             if model == nil { model = StaffRevenueModel(api: app.api) }

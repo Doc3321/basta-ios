@@ -71,35 +71,30 @@ struct StandSupplyView: View {
     }
 
     var body: some View {
-        List {
+        SitePage(title: Text(verbatim: model.supply?.name ?? String(localized: "control.standSupply.title"))) {
             if let problem = model.problem {
                 ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
             }
             if let notice = model.notice {
                 NoticeBanner(text: Self.notice(notice))
-                    .listRowBackground(Color.clear)
             }
             if let d = model.supply {
                 let unit = d.thresholds.unit(locale: locale)
                 header(d, unit: unit)
                 if d.canManage && d.isToday { actions(d) }
-                products(d, unit: unit)
-                holders(d, unit: unit)
-                if app.session.capabilities.manageOps { standWorkers() }
-                if !d.suggestions.isEmpty { suggestions(d) }
-                transfers(d)
-                requests(d)
-                movements(d)
+                SiteSections {
+                    products(d, unit: unit)
+                    holders(d, unit: unit)
+                    if app.session.capabilities.manageOps { standWorkers() }
+                    if !d.suggestions.isEmpty { suggestions(d) }
+                    transfers(d)
+                    requests(d)
+                    movements(d)
+                }
             } else if model.problem == nil {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 240)
-                    .listRowBackground(Color.clear)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Backdrop())
-        .navigationTitle(Text(model.supply?.name ?? String(localized: "control.standSupply.title")))
-        .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.load() }
         .task { await model.live() }
         .task {
@@ -152,6 +147,7 @@ struct StandSupplyView: View {
                         }
                     }
                 }
+                .siteGround()
                 .navigationTitle(Text("ops.partial"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -187,8 +183,7 @@ struct StandSupplyView: View {
 
     @ViewBuilder
     private func header(_ d: StandSupplyOut, unit: String) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: Space.s2) {
+        VStack(alignment: .leading, spacing: Space.s4) {
                 HStack(spacing: Space.s2) {
                     StatusLabel(status: d.status)
                     if d.isToday {
@@ -203,22 +198,22 @@ struct StandSupplyView: View {
                         .font(.headline)
                 }
                 if d.closed {
-                    Label("control.standSupply.dayClosed", systemImage: "clock")
+                    Label("control.standSupply.dayClosed", icon: "clock")
                         .font(.footnote)
                         .foregroundStyle(BrandColor.inkMuted)
                 }
                 Grid(horizontalSpacing: Space.s2, verticalSpacing: Space.s2) {
                     GridRow {
-                        TillCell(title: "control.standSupply.expected", value: fmt.money(ControlMoney.whole(d.expectedAgorot)))
-                        TillCell(title: "control.standSupply.actual", value: fmt.money(ControlMoney.whole(d.actualAgorot)))
+                        SupplyStat(title: "control.standSupply.expected", value: fmt.money(ControlMoney.whole(d.expectedAgorot)))
+                        SupplyStat(title: "control.standSupply.actual", value: fmt.money(ControlMoney.whole(d.actualAgorot)))
                     }
                     GridRow {
-                        TillCell(title: "control.standSupply.remaining",
+                        SupplyStat(title: "control.standSupply.remaining",
                                  value: fmt.money(ControlMoney.whole(d.remainingValueAgorot)))
-                        TillCell(title: "control.standSupply.left", value: Bidi.ltr(String(d.left)))
+                        SupplyStat(title: "control.standSupply.left", value: Bidi.ltr(String(d.left)))
                     }
                 }
-                Text("control.standSupply.totals \(d.allocated) \(unit) \(d.sold) \(d.waste) \(d.returned)")
+                Text("control.standSupply.totals \(d.supplied) \(unit) \(d.sold) \(d.waste) \(d.returned)")
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(BrandColor.inkMuted)
@@ -227,8 +222,6 @@ struct StandSupplyView: View {
                         .font(.footnote)
                         .foregroundStyle(BrandColor.inkMuted)
                 }
-            }
-            .padding(.vertical, Space.s1)
         }
     }
 
@@ -236,46 +229,31 @@ struct StandSupplyView: View {
 
     @ViewBuilder
     private func actions(_ d: StandSupplyOut) -> some View {
-        Section {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 2), spacing: Space.s2) {
             Button {
                 if d.workers.count == 1, let w = d.workers.first, w.hasStation {
                     sheet = .add(w)
                 } else {
                     sheet = .pick
                 }
-            } label: {
-                StockActionRow(title: "control.standSupply.addStock", detail: "control.standSupply.addDetail",
-                               symbol: "plus.square.on.square", color: AccentHue.rose.color)
-            }
-            .buttonStyle(.plain)
+            } label: { QuickTile(title: "control.standSupply.addStock", symbol: "plus.square.on.square", hue: .rose) }
             Button { openDay = OpenDayTarget(worker: nil) } label: {
-                StockActionRow(title: "control.openDay", detail: "control.standSupply.openDayDetail",
-                               symbol: "sunrise", color: AccentHue.sun.color)
+                QuickTile(title: "control.openDay", symbol: "shippingbox.and.arrow.backward", hue: .meadow)
             }
-            .buttonStyle(.plain)
             NavigationLink(value: ControlRoute.manualTransfer(from: d.branchId, to: nil)) {
-                StockActionRow(title: "control.manual.openNow", detail: "control.manual.openDetail",
-                               symbol: "arrow.triangle.swap", color: AccentHue.sky.color)
+                QuickTile(title: "control.manual.openNow", symbol: "arrow.triangle.swap", hue: .meadow)
             }
-            .buttonStyle(.plain)
             Button { sheet = .move(nil) } label: {
-                StockActionRow(title: "control.standSupply.move", detail: "control.standSupply.moveDetail",
-                               symbol: "arrow.left.arrow.right", color: AccentHue.lilac.color)
+                QuickTile(title: "control.standSupply.move", symbol: "arrow.left.arrow.right", hue: .lilac)
             }
-            .buttonStyle(.plain)
             Button { sheet = .adjust(.waste, nil) } label: {
-                StockActionRow(title: "control.standSupply.waste", detail: "control.standSupply.wasteDetail",
-                               symbol: "trash", color: AccentHue.rose.color)
+                QuickTile(title: "control.standSupply.waste", symbol: "trash", hue: .sun)
             }
-            .buttonStyle(.plain)
             Button { sheet = .adjust(.returned, nil) } label: {
-                StockActionRow(title: "control.standSupply.returned", detail: "control.standSupply.returnedDetail",
-                               symbol: "arrow.uturn.backward", color: AccentHue.sky.color)
+                QuickTile(title: "control.standSupply.returned", symbol: "arrow.uturn.backward", hue: .sky)
             }
-            .buttonStyle(.plain)
-        } header: {
-            ChipSectionHeader(title: "control.stock.actions", symbol: "bolt", color: AccentHue.sun.color)
         }
+        .buttonStyle(.plain)
     }
 
     // MARK: products
@@ -310,24 +288,23 @@ struct StandSupplyView: View {
                     StatusDot(status: p.status)
                     if d.canManage && d.isToday, let w = model.defaultWorker, w.hasStation {
                         Button { sheet = .add(w) } label: {
-                            Image(systemName: "plus")
+                            BrandIcon("plus")
                                 .font(.body.weight(.bold))
                                 .frame(width: 44, height: 44)
                         }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
+                        .buttonStyle(.brandRound)
                         .accessibilityLabel(Text("control.standSupply.quickAdd \(p.name(locale: locale))"))
                     }
                 }
                 .frame(minHeight: 64)
-                .swipeActions(edge: .trailing) {
+                .contextMenu {
                     if d.canManage && d.isToday && p.left > 0 {
                         Button { sheet = .adjust(.waste, p.productId) } label: {
-                            Label("control.standSupply.waste", systemImage: "trash")
+                            Label("control.standSupply.waste", icon: "trash")
                         }
                         .tint(BrandColor.danger)
                         Button { sheet = .move(p.productId) } label: {
-                            Label("control.standSupply.move", systemImage: "arrow.left.arrow.right")
+                            Label("control.standSupply.move", icon: "arrow.left.arrow.right")
                         }
                         .tint(BrandColor.meadow)
                     }
@@ -373,18 +350,10 @@ struct StandSupplyView: View {
                     }
                     .opacity(s.handed ? 0.7 : 1)
                 }
-                .swipeActions(edge: .trailing) {
-                    if d.canManage && d.isToday && !s.holdings.isEmpty {
-                        Button { sheet = .correct(s) } label: {
-                            Label("control.standSupply.correct.open", systemImage: "pencil.line")
-                        }
-                        .tint(BrandColor.meadow)
-                    }
-                }
                 // "תיקון כמות": how many of each product this worker really holds.
                 if d.canManage && d.isToday && !s.holdings.isEmpty {
                     Button { sheet = .correct(s) } label: {
-                        Label("control.standSupply.correct.open", systemImage: "pencil.line")
+                        Label("control.standSupply.correct.open", icon: "pencil.line")
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(.rect)
@@ -421,11 +390,11 @@ struct StandSupplyView: View {
                         if model.assigning == w.id {
                             ProgressView()
                         } else {
-                            Label("control.standWorkers.remove", systemImage: "person.badge.minus")
+                            Label("control.standWorkers.remove", icon: "person.badge.minus")
                                 .font(.footnote.weight(.semibold))
                         }
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .frame(minHeight: 44)
                     .disabled(model.assigning != nil)
                 }
@@ -437,7 +406,7 @@ struct StandSupplyView: View {
                 symbol: "person.3", color: AccentHue.sky.color
             ) {
                 Button { sheet = .assignWorker } label: {
-                    Label("control.standWorkers.add", systemImage: "person.badge.plus")
+                    Label("control.standWorkers.add", icon: "person.badge.plus")
                 }
                 .font(.footnote.weight(.semibold))
                 .textCase(nil)
@@ -514,18 +483,16 @@ struct StandSupplyView: View {
                 Button {
                     Task { await model.complete(t) }
                 } label: {
-                    Label("control.standTransfers.arrived", systemImage: "checkmark.circle")
+                    Label("control.standTransfers.arrived", icon: "checkmark.circle")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .disabled(model.busy)
             }
-        }
-        .swipeActions(edge: .trailing) {
             if d.canManage && t.status == .pending {
-                Button(role: .destructive) { Task { await model.cancel(t) } } label: {
-                    Label("control.transfer.cancel", systemImage: "xmark")
-                }
+                Button("control.transfer.cancel", role: .destructive) { Task { await model.cancel(t) } }
+                    .buttonStyle(.brandGhost).controlSize(.small)
+                    .disabled(model.busy)
             }
         }
     }
@@ -565,16 +532,16 @@ struct StandSupplyView: View {
                     if d.canManage && d.isToday && r.status == "pending" {
                         HStack(spacing: Space.s2) {
                             Button("ops.approve") { Task { await model.decide(r, quantity: r.quantity) } }
-                                .buttonStyle(.glassProminent)
+                                .buttonStyle(.brandPrimary)
                             if r.quantity > 1 {
                                 Button("ops.partial") {
                                     partialQuantity = max(1, r.quantity / 2)
                                     partial = r
                                 }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                             }
                             Button("ops.decline", role: .destructive) { Task { await model.decide(r, quantity: 0) } }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                         }
                         .controlSize(.small)
                         .disabled(model.busy)
@@ -661,6 +628,7 @@ private struct PickWorkerSheet: View {
                     .buttonStyle(.plain)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.standSupply.pickTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -710,6 +678,7 @@ private struct AssignWorkerSheet: View {
                     .disabled(model.assigning != nil)
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.standWorkers.pickTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -783,6 +752,7 @@ private struct StockAdjustSheet: View {
                 }
                 if let problem = model.problem { ProblemBanner(error: problem) }
             }
+            .siteGround()
             .navigationTitle(Text(kind == .waste ? LocalizedStringKey("control.standSupply.wasteTitle")
                                                   : LocalizedStringKey("control.standSupply.returnedTitle")))
             .navigationBarTitleDisplayMode(.inline)
@@ -851,6 +821,7 @@ private struct StandMoveSheet: View {
                 }
                 if let problem = model.problem { ProblemBanner(error: problem) }
             }
+            .siteGround()
             .navigationTitle(Text("control.standSupply.move"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: product) { quantity = 1 }
@@ -941,12 +912,13 @@ private struct CorrectStockSheet: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 36)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .disabled(changed == 0 || model.busy)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
             }
+            .siteGround()
             .navigationTitle(Text("control.standSupply.correct.title \(station.workerName)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -954,5 +926,24 @@ private struct CorrectStockSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// `.cc-stat3`: the label over its number, in a raised box.
+private struct SupplyStat: View {
+    let title: LocalizedStringKey
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.sans(13, relativeTo: .footnote)).foregroundStyle(BrandColor.inkMuted)
+            Text(verbatim: value).font(.sansBold(20, relativeTo: .title3)).monospacedDigit().foregroundStyle(BrandColor.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandColor.surfaceRaised, in: .rect(cornerRadius: Radius.lg))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(BrandColor.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }

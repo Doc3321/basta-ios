@@ -38,7 +38,7 @@ struct LinkBusinessView: View {
                     } label: {
                         Text("portfolio.link.close").frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.brandPrimary)
                     .listRowBackground(Color.clear)
                 }
             } else if let step = model.step {
@@ -76,7 +76,7 @@ struct LinkBusinessView: View {
             } label: {
                 label("portfolio.link.next")
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canStart)
             .listRowBackground(Color.clear)
         } footer: {
@@ -110,7 +110,7 @@ struct LinkBusinessView: View {
             } label: {
                 label("portfolio.link.submit")
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canFinish)
             .listRowBackground(Color.clear)
             Button("portfolio.link.back") { model.back() }
@@ -124,7 +124,7 @@ struct LinkBusinessView: View {
             Label {
                 Text(copy)
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill")
+                BrandIcon("exclamationmark.triangle.fill")
             }
             .font(.subheadline)
             .foregroundStyle(BrandColor.danger)

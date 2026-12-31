@@ -25,58 +25,58 @@ struct ProductDayView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if let d = day {
-                    let unit = d.unit(locale: locale)
-                    Section {
-                        HStack(spacing: Space.s3) {
-                            ProductThumb(name: d.name(locale: locale), path: d.photoUrl, size: 56)
-                            Text("control.productDay.soldOf \(d.sold ?? 0) \(d.supplied ?? 0) \(unit)")
-                                .font(.title3.weight(.semibold)).monospacedDigit()
+            SitePage(title: day.map { Text("control.productDay.title \($0.name(locale: locale))") } ?? Text("control.productDay.open")) {
+                SiteSections {
+                    if let d = day {
+                        let unit = d.unit(locale: locale)
+                        Section {
+                            HStack(spacing: Space.s3) {
+                                ProductThumb(name: d.name(locale: locale), path: d.photoUrl, size: 56)
+                                Text("control.productDay.soldOf \(d.sold ?? 0) \(d.supplied ?? 0) \(unit)")
+                                    .font(.title3.weight(.semibold)).monospacedDigit()
+                            }
+                            Text("control.productDay.left \(d.left ?? 0) \(unit)")
+                                .font(.subheadline).foregroundStyle(BrandColor.inkMuted)
                         }
-                        Text("control.productDay.left \(d.left ?? 0) \(unit)")
-                            .font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                    }
-                    Section {
-                        Text(fmt.money(ControlMoney.whole(d.revenueAgorot ?? 0)))
-                            .font(.title2.weight(.bold)).monospacedDigit()
-                        if (d.revenueAgorot ?? 0) > 0 {
-                            MethodStrip(byMethod: d.byMethod ?? [:])
-                        } else {
-                            Text("control.productDay.noSales").foregroundStyle(BrandColor.inkMuted)
+                        Section {
+                            Text(fmt.money(ControlMoney.whole(d.revenueAgorot ?? 0)))
+                                .font(.title2.weight(.bold)).monospacedDigit()
+                            if (d.revenueAgorot ?? 0) > 0 {
+                                MethodStrip(byMethod: d.byMethod ?? [:])
+                            } else {
+                                Text("control.productDay.noSales").foregroundStyle(BrandColor.inkMuted)
+                            }
+                            if let held = d.heldAgorot, held > 0 {
+                                Text("control.productDay.held \(fmt.money(held))")
+                                    .font(.footnote).foregroundStyle(BrandColor.inkMuted)
+                            }
+                        } header: {
+                            Text("control.productDay.money")
+                        } footer: {
+                            Text("control.productDay.sales \(d.salesCount ?? 0)")
                         }
-                        if let held = d.heldAgorot, held > 0 {
-                            Text("control.productDay.held \(fmt.money(held))")
-                                .font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                        }
-                    } header: {
-                        Text("control.productDay.money")
-                    } footer: {
-                        Text("control.productDay.sales \(d.salesCount ?? 0)")
-                    }
-                    if let stands = d.stands, stands.count > 1 {
-                        Section("control.productDay.byStand") {
-                            ForEach(stands) { s in
-                                VStack(alignment: .leading, spacing: Space.s1) {
-                                    Text(verbatim: s.name).font(.body.weight(.semibold))
-                                    Text("control.productDay.standLine \(s.sold ?? 0) \(s.supplied ?? 0) \(unit) \(fmt.money(ControlMoney.whole(s.revenueAgorot ?? 0)))")
-                                        .font(.footnote).monospacedDigit()
-                                    MethodStrip(byMethod: s.byMethod ?? [:])
+                        if let stands = d.stands, stands.count > 1 {
+                            Section("control.productDay.byStand") {
+                                ForEach(stands) { s in
+                                    VStack(alignment: .leading, spacing: Space.s1) {
+                                        Text(verbatim: s.name).font(.body.weight(.semibold))
+                                        Text("control.productDay.standLine \(s.sold ?? 0) \(s.supplied ?? 0) \(unit) \(fmt.money(ControlMoney.whole(s.revenueAgorot ?? 0)))")
+                                            .font(.footnote).monospacedDigit()
+                                        MethodStrip(byMethod: s.byMethod ?? [:])
+                                    }
                                 }
                             }
                         }
+                        if app.session.capabilities.manageShop {
+                            countedIn(d)
+                        }
+                    } else if failed {
+                        Text("control.productDay.failed").foregroundStyle(BrandColor.inkMuted)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
                     }
-                    if app.session.capabilities.manageShop {
-                        countedIn(d)
-                    }
-                } else if failed {
-                    Text("control.productDay.failed").foregroundStyle(BrandColor.inkMuted)
-                } else {
-                    ProgressView().frame(maxWidth: .infinity)
                 }
             }
-            .navigationTitle(day.map { Text("control.productDay.title \($0.name(locale: locale))") } ?? Text("control.productDay.open"))
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("action.close") { dismiss() }
@@ -108,7 +108,7 @@ struct ProductDayView: View {
             }
             HStack {
                 TextField("control.productDay.customWord", text: $customWord)
-                    .textInputAutocapitalization(.never)
+                    .textInputAutocapitalization(.never).fieldStyle()
                 Button("control.productDay.saveWord") {
                     let w = customWord.trimmingCharacters(in: .whitespaces)
                     Task { await saveWord(he: w, en: w) }
@@ -130,7 +130,7 @@ struct ProductDayView: View {
         HStack {
             label.foregroundStyle(BrandColor.ink)
             Spacer()
-            if on { Image(systemName: "checkmark").foregroundStyle(BrandColor.meadow) }
+            if on { BrandIcon("checkmark").foregroundStyle(BrandColor.meadow) }
         }
         .frame(minHeight: 44)
     }

@@ -38,54 +38,54 @@ struct PaymentsLedgerView: View {
     }
 
     var body: some View {
-        List {
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                if let s = model.summary {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())], spacing: Space.s3) {
-                        StatPill(title: "payments.gross", value: fmt.money(s.grossAgorot))
-                        StatPill(title: "payments.fees", value: fmt.money(s.feesAgorot))
-                        StatPill(title: "payments.net", value: fmt.money(s.netAgorot), tone: .success)
-                        StatPill(title: "payments.count", value: String(s.payments))
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                } else {
-                    ProgressView().frame(maxWidth: .infinity)
+        SitePage(title: Text("payments.title")) {
+            SiteSections {
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
                 }
-            } footer: {
-                Text("payments.monthNote")
-            }
-            Section {
-                Picker("payments.status", selection: Binding(
-                    get: { model.status }, set: { s in Task { await model.filter(s) } })) {
-                    Text("payments.all").tag(PaymentStatus?.none)
-                    ForEach([PaymentStatus.succeeded, .pending, .refunded, .failed], id: \.self) { s in
-                        Text(PaymentsCopy.status(s)).tag(PaymentStatus?.some(s))
+                Section {
+                    if let s = model.summary {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())], spacing: Space.s3) {
+                            StatPill(title: "payments.gross", value: fmt.money(s.grossAgorot))
+                            StatPill(title: "payments.fees", value: fmt.money(s.feesAgorot))
+                            StatPill(title: "payments.net", value: fmt.money(s.netAgorot), tone: .success)
+                            StatPill(title: "payments.count", value: String(s.payments))
+                        }
+                        .sitePlain()
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
                     }
+                } footer: {
+                    Text("payments.monthNote")
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-            }
-            Section {
-                if let payments = model.payments {
-                    if payments.isEmpty {
-                        ContentUnavailableView {
-                            Label("payments.emptyTitle", systemImage: "creditcard")
-                        } description: {
-                            Text("payments.emptyBody")
+                Section {
+                    Picker("payments.status", selection: Binding(
+                        get: { model.status }, set: { s in Task { await model.filter(s) } })) {
+                        Text("payments.all").tag(PaymentStatus?.none)
+                        ForEach([PaymentStatus.succeeded, .pending, .refunded, .failed], id: \.self) { s in
+                            Text(PaymentsCopy.status(s)).tag(PaymentStatus?.some(s))
                         }
                     }
-                    ForEach(payments) { p in row(p) }
-                } else {
-                    ProgressView().frame(maxWidth: .infinity)
+                    .pickerStyle(.segmented)
+                    .sitePlain()
+                }
+                Section {
+                    if let payments = model.payments {
+                        if payments.isEmpty {
+                            ContentUnavailableView {
+                                Label("payments.emptyTitle", icon: "creditcard")
+                            } description: {
+                                Text("payments.emptyBody")
+                            }
+                        }
+                        if !payments.isEmpty { SiteLazyRows(items: payments) { p in row(p) } }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .refreshable { await model.load() }
         .confirmationDialog(
@@ -124,14 +124,13 @@ struct PaymentsLedgerView: View {
                 if canManage && p.state == .succeeded {
                     Button("payments.refund") { confirming = p }
                         .font(.caption.weight(.semibold))
-                        .buttonStyle(.glass)
+                        .buttonStyle(.brandSecondary)
                         .controlSize(.small)
                         .disabled(!model.canRefund(p))
                 }
             }
         }
         .padding(.vertical, Space.s1)
-        .listRowBackground(BrandColor.surface)
         .accessibilityElement(children: .combine)
     }
 }
@@ -193,36 +192,37 @@ struct ChainCompareView: View {
     @Bindable var model: ChainCompareModel
 
     var body: some View {
-        List {
-            Section {
-                Picker("compare.range", selection: Binding(
-                    get: { model.preset }, set: { p in if let p { Task { await model.choose(p) } } })) {
-                    ForEach(ComparePreset.allCases, id: \.self) { p in
-                        Text(CompareCopy.preset(p)).tag(ComparePreset?.some(p))
+        SitePage(title: Text("compare.title")) {
+            SiteSections {
+                Section {
+                    Picker("compare.range", selection: Binding(
+                        get: { model.preset }, set: { p in if let p { Task { await model.choose(p) } } })) {
+                        ForEach(ComparePreset.allCases, id: \.self) { p in
+                            Text(CompareCopy.preset(p)).tag(ComparePreset?.some(p))
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    DatePicker("compare.from", selection: dateBinding(\.start, isStart: true),
+                               in: ...JerusalemTime.start(of: model.today), displayedComponents: .date)
+                        .environment(\.timeZone, JerusalemTime.zone)
+                    DatePicker("compare.to", selection: dateBinding(\.end, isStart: false),
+                               in: ...JerusalemTime.start(of: model.today), displayedComponents: .date)
+                        .environment(\.timeZone, JerusalemTime.zone)
                 }
-                .pickerStyle(.segmented)
-                DatePicker("compare.from", selection: dateBinding(\.start, isStart: true),
-                           in: ...JerusalemTime.start(of: model.today), displayedComponents: .date)
-                DatePicker("compare.to", selection: dateBinding(\.end, isStart: false),
-                           in: ...JerusalemTime.start(of: model.today), displayedComponents: .date)
-            }
-            .environment(\.timeZone, JerusalemTime.zone)
-            .listRowBackground(BrandColor.surface)
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            if let data = model.data {
-                totals(data)
-                ranking(data)
-                daily(data)
-                table(data)
-            } else if model.loading {
-                ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                if let data = model.data {
+                    totals(data)
+                    ranking(data)
+                    daily(data)
+                    table(data)
+                } else if model.loading {
+                    ProgressView().frame(maxWidth: .infinity).sitePlain()
+                }
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .refreshable { await model.load() }
     }
@@ -248,8 +248,7 @@ struct ChainCompareView: View {
             MetricTile(title: "compare.total", value: fmt.money(d.salesAgorot),
                        change: change.map { String(localized: "compare.vsPrevious \($0)") },
                        positive: d.salesAgorot >= d.previousAgorot)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .sitePlain()
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s3), GridItem(.flexible())], spacing: Space.s3) {
                 StatPill(title: "compare.transactions", value: String(d.transactions))
                 StatPill(title: "compare.avgBasket",
@@ -259,8 +258,7 @@ struct ChainCompareView: View {
                              value: NumberText.percent(CompareMath.share(d.onlineAgorot, d.salesAgorot), locale: fmt.locale))
                 }
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .sitePlain()
         }
     }
 
@@ -281,7 +279,6 @@ struct ChainCompareView: View {
                     .frame(height: 6)
                     .accessibilityHidden(true)
                 }
-                .listRowBackground(BrandColor.surface)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -297,7 +294,6 @@ struct ChainCompareView: View {
             .frame(height: 160)
             .environment(\.timeZone, JerusalemTime.zone)
             .accessibilityLabel(Text("compare.dailyLabel"))
-            .listRowBackground(BrandColor.surface)
         }
     }
 
@@ -329,7 +325,6 @@ struct ChainCompareView: View {
                     }
                 }
                 .padding(.vertical, Space.s1)
-                .listRowBackground(BrandColor.surface)
             }
         }
     }
@@ -395,66 +390,66 @@ struct OfficeStaffView: View {
     private var me: UUID? { app.session.me?.user.id }
 
     var body: some View {
-        List {
-            if let notice = model.notice {
-                NoticeBannerText(text: noticeText(notice))
-                    .listRowBackground(Color.clear)
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(4))
-                        model.notice = nil
-                    }
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                if let staff = model.staff {
-                    ForEach(staff) { member in memberRow(member) }
-                } else {
-                    ProgressView().frame(maxWidth: .infinity)
-                }
-            } header: {
-                Text("staff.members")
-            } footer: {
-                Text("staff.subtitle")
-            }
-            inviteSection
-            // Custom roles and the stand role templates (owners, like the web's RolesManager).
-            if isOwner {
-                Section {
-                    NavigationLink {
-                        StaffRolesScreen()
-                    } label: {
-                        Label("team.roles.title", systemImage: "person.badge.key")
-                    }
-                } footer: {
-                    Text("team.roles.linkHint")
-                }
-                .listRowBackground(BrandColor.surface)
-            }
-            Section("staff.pending") {
-                if model.invites.isEmpty {
-                    Text("staff.noInvites").foregroundStyle(BrandColor.inkMuted)
-                }
-                ForEach(model.invites) { inv in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: inv.email).font(.body.weight(.semibold))
-                            Text(roleName(role: inv.role, roleID: inv.roleId))
-                                .font(.caption).foregroundStyle(BrandColor.inkMuted)
+        SitePage(title: Text("staff.title")) {
+            SiteSections {
+                if let notice = model.notice {
+                    NoticeBannerText(text: noticeText(notice))
+                        .sitePlain()
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(4))
+                            model.notice = nil
                         }
-                        Spacer()
-                        Button("staff.revoke", role: .destructive) { Task { await model.revoke(inv) } }
-                            .buttonStyle(.glass)
-                            .controlSize(.small)
-                            .disabled(model.busyID != nil)
+                }
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }
+                        .sitePlain()
+                }
+                Section {
+                    if let staff = model.staff {
+                        ForEach(staff) { member in memberRow(member) }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
                     }
-                    .listRowBackground(BrandColor.surface)
+                } header: {
+                    Text("staff.members")
+                } footer: {
+                    Text("staff.subtitle")
+                }
+                inviteSection
+                // Custom roles and the stand role templates (owners, like the web's RolesManager).
+                if isOwner {
+                    Section {
+                        NavigationLink {
+                            StaffRolesScreen()
+                        } label: {
+                            Label("team.roles.title", systemImage: "person.badge.key")
+                        }
+                        .buttonStyle(SiteRowStyle())
+                    } footer: {
+                        Text("team.roles.linkHint")
+                    }
+                }
+                Section("staff.pending") {
+                    if model.invites.isEmpty {
+                        Text("staff.noInvites").foregroundStyle(BrandColor.inkMuted)
+                    }
+                    ForEach(model.invites) { inv in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: inv.email).font(.body.weight(.semibold))
+                                Text(roleName(role: inv.role, roleID: inv.roleId))
+                                    .font(.caption).foregroundStyle(BrandColor.inkMuted)
+                            }
+                            Spacer()
+                            Button("staff.revoke", role: .destructive) { Task { await model.revoke(inv) } }
+                                .buttonStyle(.brandSecondary)
+                                .controlSize(.small)
+                                .disabled(model.busyID != nil)
+                        }
+                    }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .refreshable { await model.load() }
         .confirmationDialog(
@@ -490,11 +485,14 @@ struct OfficeStaffView: View {
             }
             Text(verbatim: member.email).font(.caption).foregroundStyle(BrandColor.inkMuted)
             if editable {
-                Picker("staff.role", selection: Binding(
-                    get: { current }, set: { choice in Task { await model.setRole(member, choice) } })) {
-                    ForEach(StaffRoleChoice.options(roles: model.roles, canGrantOwner: isOwner, current: current)) { c in
-                        Text(choiceName(c)).tag(c)
+                LabeledContent("staff.role") {
+                    Picker("staff.role", selection: Binding(
+                        get: { current }, set: { choice in Task { await model.setRole(member, choice) } })) {
+                        ForEach(StaffRoleChoice.options(roles: model.roles, canGrantOwner: isOwner, current: current)) { c in
+                            Text(choiceName(c)).tag(c)
+                        }
                     }
+                        .labelsHidden()
                 }
                 .disabled(model.busyID != nil)
                 HStack(spacing: Space.s2) {
@@ -512,7 +510,7 @@ struct OfficeStaffView: View {
                     Button("staff.remove", role: .destructive) { removing = member }
                 }
                 .font(.caption.weight(.semibold))
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .controlSize(.small)
                 .disabled(model.busyID != nil)
             } else {
@@ -521,7 +519,6 @@ struct OfficeStaffView: View {
             }
         }
         .padding(.vertical, Space.s1)
-        .listRowBackground(BrandColor.surface)
     }
 
     private var inviteSection: some View {
@@ -532,10 +529,14 @@ struct OfficeStaffView: View {
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Picker("staff.role", selection: $model.inviteRole) {
-                ForEach(StaffRoleChoice.options(roles: model.roles, canGrantOwner: isOwner)) { c in
-                    Text(choiceName(c)).tag(c)
+                .fieldStyle()
+            LabeledContent("staff.role") {
+                Picker("staff.role", selection: $model.inviteRole) {
+                    ForEach(StaffRoleChoice.options(roles: model.roles, canGrantOwner: isOwner)) { c in
+                        Text(choiceName(c)).tag(c)
+                    }
                 }
+                    .labelsHidden()
             }
             Button {
                 Task { await model.invite() }
@@ -543,12 +544,11 @@ struct OfficeStaffView: View {
                 if model.inviting {
                     ProgressView()
                 } else {
-                    Label("staff.send", systemImage: "paperplane").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("staff.send", icon: "paperplane").frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.brandPrimary)
             .disabled(!model.canInvite)
-            .listRowBackground(Color.clear)
             if let sent = model.sent {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text("staff.sent \(sent.email)").font(.subheadline.weight(.semibold))
@@ -562,7 +562,6 @@ struct OfficeStaffView: View {
         } header: {
             Text("staff.inviteTitle")
         }
-        .listRowBackground(BrandColor.surface)
     }
 
     private func choiceName(_ c: StaffRoleChoice) -> String {

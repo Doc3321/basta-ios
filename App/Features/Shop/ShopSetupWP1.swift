@@ -79,7 +79,7 @@ private struct SavedNote: View {
     var body: some View {
         Group {
             if visible {
-                Label("shopSetup.saved", systemImage: "checkmark.circle.fill")
+                Label("shopSetup.saved", icon: "checkmark.circle.fill")
                     .foregroundStyle(BrandColor.success)
                     .font(.subheadline.weight(.semibold))
             }
@@ -147,6 +147,7 @@ struct ShopSettingsView: View {
             }
             Section { SavedNote(count: model.savedCount) }
         }
+        .siteGround()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 SetupSaveButton(saving: model.saving, enabled: model.changed) {
@@ -271,7 +272,7 @@ struct ShopFulfilmentView: View {
                         Label {
                             Text(SetupCopy.issue(issue))
                         } icon: {
-                            Image(systemName: "exclamationmark.circle").foregroundStyle(BrandColor.warning)
+                            BrandIcon("exclamationmark.circle").foregroundStyle(BrandColor.warning)
                         }
                         .font(.subheadline)
                     }
@@ -281,6 +282,7 @@ struct ShopFulfilmentView: View {
             }
             Section { SavedNote(count: model.savedCount) }
         }
+        .siteGround()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 SetupSaveButton(saving: model.saving, enabled: model.changed && model.form?.issue == nil) {
@@ -500,6 +502,7 @@ private struct PlaceEditor: View {
                 Button("shopSetup.removePlace", systemImage: "trash", role: .destructive) { confirmRemove = true }
             }
         }
+        .siteGround()
         .navigationTitle(place.nameHe.isEmpty ? Text("shopSetup.newPlace") : Text(verbatim: place.nameHe))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(Text("shopSetup.removePlace"), isPresented: $confirmRemove, titleVisibility: .visible) {
@@ -546,6 +549,7 @@ private struct ZoneEditor: View {
                 Button("shopSetup.removeZone", systemImage: "trash", role: .destructive) { confirmRemove = true }
             }
         }
+        .siteGround()
         .navigationTitle(zone.nameHe.isEmpty ? Text("shopSetup.newZone") : Text(verbatim: zone.nameHe))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(Text("shopSetup.removeZone"), isPresented: $confirmRemove, titleVisibility: .visible) {
@@ -604,7 +608,7 @@ struct LoyaltyProgramView: View {
                         Label {
                             Text(SetupCopy.issue(issue))
                         } icon: {
-                            Image(systemName: "exclamationmark.circle").foregroundStyle(BrandColor.warning)
+                            BrandIcon("exclamationmark.circle").foregroundStyle(BrandColor.warning)
                         }
                         .font(.subheadline)
                     }
@@ -614,6 +618,7 @@ struct LoyaltyProgramView: View {
             }
             Section { SavedNote(count: model.savedCount) }
         }
+        .siteGround()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 SetupSaveButton(saving: model.saving, enabled: edited && model.issue == nil) {

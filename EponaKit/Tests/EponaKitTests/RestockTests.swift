@@ -57,6 +57,11 @@ struct RestockTests {
         #expect(model.quantity(tulip) == 0)
         #expect(model.lines.count == 1)
         #expect(RestockModel.clamp(-3) == 0)
+        // Ran out today, then the least left, then never held.
+        let row = { (name: String, held: Int, sold: Int) in
+            RestockProductOut(productId: UUID(), nameHe: name, nameEn: name, held: held, soldToday: sold)
+        }
+        #expect(RestockModel.ordered([row("a", 0, 0), row("b", 9, 1), row("c", 2, 0), row("d", 0, 3)]).map(\.nameHe) == ["d", "c", "b", "a"])
     }
 
     @Test func sendsOnceAndKeepsTheKeyOffline() async throws {

@@ -159,7 +159,7 @@ struct QuoteBuilderView: View {
                         Button { sheet = .templates } label: { IconLabel(title: "quotes.builder.templates", symbol: "list.bullet.rectangle") }
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    BrandIcon("ellipsis.circle")
                 }
                 .accessibilityLabel(Text("quotes.builder.more"))
             }
@@ -368,7 +368,7 @@ private struct QuotePhotosSection: View {
                     if model.canAddPhoto {
                         Button(action: add) {
                             VStack(spacing: Space.s1) {
-                                Image(systemName: "photo.on.rectangle").font(.title3)
+                                BrandIcon("photo.on.rectangle").font(.title3)
                                 Text("quotes.builder.addPhoto").font(.caption2)
                             }
                             .frame(width: 72, height: 72)
@@ -391,13 +391,13 @@ private struct QuotePhotosSection: View {
                 if let url = photo.url {
                     SignedThumb(path: url, size: 72, circle: false)
                 } else {
-                    Image(systemName: "hourglass").foregroundStyle(BrandColor.inkMuted)
+                    BrandIcon("hourglass").foregroundStyle(BrandColor.inkMuted)
                 }
             }
             .frame(width: 72, height: 72)
             .clipShape(.rect(cornerRadius: Radius.md))
             Button { model.removePhoto(photo) } label: {
-                Image(systemName: "xmark.circle.fill")
+                BrandIcon("xmark.circle.fill")
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, BrandColor.ink.opacity(0.7))
                     .frame(width: 32, height: 32)
@@ -480,6 +480,7 @@ private struct QuoteCustomerSearch: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
+        .siteGround()
         .searchable(text: $query, prompt: Text("quotes.builder.repeat"))
         .navigationTitle(Text("quotes.builder.repeat"))
         .navigationBarTitleDisplayMode(.inline)
@@ -523,6 +524,7 @@ private struct QuoteCatalogPicker: View {
                 }
             }
         }
+        .siteGround()
         .overlay {
             if visible.isEmpty {
                 EmptyState(title: "quotes.builder.noProducts", message: "quotes.builder.catalogSearch", symbol: "magnifyingglass")
@@ -559,6 +561,7 @@ private struct QuoteDescribeSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
+        .siteGround()
         .navigationTitle(Text("quotes.builder.describeTitle"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -598,7 +601,7 @@ private struct QuoteTemplatesSheet: View {
                         }
                         Spacer()
                         Text(fmt.money(t.totalAgorot)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
-                        if model.templateId == t.id { Image(systemName: "checkmark").foregroundStyle(BrandColor.meadow) }
+                        if model.templateId == t.id { BrandIcon("checkmark").foregroundStyle(BrandColor.meadow) }
                     }
                 }
                 .disabled(!model.isNew)
@@ -607,6 +610,7 @@ private struct QuoteTemplatesSheet: View {
                 }
             }
         }
+        .siteGround()
         .overlay {
             if model.templates.isEmpty {
                 EmptyState(title: "quotes.builder.noTemplates", message: "quotes.builder.saveTemplate", symbol: "square.on.square")

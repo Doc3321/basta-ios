@@ -60,6 +60,8 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
     case briefing
     /// `/station`: an employee's own station.
     case station
+    /// `/station/close`: the employee's "סגירת קופה" (the handover starts there too).
+    case stationClose
     /// `/appointments`, `/barber`: the calendar tab (a booking made, moved or cancelled).
     case calendar
     /// `/ops/requests?open=<ticket id>`: the managers' requests inbox ("בקשות"), that request open.
@@ -110,7 +112,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
 
     public var presentation: Presentation {
         switch self {
-        case .controlCenter, .station, .calendar, .opsHub, .transferAlert, .sell, .orders, .stockHub: .tab
+        case .controlCenter, .station, .stationClose, .calendar, .opsHub, .transferAlert, .sell, .orders, .stockHub: .tab
         case .notifications: .none
         default: .push
         }
@@ -156,8 +158,7 @@ public enum DeepLink: Hashable, Sendable, Identifiable {
         case ["ops", "rankings"]: return .rankings
         case ["ops", "partners"]: return .partners
         case ["station", "performance"]: return .performance
-        // The close and the handover start from the station screen (they need its live day).
-        case ["station", "close"], ["station", "handover"]: return .station
+        case ["station", "close"], ["station", "handover"]: return .stationClose
         case ["station", "restock"]: return .restock
         case ["station", "sell"], ["pos"], ["pos", "summary"], ["pos", "handover"]: return .sell
         case ["shop"]: return .orders

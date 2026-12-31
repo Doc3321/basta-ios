@@ -113,13 +113,13 @@ struct ShopCatalogView: View {
                 NavigationLink {
                     ProductCategoriesScreen { _ in Task { await model.load() } }
                 } label: {
-                    Label("control.categories.manage", systemImage: "tag")
+                    Label("control.categories.manage", icon: "tag")
                 }
                 if let scope = app.scope {
                     NavigationLink {
                         ArchivedProductsView(products: scope.products)
                     } label: {
-                        Label("control.archive.title", systemImage: "archivebox")
+                        Label("control.archive.title", icon: "archivebox")
                     }
                 }
             }
@@ -147,7 +147,7 @@ struct ShopCatalogView: View {
                 Button {
                     editing = ProductEditTarget(productID: nil, initial: nil)
                 } label: {
-                    Label("catalog.addProduct", systemImage: "plus")
+                    Label("catalog.addProduct", icon: "plus")
                 }
             }
         }
@@ -301,6 +301,7 @@ struct ProductEditorForm: View {
             problemSection
             if !model.isNew { archiveSection }
         }
+        .siteGround()
         .navigationTitle(Text(model.isNew ? LocalizedStringKey("catalog.newProduct") : LocalizedStringKey("catalog.editProduct")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -348,7 +349,7 @@ struct ProductEditorForm: View {
                             addingPhoto = true
                         } label: {
                             VStack(spacing: Space.s1) {
-                                Image(systemName: "photo.on.rectangle").font(.title3)
+                                BrandIcon("photo.on.rectangle").font(.title3)
                                 Text("catalog.addPhoto").font(.caption)
                             }
                             .frame(width: 84, height: 84)
@@ -375,7 +376,7 @@ struct ProductEditorForm: View {
                 } else if let url = model.photoURL(id) {
                     SignedThumb(path: url, size: 84, circle: false)
                 } else {
-                    Image(systemName: "photo").foregroundStyle(BrandColor.inkMuted)
+                    BrandIcon("photo").foregroundStyle(BrandColor.inkMuted)
                 }
             }
             .frame(width: 84, height: 84)
@@ -407,7 +408,7 @@ struct ProductEditorForm: View {
     private var snapSection: some View {
         Section {
             HStack(alignment: .top, spacing: Space.s3) {
-                Image(systemName: "sparkles").foregroundStyle(BrandColor.meadow).accessibilityHidden(true)
+                BrandIcon("sparkles").foregroundStyle(BrandColor.meadow).accessibilityHidden(true)
                 Text("catalog.snapHint").font(.subheadline).foregroundStyle(BrandColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -415,14 +416,14 @@ struct ProductEditorForm: View {
                 snapping = true
             } label: {
                 HStack {
-                    Label("catalog.snap", systemImage: "camera")
+                    Label("catalog.snap", icon: "camera")
                     Spacer()
                     if model.drafting { ProgressView() }
                 }
             }
             .disabled(model.busy || model.form.photoIds.count >= ProductForm.maxPhotos)
             if model.drafted {
-                Label("catalog.drafted", systemImage: "checkmark.circle.fill")
+                Label("catalog.drafted", icon: "checkmark.circle.fill")
                     .foregroundStyle(BrandColor.success)
                     .font(.subheadline)
             }
@@ -561,7 +562,7 @@ struct ProductEditorForm: View {
                 Label {
                     Text(ProductFormCopy.issue(issue))
                 } icon: {
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(BrandColor.warning)
+                    BrandIcon("exclamationmark.circle").foregroundStyle(BrandColor.warning)
                 }
                 .font(.subheadline)
             }

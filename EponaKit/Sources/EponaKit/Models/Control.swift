@@ -186,6 +186,8 @@ public struct ControlTillOut: Codable, Sendable, Hashable {
 public struct ControlStandOut: Codable, Sendable, Hashable, Identifiable {
     /// Completed sales today (held Bit/PayBox left out).
     public let actualAgorot: Int?
+    /// Units added or moved in after the opening.
+    public var added: Int? = nil
     public let branchId: UUID
     /// The stand's units apart per counting word, the business's word first.
     public let byUnit: [UnitTotalsOut]?
@@ -195,9 +197,12 @@ public struct ControlStandOut: Codable, Sendable, Hashable, Identifiable {
     public let left: Int
     public let name: String
     public let openNow: Bool
+    /// Units the stand opened the day with, and what it sold.
+    public var opening: Int? = nil
     public let ratePct: Int?
     public let remainingValueAgorot: Int?
     public let salesAgorot: Int
+    public var sold: Int? = nil
     /// The product that runs out first before closing (nil when everything lasts).
     public let soonest: StockoutProductOut?
     public let status: StockStatus
@@ -208,16 +213,18 @@ public struct ControlStandOut: Codable, Sendable, Hashable, Identifiable {
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case actualAgorot = "actual_agorot"
+        case added
         case branchId = "branch_id"
         case byUnit = "by_unit"
         case expectedAgorot = "expected_agorot"
         case expectedLines = "expected_lines"
         case left, name
         case openNow = "open_now"
+        case opening
         case ratePct = "rate_pct"
         case remainingValueAgorot = "remaining_value_agorot"
         case salesAgorot = "sales_agorot"
-        case soonest, status, supplied, workers
+        case sold, soonest, status, supplied, workers
     }
 }
 
@@ -242,11 +249,13 @@ public struct TopStandOut: Codable, Sendable, Hashable {
     public let branchId: UUID
     public let name: String
     public let salesAgorot: Int
+    public var unitsSold: Int? = nil
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case branchId = "branch_id"
         case name
         case salesAgorot = "sales_agorot"
+        case unitsSold = "units_sold"
     }
 }
 
@@ -563,11 +572,15 @@ public struct EmployeeRowOut: Codable, Sendable, Hashable, Identifiable {
     public let actualAgorot: Int?
     public let branchId: UUID
     public let branchName: String
+    /// Their role (`stall_employee`, `shift_manager`, …); nil without a sign-in.
+    public var bundle: String? = nil
     public let closed: Bool
     public let confirmed: Bool
     /// Their stock today at list prices.
     public let expectedAgorot: Int?
     public let left: Int
+    /// What they still hold, by product, each in its own word.
+    public var leftLines: [ExpectedLineOut]? = nil
     public let name: String
     public let number: Int?
     public let onShift: Bool
@@ -586,9 +599,11 @@ public struct EmployeeRowOut: Codable, Sendable, Hashable, Identifiable {
         case actualAgorot = "actual_agorot"
         case branchId = "branch_id"
         case branchName = "branch_name"
-        case closed, confirmed
+        case bundle, closed, confirmed
         case expectedAgorot = "expected_agorot"
-        case left, name, number
+        case left
+        case leftLines = "left_lines"
+        case name, number
         case onShift = "on_shift"
         case photoUrl = "photo_url"
         case presence
@@ -602,6 +617,7 @@ public struct EmployeeRowOut: Codable, Sendable, Hashable, Identifiable {
 /// spec: EmployeeIdleOut
 public struct EmployeeIdleOut: Codable, Sendable, Hashable, Identifiable {
     public let branchIds: [UUID]
+    public var bundle: String? = nil
     public let name: String
     public let number: Int?
     public let photoUrl: String?
@@ -611,7 +627,7 @@ public struct EmployeeIdleOut: Codable, Sendable, Hashable, Identifiable {
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case branchIds = "branch_ids"
-        case name, number
+        case bundle, name, number
         case photoUrl = "photo_url"
         case workerId = "worker_id"
     }
@@ -622,13 +638,22 @@ public struct EmployeesOut: Codable, Sendable, Hashable {
     /// Requests to join through open team links waiting for this viewer's approval.
     public var awaitingCount: Int?
     public let day: LocalDate
+    /// Today was closed with End of Day: the list shows a fresh day.
+    public var dayClosed: DayClosedOut? = nil
     public let idle: [EmployeeIdleOut]
     public let rows: [EmployeeRowOut]
     public let thresholds: StockThresholdsOut
+    /// The stands' own totals: a handover between two workers counts once.
+    public var totalLeft: Int? = nil
+    public var totalSupplied: Int? = nil
 
     enum CodingKeys: String, CodingKey, CaseIterable {
         case awaitingCount = "awaiting_count"
-        case day, idle, rows, thresholds
+        case day
+        case dayClosed = "day_closed"
+        case idle, rows, thresholds
+        case totalLeft = "total_left"
+        case totalSupplied = "total_supplied"
     }
 }
 

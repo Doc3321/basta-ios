@@ -17,8 +17,6 @@ public enum AuthLink: Hashable, Sendable, Identifiable {
     case teamInvite(token: String)
     /// `/reset-password?token=…`: the emailed reset link.
     case resetPassword(token: String)
-    /// `/verify-email?token=…`.
-    case verifyEmail(token: String)
     /// `/forgot-password`.
     case forgotPassword
 
@@ -46,7 +44,8 @@ public enum AuthLink: Hashable, Sendable, Identifiable {
         case "reset-password":
             return cleanToken(token, min: 20).map { Target.auth(.resetPassword(token: $0)) } ?? .auth(.forgotPassword)
         case "verify-email":
-            return cleanToken(token, min: 20).map { Target.auth(.verifyEmail(token: $0)) } ?? .ignore
+            // No email goes out, so no such link is alive.
+            return .ignore
         case "forgot-password":
             return .auth(.forgotPassword)
         case "join" where parts.count == 3:

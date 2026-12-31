@@ -89,32 +89,33 @@ struct SalesTabView: View {
     @Bindable var model: SalesSummaryModel
 
     var body: some View {
-        List {
-            Section {
-                Picker("sales.dashboard.range", selection: $model.days) {
-                    ForEach(SalesSummaryModel.ranges, id: \.self) { d in Text("sales.dashboard.days \(d)").tag(d) }
+        SitePage(title: Text("payments.title")) {
+            SiteSections {
+                Section {
+                    Picker("sales.dashboard.range", selection: $model.days) {
+                        ForEach(SalesSummaryModel.ranges, id: \.self) { d in Text("sales.dashboard.days \(d)").tag(d) }
+                    }
+                    .pickerStyle(.segmented)
+                    .sitePlain()
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
-            }
-            if let s = model.summary {
-                kpis(s)
-                if s.payments == 0 {
-                    EmptyState(title: "sales.dashboard.emptyTitle", message: "sales.dashboard.emptyBody", symbol: "chart.line.uptrend.xyaxis")
-                        .listRowBackground(Color.clear)
-                } else {
-                    byDay(s)
-                    byProduct(s)
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain()
                 }
-                if !s.coupons.isEmpty { usedCoupons(s) }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                if let s = model.summary {
+                    kpis(s)
+                    if s.payments == 0 {
+                        EmptyState(title: "sales.dashboard.emptyTitle", message: "sales.dashboard.emptyBody", symbol: "chart.line.uptrend.xyaxis")
+                            .sitePlain()
+                    } else {
+                        byDay(s)
+                        byProduct(s)
+                    }
+                    if !s.coupons.isEmpty { usedCoupons(s) }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity).sitePlain()
+                }
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .refreshable { await model.load() }
         .onChange(of: model.days) { _, _ in Task { await model.load() } }
@@ -128,8 +129,7 @@ struct SalesTabView: View {
                 kpi("sales.dashboard.mrr", fmt.money(s.mrrAgorot), Text("sales.dashboard.subscriptions \(s.activeSubscriptions)"))
                 kpi("sales.dashboard.discounts", fmt.money(s.discountsAgorot), Text("sales.dashboard.buyers \(s.buyers)"))
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .sitePlain()
         }
     }
 
@@ -212,31 +212,32 @@ struct CouponsTabView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                Text("sales.coupons.intro").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-            }
-            if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
-            }
-            if let coupons = model.coupons {
-                if coupons.isEmpty {
-                    EmptyState(title: "sales.coupons.emptyTitle", message: "sales.coupons.emptyBody", symbol: "ticket")
-                        .listRowBackground(Color.clear)
+        SitePage(title: Text("payments.title")) {
+            SiteSections {
+                Section {
+                    Text("sales.coupons.intro").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
                 }
-                ForEach(coupons) { c in
-                    Button {
-                        if canManage { editing = CouponSheetItem(coupon: c) }
-                    } label: {
-                        row(c)
+                if let problem = model.problem {
+                    ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain()
+                }
+                if let coupons = model.coupons {
+                    if coupons.isEmpty {
+                        EmptyState(title: "sales.coupons.emptyTitle", message: "sales.coupons.emptyBody", symbol: "ticket")
+                            .sitePlain()
                     }
-                    .buttonStyle(.plain)
+                    ForEach(coupons) { c in
+                        Button {
+                            if canManage { editing = CouponSheetItem(coupon: c) }
+                        } label: {
+                            row(c)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } else if model.problem == nil {
+                    ProgressView().frame(maxWidth: .infinity).sitePlain()
                 }
-            } else if model.problem == nil {
-                ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
             }
         }
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .refreshable { await model.load() }
         .toolbar {
@@ -347,6 +348,7 @@ private struct CouponSheet: View {
                 ProblemBanner(error: problem).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
         }
+        .siteGround()
         .navigationTitle(coupon == nil ? Text("sales.coupons.newTitle") : Text("sales.coupons.editTitle"))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(model.saving)
@@ -407,42 +409,44 @@ struct PaymentSettingsTabView: View {
     var body: some View {
         let example = 10_000
         let fee = (example * Self.feeBps + 5_000) / 10_000
-        List {
-            Section {
-                Text(verbatim: Bidi.ltr("1.5%")).font(.largeTitle.weight(.bold)).monospacedDigit()
-                Text("payments.settings.feeBody")
-                Text("payments.settings.feeExample \(fmt.money(example)) \(fmt.money(fee)) \(fmt.money(example - fee))")
-                Text("payments.settings.feeManual")
-                Text("payments.settings.feeRefund")
-                if let s = summary {
-                    Text("payments.settings.feeThisMonth \(fmt.money(s.feesAgorot)) \(fmt.money(s.grossAgorot))")
-                        .font(.caption)
-                        .foregroundStyle(BrandColor.inkMuted)
-                }
-            } header: {
-                Text("payments.settings.feeTitle")
-            } footer: {
-                Text("payments.settings.feeSubtitle")
-            }
-            Section("payments.settings.providerTitle") {
-                ToneBadge(text: Text("payments.settings.providerDemo"), tone: .warning)
-                Text("payments.settings.providerBody")
-            }
-            Section("payments.settings.methodsTitle") {
-                Text("payments.settings.methodsBody")
-            }
-            if app.session.capabilities.isOwner || app.session.capabilities.permissions.contains("payments:manage") {
+        SitePage(title: Text("payments.title")) {
+            SiteSections {
                 Section {
-                    NavigationLink {
-                        ProofSettingsScreen()
-                    } label: {
-                        IconLabel(title: "payments.settings.proofSettings", symbol: "checkmark.shield")
+                    Text(verbatim: Bidi.ltr("1.5%")).font(.largeTitle.weight(.bold)).monospacedDigit()
+                    Text("payments.settings.feeBody")
+                    Text("payments.settings.feeExample \(fmt.money(example)) \(fmt.money(fee)) \(fmt.money(example - fee))")
+                    Text("payments.settings.feeManual")
+                    Text("payments.settings.feeRefund")
+                    if let s = summary {
+                        Text("payments.settings.feeThisMonth \(fmt.money(s.feesAgorot)) \(fmt.money(s.grossAgorot))")
+                            .font(.caption)
+                            .foregroundStyle(BrandColor.inkMuted)
+                    }
+                } header: {
+                    Text("payments.settings.feeTitle")
+                } footer: {
+                    Text("payments.settings.feeSubtitle")
+                }
+                Section("payments.settings.providerTitle") {
+                    ToneBadge(text: Text("payments.settings.providerDemo"), tone: .warning)
+                    Text("payments.settings.providerBody")
+                }
+                Section("payments.settings.methodsTitle") {
+                    Text("payments.settings.methodsBody")
+                }
+                if app.session.capabilities.isOwner || app.session.capabilities.permissions.contains("payments:manage") {
+                    Section {
+                        NavigationLink {
+                            ProofSettingsScreen()
+                        } label: {
+                            IconLabel(title: "payments.settings.proofSettings", symbol: "checkmark.shield")
+                        }
+                        .buttonStyle(SiteRowStyle())
                     }
                 }
             }
         }
         .font(.subheadline)
-        .scrollContentBackground(.hidden)
         .background(Backdrop())
         .task {
             if summary == nil {

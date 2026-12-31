@@ -16,11 +16,14 @@ struct PresenceChipView: View {
             Label {
                 text(chip)
             } icon: {
-                Image(systemName: symbol(chip))
+                Circle().fill(located(chip) ? color(chip) : .clear)
+                    .overlay(Circle().strokeBorder(color(chip), lineWidth: 1.5))
+                    .frame(width: 8, height: 8)
             }
-            .font(.caption.weight(.semibold))
+            .labelStyle(.titleAndIcon)
+            .font(.sansSemibold(13, relativeTo: .caption))
             .foregroundStyle(color(chip))
-            .padding(.horizontal, Space.s2)
+            .padding(.horizontal, 10)
             .padding(.vertical, 2)
             .background(background(chip), in: .capsule)
             .accessibilityElement(children: .combine)
@@ -44,27 +47,26 @@ struct PresenceChipView: View {
         }
     }
 
-    private func symbol(_ chip: PresenceChip) -> String {
+    /// Known to be in or out: a full dot, otherwise a hollow one.
+    private func located(_ chip: PresenceChip) -> Bool {
         switch chip {
-        case .atStand: "mappin.circle.fill"
-        case .away: "figure.walk"
-        case .noLocation: "location"
-        case .locationOff: "location.slash"
+        case .atStand, .away: true
+        case .noLocation, .locationOff: false
         }
     }
 
     private func color(_ chip: PresenceChip) -> Color {
         switch chip {
-        case .atStand: BrandColor.meadow
-        case .away: BrandColor.gallopInk
+        case .atStand: BrandColor.success
+        case .away: BrandColor.warning
         case .noLocation, .locationOff: BrandColor.inkMuted
         }
     }
 
     private func background(_ chip: PresenceChip) -> Color {
         switch chip {
-        case .atStand: BrandColor.meadowSoft
-        case .away: BrandColor.gallopSoft
+        case .atStand: BrandColor.success.opacity(0.1)
+        case .away: BrandColor.warning.opacity(0.1)
         case .noLocation, .locationOff: BrandColor.surfaceSunken
         }
     }
@@ -150,31 +152,48 @@ struct EtaLabel: View {
     var confidence: EtaConfidence? = nil
 
     var body: some View {
-        if let minutes, minutes > 0 {
-            HStack(spacing: Space.s1) {
-                Group {
-                    switch RunsOut.of(minutes: minutes) {
-                    case .minutes(let m): Text("control.pace.minutes \(m)")
-                    case .hours(let h): Text("control.pace.hours \(h)")
-                    }
-                }
-                .foregroundStyle(BrandColor.gallopInk)
-                if let at {
-                    Text(verbatim: "(\(fmt.clock(at)))")
-                        .monospacedDigit()
-                        .foregroundStyle(BrandColor.inkMuted)
-                }
-                if confidence == .low {
-                    Text("control.eta.partial")
-                        .foregroundStyle(BrandColor.inkMuted)
-                        .padding(.horizontal, Space.s1)
-                        .background(BrandColor.surfaceSunken, in: .capsule)
+        if let minutes {
+            let when = RunsOut.of(minutes: minutes)
+            ViewThatFits(in: .horizontal) {
+                line(when, clock: true)
+                line(when, clock: false)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func line(_ when: RunsOut, clock: Bool) -> some View {
+        HStack(spacing: Space.s1) {
+            Group {
+                if clock, when != .now, let at {
+                    when.sentence + Text(verbatim: " (\(fmt.clock(at)))")
+                } else {
+                    when.sentence
                 }
             }
-            .lineLimit(1)
-            .accessibilityElement(children: .combine)
-        } else if let minutes, minutes <= 0 {
-            Text("control.eta.out").foregroundStyle(BrandColor.danger).lineLimit(1)
+            .monospacedDigit()
+            .foregroundStyle(when == .now ? BrandColor.danger : BrandColor.warning)
+            if when != .now, confidence == .low {
+                Text("control.eta.partial")
+                    .foregroundStyle(BrandColor.inkMuted)
+                    .padding(.horizontal, 6)
+                    .background(BrandColor.surfaceSunken, in: .capsule)
+            }
+        }
+        .fontWeight(.semibold)
+        .lineLimit(1)
+    }
+}
+
+extension RunsOut {
+    /// "ייגמר בעוד כ־25 דק׳" / "ייגמר בעוד כשעה" / "נגמר המלאי", in the site's words.
+    var sentence: Text {
+        switch self {
+        case .now: Text("control.eta.out")
+        case .minutes(let m): Text("home.runsOut \(String(localized: "home.when.minutes \(String(m))"))")
+        case .hour: Text("home.runsOut \(String(localized: "home.when.hour"))")
+        case .hours(let h):
+            Text("home.runsOut \(String(localized: "home.when.hours \(NumberText.number(h, locale: .current))"))")
         }
     }
 }
@@ -227,14 +246,14 @@ struct SmartTransferTags: View {
 
     var body: some View {
         HStack(spacing: Space.s2) {
-            Label("control.smart", systemImage: "sparkles")
+            Label("control.smart", icon: "sparkles")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(BrandColor.meadow)
                 .padding(.horizontal, Space.s2)
                 .padding(.vertical, 2)
                 .background(BrandColor.meadowSoft, in: .capsule)
             if let minutes = suggestion.paceMinutes {
-                pace(RunsOut.of(minutes: minutes))
+                RunsOut.of(minutes: minutes).sentence
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(BrandColor.gallopInk)
                     .lineLimit(1)
@@ -243,10 +262,5 @@ struct SmartTransferTags: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func pace(_ r: RunsOut) -> Text {
-        switch r {
-        case .minutes(let m): Text("control.pace.minutes \(m)")
-        case .hours(let h): Text("control.pace.hours \(h)")
-        }
-    }
+
 }

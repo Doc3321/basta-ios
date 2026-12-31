@@ -197,6 +197,26 @@ struct SaleCorrectionModelTests {
         #expect(lines.first?["unit_price_agorot"] == nil)
     }
 
+    /// Clearing the price field must not save the digit that was in it last.
+    @Test func aClearedPriceIsNeverSaved() async throws {
+        let t = MockTransport()
+        t.on("GET", "/v1/stall-ops/sales", .json(200, SaleSample.list(SaleSample.sale())))
+        let api = makeClient(t)
+        let list = EmployeeSalesModel(api: api, workerID: UUID(uuidString: SaleSample.worker)!)
+        await list.load()
+        let data = try #require(list.data)
+        let editor = SaleDraftEditor(sale: data.sales[0], products: data.products)
+        editor.pick(reason: "מחיר שגוי", quick: ["מחיר שגוי"])
+        editor.setPrice(line: 0, text: "12.")
+        #expect(editor.problem == nil)
+        editor.setPrice(line: 0, text: "")
+        #expect(editor.problem == .price)
+        editor.setPrice(line: 0, text: String(repeating: "9", count: 30))
+        #expect(editor.problem == .price)
+        editor.setPrice(line: 0, text: "7")
+        #expect(editor.problem == nil)
+    }
+
     @Test func cancelNeedsAReason() async throws {
         let t = MockTransport()
         t.on("POST", "/v1/stall-ops/sales/\(SaleSample.saleID)/cancel", .json(200, SaleSample.sale(status: "cancelled")))

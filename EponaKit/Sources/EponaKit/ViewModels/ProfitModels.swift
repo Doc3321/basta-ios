@@ -66,12 +66,16 @@ public final class ProfitModel {
         loading = profit == nil
         defer { loading = false }
         let r = range
+        let asked = (isCurrent, range.start, range.end, branch, extraAgorot)
         do {
-            profit = try await api.send(isCurrent
+            let out = try await api.send(isCurrent
                 ? API.getCurrentProfit(branch: branch, extra: extraAgorot)
                 : API.getStallProfit(start: r.start, end: r.end, branch: branch, extra: extraAgorot))
+            guard asked == (isCurrent, range.start, range.end, branch, extraAgorot) else { return }
+            profit = out
             problem = nil
         } catch {
+            guard asked == (isCurrent, range.start, range.end, branch, extraAgorot) else { return }
             problem = APIError.from(error)
         }
     }

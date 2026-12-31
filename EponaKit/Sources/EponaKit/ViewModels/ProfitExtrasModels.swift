@@ -34,6 +34,7 @@ public final class ProfitEntriesModel {
     /// Adds one (`editing` nil) or changes it.
     @discardableResult
     public func save(_ body: ProfitEntryIn, editing: UUID?) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -54,6 +55,7 @@ public final class ProfitEntriesModel {
 
     @discardableResult
     public func delete(_ entry: UUID) async -> Bool {
+        guard !busy else { return false }
         busy = true
         defer { busy = false }
         do {

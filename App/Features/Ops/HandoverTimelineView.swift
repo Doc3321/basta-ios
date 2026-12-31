@@ -10,9 +10,11 @@ struct HandoverTimelineView: View {
     @State private var resolving: HandoverOut?
 
     var body: some View {
-        List {
+        SitePage(title: Text("handover.manager.title"), subtitle: "handover.manager.subtitle") {
+            OpsTabs(current: "/ops/handovers")
+            SiteSections {
             if let problem = model.problem {
-                ProblemBanner(error: problem) { Task { await model.load() } }.listRowBackground(Color.clear)
+                ProblemBanner(error: problem) { Task { await model.load() } }.sitePlain()
             }
             Section("handover.manager.holders") {
                 if model.holders.isEmpty { Text("handover.manager.noShifts").foregroundStyle(BrandColor.inkMuted) }
@@ -49,7 +51,7 @@ struct HandoverTimelineView: View {
                             Spacer()
                             if app.session.capabilities.manageOps {
                                 Button("handover.manager.resolve") { resolving = d }
-                                    .buttonStyle(.glassProminent)
+                                    .buttonStyle(.brandPrimary)
                                     .controlSize(.small)
                             }
                         }
@@ -62,23 +64,16 @@ struct HandoverTimelineView: View {
             }
             Section {
                 if model.branches.count > 1 {
-                    Picker("handover.manager.branch", selection: Binding(
-                        get: { model.branch ?? model.branches.first?.id ?? UUID() },
-                        set: { id in Task { await model.select(branch: id) } })) {
-                        ForEach(model.branches) { b in Text(b.name).tag(b.id) }
-                    }
+                    SiteSelect(label: "handover.manager.branch", placeholder: "handover.manager.branch",
+                               value: Binding(get: { model.branch ?? model.branches.first?.id },
+                                              set: { id in if let id { Task { await model.select(branch: id) } } }),
+                               options: model.branches.map { ($0.id, $0.name) })
+                        .sitePlain()
                 }
-                HStack {
-                    Button { Task { await model.shift(days: -1) } } label: { Image(systemName: "chevron.backward") }
-                        .accessibilityLabel(Text("handover.manager.prevDay"))
-                    Spacer()
-                    Text(fmt.day(model.day)).font(.headline)
-                    Spacer()
-                    Button { Task { await model.shift(days: 1) } } label: { Image(systemName: "chevron.forward") }
-                        .disabled(model.day >= JerusalemTime.today())
-                        .accessibilityLabel(Text("handover.manager.nextDay"))
-                }
-                .buttonStyle(.borderless)
+                SiteDay(label: "handover.manager.day", day: Binding(
+                    get: { model.day },
+                    set: { day in Task { await model.show(day: day) } }))
+                    .sitePlain()
             }
             if let t = model.timeline {
                 Section {
@@ -137,8 +132,8 @@ struct HandoverTimelineView: View {
                     }
                 }
             }
+            }
         }
-        .scrollContentBackground(.hidden)
         .refreshable { await model.load() }
         .task { await model.load() }
         .sheet(item: $resolving) { h in
@@ -213,6 +208,7 @@ struct ResolveHandoverSheet: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(Text("handover.manager.resolveTitle"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

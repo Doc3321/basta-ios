@@ -31,13 +31,13 @@ struct MenuEditorView: View {
         List {
             Section {
                 Text("menu.subtitle").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                NavigationLink(value: MenuRoute.report) { Label("menu.report.title", systemImage: "chart.bar") }
-                NavigationLink(value: MenuRoute.preview) { Label("menu.asWorker", systemImage: "eye") }
+                NavigationLink(value: MenuRoute.report) { Label("menu.report.title", icon: "chart.bar") }
+                NavigationLink(value: MenuRoute.preview) { Label("menu.asWorker", icon: "eye") }
                 if app.session.capabilities.manageShop, let scope = app.scope {
                     NavigationLink {
                         ArchivedProductsView(products: scope.products)
                     } label: {
-                        Label("control.archive.title", systemImage: "archivebox")
+                        Label("control.archive.title", icon: "archivebox")
                     }
                 }
             }
@@ -69,6 +69,7 @@ struct MenuEditorView: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("hub.menu"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -81,7 +82,7 @@ struct MenuEditorView: View {
                         Button("menu.addCombo", systemImage: "square.stack.3d.up.badge.automatic") { sheet = .combo(nil) }
                     }
                 } label: {
-                    Image(systemName: "plus")
+                    BrandIcon("plus")
                 }
                 .accessibilityLabel(Text("menu.add"))
             }
@@ -136,7 +137,7 @@ struct MenuEditorView: View {
                     Button("menu.moveSectionUp", systemImage: "arrow.up") { Task { await model.moveSection(id, by: -1) } }
                     Button("menu.moveSectionDown", systemImage: "arrow.down") { Task { await model.moveSection(id, by: 1) } }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    BrandIcon("ellipsis.circle")
                 }
                 .accessibilityLabel(Text("menu.editSection"))
             }
@@ -184,7 +185,7 @@ struct MenuEditorView: View {
                     Button("menu.unplaced") { Task { await model.moveTile(ref, to: nil) } }
                 }
             } label: {
-                Label("menu.moveTo", systemImage: "folder")
+                Label("menu.moveTo", icon: "folder")
             }
         }
     }
@@ -302,6 +303,7 @@ struct MenuSectionSheet: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(Text(section == nil ? LocalizedStringKey("menu.addSection") : LocalizedStringKey("menu.editSection")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -376,6 +378,7 @@ struct MenuTileSheet: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(Text("menu.tileTitle \(tile.nameHe)"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -491,6 +494,7 @@ struct ComboSheet: View {
             }
             if let problem = model.problem { ProblemBanner(error: problem).listRowBackground(Color.clear) }
         }
+        .siteGround()
         .navigationTitle(Text(combo == nil ? LocalizedStringKey("menu.combo.newTitle") : LocalizedStringKey("menu.combo.editTitle")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -543,6 +547,7 @@ struct ComboReportView: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 160)
             }
         }
+        .siteGround()
         .navigationTitle(Text("menu.report.title"))
         .refreshable { await model.loadReport() }
         .task { await model.loadReport() }
@@ -573,6 +578,7 @@ struct WorkerPreviewList: View {
                 }
             }
         }
+        .siteGround()
         .navigationTitle(Text("menu.openAsWorker"))
         .navigationDestination(for: ShopWorkerOut.self) { w in WorkerPreviewView(worker: w) }
         .task { await model.loadWorkers() }
@@ -591,7 +597,7 @@ struct WorkerPreviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                Label("menu.previewBanner", systemImage: "eye")
+                Label("menu.previewBanner", icon: "eye")
                     .font(.footnote.weight(.semibold))
                     .padding(Space.s3)
                     .frame(maxWidth: .infinity, alignment: .leading)

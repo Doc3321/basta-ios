@@ -1,27 +1,11 @@
 import EponaKit
 import SwiftUI
 
-// Building blocks. Liquid Glass is for the functional layer (controls, floating bars, chips over
-// the map, the till's product buttons); content sits on solid token surfaces, as Apple's
-// "Adopting Liquid Glass" asks. Every custom translucent layer checks Reduce Transparency.
+// Building blocks, in the website's look (`BrandStyle.swift`): solid token surfaces with a line.
 
-/// The screen's ground: the oat surface with a soft accent glow at the top that the glass
-/// controls pick up. Solid surface only under Reduce Transparency.
+/// The screen's ground: the site's flat, warm surface.
 struct Backdrop: View {
-    @Environment(Theme.self) private var theme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        ZStack {
-            BrandColor.surface
-            if !reduceTransparency {
-                LinearGradient(
-                    colors: [theme.accent.opacity(0.16), BrandColor.surface.opacity(0)],
-                    startPoint: .top, endPoint: .center)
-            }
-        }
-        .ignoresSafeArea()
-    }
+    var body: some View { BrandColor.surface.ignoresSafeArea() }
 }
 
 /// A solid content card on the surface.
@@ -90,7 +74,7 @@ struct MetricTile: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(BrandColor.inkMuted)
             Text(value)
-                .font(.system(.title, design: .rounded).weight(.semibold))
+                .font(.sansBold(26, relativeTo: .title).weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(BrandColor.ink)
                 .minimumScaleFactor(0.6)
@@ -124,7 +108,7 @@ struct GlassChip: View {
         .font(.footnote.weight(.semibold))
         .padding(.horizontal, Space.s3)
         .padding(.vertical, Space.s2)
-        .glassEffect(.regular.tint(tint), in: .capsule)
+        .brandSurface(.regular.tint(tint), in: .capsule)
     }
 }
 
@@ -161,7 +145,7 @@ struct ProblemBanner: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let retry {
                 Button("action.retry", action: retry)
-                    .buttonStyle(.glass)
+                    .buttonStyle(.brandSecondary)
                     .controlSize(.small)
             }
         }
@@ -452,16 +436,27 @@ struct ComingSoonCard: View {
 /// An empty state with a symbol.
 struct EmptyState: View {
     let title: LocalizedStringKey
-    let message: LocalizedStringKey
+    let message: LocalizedStringKey?
     let symbol: String
 
+    /// `.ep-empty`: the icon in a soft circle, the title, one muted line.
     var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: symbol)
-        } description: {
-            Text(message)
+        VStack(spacing: Space.s2) {
+            BrandIcon(symbol).font(.system(size: 24)).foregroundStyle(BrandColor.meadow)
+                .frame(width: 56, height: 56)
+                .background(BrandColor.meadowSoft, in: .circle)
+                .padding(.bottom, Space.s2)
+                .accessibilityHidden(true)
+            Text(title).font(.sansBold(16, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
+            if let message {
+                Text(message).font(.sans(16)).foregroundStyle(BrandColor.inkMuted).frame(maxWidth: 360)
+            }
         }
-        .foregroundStyle(BrandColor.inkMuted)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, 48)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -505,6 +500,6 @@ struct IconLabel: View {
 extension View {
     /// Section header style used on every screen.
     func sectionTitle() -> some View {
-        font(.title3.weight(.semibold)).foregroundStyle(BrandColor.ink)
+        font(.display(17, relativeTo: .headline)).foregroundStyle(BrandColor.ink)
     }
 }

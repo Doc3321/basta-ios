@@ -43,43 +43,45 @@ struct StandReachView: View {
     @State private var open: StandReachOut?
 
     var body: some View {
-        List {
-            Section {
-                Text("reach.lead").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                if let reach = model.reach, !reach.broadcastsOn {
-                    Label("reach.broadcastsOff", systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
-                        .foregroundStyle(BrandColor.warning)
-                }
-            }
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) { Task { await model.load() } } }
-            }
-            if let reach = model.reach {
+        SitePage(title: Text("reach.title")) {
+            SiteSections {
                 Section {
-                    if reach.stands.isEmpty {
-                        Text("reach.noStands").foregroundStyle(BrandColor.inkMuted)
+                    Text("reach.lead").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                    if let reach = model.reach, !reach.broadcastsOn {
+                        Label("reach.broadcastsOff", icon: "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(BrandColor.warning)
                     }
-                    ForEach(reach.stands) { stand in
-                        row(stand)
+                }
+                if let problem = model.problem {
+                    Section { ProblemBanner(error: problem) { Task { await model.load() } } }
+                }
+                if let reach = model.reach {
+                    Section {
+                        if reach.stands.isEmpty {
+                            Text("reach.noStands").foregroundStyle(BrandColor.inkMuted)
+                        }
+                        ForEach(reach.stands) { stand in
+                            row(stand)
+                        }
+                    } header: {
+                        Text("reach.qrTitle")
+                    } footer: {
+                        Text("reach.qrBody")
                     }
-                } header: {
-                    Text("reach.qrTitle")
+                } else if model.problem == nil {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
+                }
+                Section {
+                    NavigationLink(value: HubEntry.preorders) {
+                        IconLabel(title: "reach.preordersTitle", symbol: "bag")
+                    }
+                    .buttonStyle(SiteRowStyle())
                 } footer: {
-                    Text("reach.qrBody")
+                    Text("reach.preordersBody")
                 }
-            } else if model.problem == nil {
-                Section { ProgressView().frame(maxWidth: .infinity) }
-            }
-            Section {
-                NavigationLink(value: HubEntry.preorders) {
-                    IconLabel(title: "reach.preordersTitle", symbol: "bag")
-                }
-            } footer: {
-                Text("reach.preordersBody")
             }
         }
-        .navigationTitle(Text("reach.title"))
         .refreshable { await model.load() }
         .task { await model.load() }
         .sheet(item: $open) { stand in
@@ -115,16 +117,16 @@ struct StandReachView: View {
                         Text("reach.make")
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.brandPrimary)
                 .controlSize(.small)
                 .disabled(model.making != nil)
             } else {
                 Button {
                     open = stand
                 } label: {
-                    Image(systemName: "qrcode").font(.title2)
+                    BrandIcon("qrcode").font(.title2)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .accessibilityLabel(Text("reach.showCard"))
             }
         }
@@ -159,10 +161,10 @@ struct StandQrSheet: View {
                                 .background(Color.white, in: .rect(cornerRadius: Radius.lg))
                                 .accessibilityLabel(Text("reach.qrLabel \(stand.name)"))
                             ShareLink(item: Image(uiImage: qr), preview: SharePreview(stand.name, image: Image(uiImage: qr))) {
-                                Label("reach.shareCard", systemImage: "square.and.arrow.up")
+                                Label("reach.shareCard", icon: "square.and.arrow.up")
                                     .frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.brandPrimary)
                         }
                         Text(verbatim: stand.name).font(.headline)
                         Text(verbatim: url)
@@ -179,13 +181,13 @@ struct StandQrSheet: View {
                                       systemImage: copied ? "checkmark" : "doc.on.doc")
                                     .frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.brandSecondary)
                             if let link = URL(string: url) {
                                 ShareLink(item: link) {
-                                    Label("reach.shareLink", systemImage: "link")
+                                    Label("reach.shareLink", icon: "link")
                                         .frame(maxWidth: .infinity, minHeight: 44)
                                 }
-                                .buttonStyle(.glass)
+                                .buttonStyle(.brandSecondary)
                             }
                         }
                         Text("reach.printHint").font(.footnote).foregroundStyle(BrandColor.inkMuted).multilineTextAlignment(.center)
@@ -256,63 +258,66 @@ struct PreordersView: View {
     private var canManage: Bool { app.session.capabilities.manageShop }
 
     var body: some View {
-        List {
-            Section {
-                Text("preorders.lead").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
-                if let list = model.list, !list.shopOn {
-                    Label("preorders.shopOff", systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
-                        .foregroundStyle(BrandColor.warning)
-                }
-                if canManage, model.list?.shopOn ?? false {
-                    Button {
-                        form = FormTarget(campaign: nil, suggestion: nil)
-                    } label: {
-                        Label("preorders.new", systemImage: "plus.circle.fill")
+        SitePage(title: Text("preorders.title")) {
+            SiteSections {
+                Section {
+                    Text("preorders.lead").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+                    if let list = model.list, !list.shopOn {
+                        Label("preorders.shopOff", icon: "exclamationmark.triangle")
+                            .font(.footnote)
+                            .foregroundStyle(BrandColor.warning)
+                    }
+                    if canManage, model.list?.shopOn ?? false {
+                        Button {
+                            form = FormTarget(campaign: nil, suggestion: nil)
+                        } label: {
+                            Label("preorders.new", icon: "plus.circle.fill")
+                        }
+                        .buttonStyle(.brandPrimary)
                     }
                 }
-            }
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) { Task { await model.load() } } }
-            }
-            if let list = model.list {
-                if canManage, list.shopOn, !list.suggestions.isEmpty {
-                    Section("preorders.form.suggested") {
-                        ForEach(list.suggestions) { s in
-                            Button {
-                                form = FormTarget(campaign: nil, suggestion: s)
-                            } label: {
-                                HStack {
-                                    Text(verbatim: s.name(locale: AppLocale.current.rawValue))
-                                    Spacer()
-                                    Text(verbatim: fmt.day(s.date)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+                if let problem = model.problem {
+                    Section { ProblemBanner(error: problem) { Task { await model.load() } } }
+                }
+                if let list = model.list {
+                    if canManage, list.shopOn, !list.suggestions.isEmpty {
+                        Section("preorders.form.suggested") {
+                            ForEach(list.suggestions) { s in
+                                Button {
+                                    form = FormTarget(campaign: nil, suggestion: s)
+                                } label: {
+                                    HStack {
+                                        Text(verbatim: s.name(locale: AppLocale.current.rawValue))
+                                        Spacer()
+                                        Text(verbatim: fmt.day(s.date)).monospacedDigit().foregroundStyle(BrandColor.inkMuted)
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                Section {
-                    if list.campaigns.isEmpty {
-                        VStack(alignment: .leading, spacing: Space.s1) {
-                            Text("preorders.emptyTitle").font(.headline)
-                            Text("preorders.emptyBody").font(.footnote).foregroundStyle(BrandColor.inkMuted)
-                        }
-                    }
-                    ForEach(list.campaigns) { c in
-                        NavigationLink {
-                            PreorderDetailView(model: model, campaignID: c.id, canManage: canManage) { campaign in
-                                form = FormTarget(campaign: campaign, suggestion: nil)
+                    Section {
+                        if list.campaigns.isEmpty {
+                            VStack(alignment: .leading, spacing: Space.s1) {
+                                Text("preorders.emptyTitle").font(.headline)
+                                Text("preorders.emptyBody").font(.footnote).foregroundStyle(BrandColor.inkMuted)
                             }
-                        } label: {
-                            campaignRow(c)
+                        }
+                        ForEach(list.campaigns) { c in
+                            NavigationLink {
+                                PreorderDetailView(model: model, campaignID: c.id, canManage: canManage) { campaign in
+                                    form = FormTarget(campaign: campaign, suggestion: nil)
+                                }
+                            } label: {
+                                campaignRow(c)
+                            }
+                            .buttonStyle(SiteRowStyle())
                         }
                     }
+                } else if model.problem == nil {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
                 }
-            } else if model.problem == nil {
-                Section { ProgressView().frame(maxWidth: .infinity) }
             }
         }
-        .navigationTitle(Text("preorders.title"))
         .refreshable { await model.load() }
         .task { await model.load() }
         .sheet(item: $form) { target in
@@ -357,78 +362,79 @@ struct PreorderDetailView: View {
     @State private var copied = false
 
     var body: some View {
-        List {
-            if let problem = model.problem {
-                Section { ProblemBanner(error: problem) }
-            }
-            if let c = model.detail[campaignID] {
-                Section {
-                    LabeledContent("preorders.pickup") { Text(verbatim: fmt.day(c.pickupDate)).monospacedDigit() }
-                    LabeledContent("preorders.cutoff") { Text(verbatim: fmt.dateTime(c.cutoffAt)).monospacedDigit() }
-                    LabeledContent("preorders.ordersLabel") { Text(String(c.orders)).monospacedDigit() }
-                    LabeledContent("preorders.paidLabel") { Text(fmt.money(c.paidAgorot)).monospacedDigit() }
-                    LabeledContent("preorders.collectedLabel") { Text(String(c.collected)).monospacedDigit() }
-                    HStack(spacing: Space.s2) {
-                        Button {
-                            UIPasteboard.general.string = c.link
-                            copied = true
-                        } label: {
-                            Label(copied ? LocalizedStringKey("preorders.detail.copied") : LocalizedStringKey("preorders.detail.copy"),
-                                  systemImage: copied ? "checkmark" : "doc.on.doc")
-                        }
-                        .buttonStyle(.borderless)
-                        Spacer()
-                        if let url = URL(string: c.link) {
-                            ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
-                                .buttonStyle(.borderless)
-                                .accessibilityLabel(Text("preorders.detail.share"))
-                        }
-                    }
-                    if canManage {
-                        Button(c.status == .open ? LocalizedStringKey("preorders.detail.close") : LocalizedStringKey("preorders.detail.reopen"),
-                               systemImage: c.status == .open ? "pause.circle" : "play.circle") {
-                            Task { await model.setOpen(c.id, open: c.status != .open) }
-                        }
-                        .disabled(model.busy)
-                        Button("preorders.detail.edit", systemImage: "pencil") { edit(c) }
-                    }
-                } header: {
-                    Text(verbatim: c.title)
+        SitePage(title: Text(verbatim: model.detail[campaignID]?.title ?? "")) {
+            SiteSections {
+                if let problem = model.problem {
+                    Section { ProblemBanner(error: problem) }
                 }
-
-                ForEach(c.stands) { s in
+                if let c = model.detail[campaignID] {
                     Section {
-                        ForEach(s.items) { item in
-                            LabeledContent {
-                                Text("preorders.detail.taken \(item.reserved) \(item.cap)").monospacedDigit()
+                        LabeledContent("preorders.pickup") { Text(verbatim: fmt.day(c.pickupDate)).monospacedDigit() }
+                        LabeledContent("preorders.cutoff") { Text(verbatim: fmt.dateTime(c.cutoffAt)).monospacedDigit() }
+                        LabeledContent("preorders.ordersLabel") { Text(String(c.orders)).monospacedDigit() }
+                        LabeledContent("preorders.paidLabel") { Text(fmt.money(c.paidAgorot)).monospacedDigit() }
+                        LabeledContent("preorders.collectedLabel") { Text(String(c.collected)).monospacedDigit() }
+                        HStack(spacing: Space.s2) {
+                            Button {
+                                UIPasteboard.general.string = c.link
+                                copied = true
                             } label: {
-                                Text(verbatim: item.name(locale: AppLocale.current.rawValue))
+                                Label(copied ? LocalizedStringKey("preorders.detail.copied") : LocalizedStringKey("preorders.detail.copy"),
+                                      systemImage: copied ? "checkmark" : "doc.on.doc")
+                            }
+                            .buttonStyle(.borderless)
+                            Spacer()
+                            if let url = URL(string: c.link) {
+                                ShareLink(item: url) { BrandIcon("square.and.arrow.up") }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel(Text("preorders.detail.share"))
                             }
                         }
+                        if canManage {
+                            Button(c.status == .open ? LocalizedStringKey("preorders.detail.close") : LocalizedStringKey("preorders.detail.reopen"),
+                                   systemImage: c.status == .open ? "pause.circle" : "play.circle") {
+                                Task { await model.setOpen(c.id, open: c.status != .open) }
+                            }
+                            .disabled(model.busy)
+                            Button("preorders.detail.edit", systemImage: "pencil") { edit(c) }
+                        }
                     } header: {
-                        HStack {
-                            Text(verbatim: s.name)
-                            Spacer()
-                            Text(verbatim: ReachLogic.window(s.startMinute, s.endMinute)).monospacedDigit()
+                        Text(verbatim: c.title)
+                    }
+
+                    ForEach(c.stands) { s in
+                        Section {
+                            ForEach(s.items) { item in
+                                LabeledContent {
+                                    Text("preorders.detail.taken \(item.reserved) \(item.cap)").monospacedDigit()
+                                } label: {
+                                    Text(verbatim: item.name(locale: AppLocale.current.rawValue))
+                                }
+                            }
+                        } header: {
+                            HStack {
+                                Text(verbatim: s.name)
+                                Spacer()
+                                Text(verbatim: ReachLogic.window(s.startMinute, s.endMinute)).monospacedDigit()
+                            }
                         }
                     }
-                }
 
-                Section {
-                    if c.orderList.isEmpty {
-                        Text("preorders.detail.noOrders").foregroundStyle(BrandColor.inkMuted)
+                    Section {
+                        if c.orderList.isEmpty {
+                            Text("preorders.detail.noOrders").foregroundStyle(BrandColor.inkMuted)
+                        }
+                        ForEach(c.orderList) { o in
+                            orderRow(o)
+                        }
+                    } header: {
+                        Text("preorders.ordersLabel")
                     }
-                    ForEach(c.orderList) { o in
-                        orderRow(o)
-                    }
-                } header: {
-                    Text("preorders.ordersLabel")
+                } else {
+                    Section { ProgressView().frame(maxWidth: .infinity) }
                 }
-            } else {
-                Section { ProgressView().frame(maxWidth: .infinity) }
             }
         }
-        .navigationTitle(Text(verbatim: model.detail[campaignID]?.title ?? ""))
         .refreshable { await model.open(campaignID) }
         .task { await model.open(campaignID) }
     }
@@ -454,7 +460,7 @@ struct PreorderDetailView: View {
             Spacer(minLength: Space.s2)
             if o.collectedAt != nil {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Label("preorders.detail.collected", systemImage: "checkmark.circle.fill")
+                    Label("preorders.detail.collected", icon: "checkmark.circle.fill")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(BrandColor.success)
                     if let by = o.collectedBy, !by.isEmpty {
@@ -471,7 +477,7 @@ struct PreorderDetailView: View {
                         Text("preorders.detail.collect")
                     }
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.brandSecondary)
                 .controlSize(.small)
                 .disabled(model.collecting != nil)
             }
@@ -566,6 +572,7 @@ struct PreorderFormSheet: View {
                     Section { ProblemBanner(error: error) }
                 }
             }
+            .siteGround()
             .navigationTitle(Text(campaign == nil ? LocalizedStringKey("preorders.form.title") : LocalizedStringKey("preorders.detail.edit")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

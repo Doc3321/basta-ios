@@ -26,12 +26,15 @@ public final class StockReportsModel {
     }
 
     public func load() async {
+        let asked = status
         do {
             let list = try await api.send(API.listStockReports(status: status))
+            guard asked == status else { return }
             reports = list
             if status == .pending { pendingCount = list.count }
             problem = nil
         } catch {
+            guard asked == status else { return }
             problem = APIError.from(error)
         }
     }
