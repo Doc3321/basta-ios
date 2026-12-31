@@ -88,24 +88,21 @@ jobs:
         # The API spec (openapi.json) lives only in the private repo, so its conformance test can't run here.
         run: swift test --package-path EponaKit --skip SpecConformanceTests
 
-      - name: Archive (cloud-managed signing)
+      # No development certificate: every runner made a new one until the account ran out of slots. The upload step
+      # signs for distribution with Apple's cloud certificate.
+      - name: Archive (signed at upload)
         if: ${{ !inputs.archive_only }}
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           BUILD: ${{ steps.number.outputs.build }}
           VERSION: ${{ steps.number.outputs.version }}
         run: |
-          key="$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
-          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
-                -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
           xcodegen generate
           xcodebuild -project EponaBusiness.xcodeproj -scheme EponaBusiness -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/EponaBusiness.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSION" \
-            "${auth[@]}" archive
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSION" archive
+          bash scripts/adhoc-entitlements.sh "$RUNNER_TEMP/EponaBusiness.xcarchive"
 
       - name: Archive (unsigned, archive_only)
         if: ${{ inputs.archive_only }}
