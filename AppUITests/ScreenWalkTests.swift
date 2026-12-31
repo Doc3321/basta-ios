@@ -84,6 +84,21 @@ final class ScreenWalkTests: XCTestCase {
         }
     }
 
+    /// Only the opening of a day, for someone whose day is not open yet.
+    func testOpening() throws {
+        launch([])
+        stock()
+    }
+
+    /// The owner's screens from the catalog on: the shop's shifts must open.
+    func testLinksFromCatalog() throws {
+        let from = try XCTUnwrap(links.firstIndex(of: "/shop/catalog"))
+        for (i, link) in links.enumerated().dropFirst(from) {
+            launch(["-EponaScreen", link])
+            shoot(String(format: "%02d-%@", i + 10, link.dropFirst().replacingOccurrences(of: "/", with: "_")), pages: 2)
+        }
+    }
+
     /// The App Store's pictures: the simulator's own pixels, as PNG (`--roles owner --tests testStore`).
     func testStore() throws {
         let shots = [("01-today", ["-EponaTab", "today"]), ("02-sale", ["-EponaTab", "sale"]),

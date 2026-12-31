@@ -21,6 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { device: "iPhone 17 Pro Max", locale: he, tag: large, roles: "owner", part: opening, tests: "testOpening" }
+          - { device: "iPhone 17 Pro Max", locale: he, tag: large, roles: "owner", part: late-links, tests: "testLinksFromCatalog" }
           - { device: "iPhone 17 Pro Max", locale: he, tag: large, roles: "owner", part: owner-menus, tests: "testMenus" }
     steps:
       - uses: actions/checkout@v7
