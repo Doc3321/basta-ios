@@ -16,7 +16,15 @@ while [ $# -gt 0 ]; do
 done
 mkdir -p "$OUT"; DD="$PWD/build/walk-dd"
 SIGN=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=-" "DEVELOPMENT_TEAM=" "PROVISIONING_PROFILE_SPECIFIER=" EPONA_ENV=local)
-runtime="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(n) for n in x["version"].split(".")])[-1]["identifier"])')"
+# The local App Store fails on simulators of iOS 26.3 to 26.5 (every SKTestSession: "SKInternalErrorDomain
+# Code=3", no products), so the plan screens take an older one when there is one.
+runtime="$(xcrun simctl list runtimes -j | PLANS=$PLANS python3 -c '
+import json, os, sys
+found = [x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"] and x["platform"] == "iOS"]
+found.sort(key=lambda x: [int(n) for n in x["version"].split(".")])
+older = [x for x in found if [26] <= [int(n) for n in x["version"].split(".")] < [26, 3]]
+print(((os.environ["PLANS"] == "1" and older) or found)[-1]["identifier"])')"
+echo "Simulator: $runtime"
 udid="$(xcrun simctl create "Basta walk" "$DEVICE" "$runtime")"
 trap 'xcrun simctl delete "$udid" >/dev/null 2>&1 || true; kill "${REPLAY:-0}" 2>/dev/null || true' EXIT
 xcrun simctl bootstatus "$udid" -b >/dev/null

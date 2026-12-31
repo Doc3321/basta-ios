@@ -220,6 +220,9 @@ struct BusinessPlanView: View {
             // The amount charged stays the most prominent line, also with free days (App Store 3.1.2).
             Text("plan.price.month \(Bidi.ltr(offer.product.displayPrice))")
                 .font(.title2.weight(.bold))
+            if offer.product.displayPrice.contains("₪") {  // in Israel the App Store's price has VAT in it
+                Text("plan.size.vat").font(.subheadline).foregroundStyle(BrandColor.inkMuted)
+            }
             if let days = offer.freeDays, !offer.current {
                 Text("plan.size.free \(fmt.number(Double(days)))")
                     .font(.subheadline)

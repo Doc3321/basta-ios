@@ -92107,6 +92107,23 @@
         }
       }
     },
+    "plan.size.vat": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כולל מע״מ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VAT included"
+          }
+        }
+      }
+    },
     "plan.size.header": {
       "extractionState": "manual",
       "localizations": {
