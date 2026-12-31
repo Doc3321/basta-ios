@@ -27,6 +27,17 @@
    "yearly_agorot": 1
   }
  ],
+ "unit_prices": [
+  {
+   "ai_credits": 1,
+   "first_agorot": 1,
+   "key": "stands",
+   "next_agorot": 1,
+   "trial_days": 1,
+   "unit": "stand",
+   "vat_included": true
+  }
+ ],
  "vat_rate": 1.5,
  "yearly_months": 1
 }

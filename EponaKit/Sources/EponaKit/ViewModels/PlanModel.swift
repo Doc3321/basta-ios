@@ -5,10 +5,13 @@ import Observation
 public struct StoreProduct: Sendable, Hashable, Identifiable {
     public let id: String
     public let displayPrice: String
+    /// The free period the App Store has for new subscribers of this product.
+    public let freeDays: Int?
 
-    public init(id: String, displayPrice: String) {
+    public init(id: String, displayPrice: String, freeDays: Int? = nil) {
         self.id = id
         self.displayPrice = displayPrice
+        self.freeDays = freeDays
     }
 }
 
@@ -40,7 +43,10 @@ public enum PurchaseResult: Sendable {
 @MainActor
 public protocol PlanStore {
     func products(_ ids: [String]) async throws -> [StoreProduct]
-    func purchase(_ id: String, business: UUID) async throws -> PurchaseResult
+    /// `trial`: our server's signed yes or no to the free period (plans by stands or barbers).
+    func purchase(_ id: String, business: UUID, trial: String?) async throws -> PurchaseResult
+    /// This Apple Account's id for the app, which the server signs into `trial`.
+    func appTransactionID() async throws -> String
     /// What this Apple Account pays for now.
     func current() async -> [SignedPurchase]
     /// "Restore purchases": asks the App Store again (it may ask to sign in).
@@ -78,13 +84,15 @@ public enum PlanSync {
 @MainActor
 @Observable
 public final class PlanModel {
-    public enum Notice: Sendable, Hashable { case bought, pending, restored, nothingToRestore }
+    public enum Notice: Sendable, Hashable { case bought, pending, restored, nothingToRestore, termsChanged }
 
     public private(set) var billing: AppleBillingOut?
     public private(set) var subscription: BusinessSubscriptionOut?
     public private(set) var plans: [BusinessPlanOut] = []
     public private(set) var prices: [String: StoreProduct] = [:]
     public var interval: PlanInterval = .month
+    /// How many stands or barbers the owner is choosing a subscription for.
+    public var size = 1
     /// The product being bought, or "restore".
     public private(set) var busy: String?
     public var notice: Notice?
@@ -110,8 +118,10 @@ public final class PlanModel {
             let sub = try await subscription
             self.plans = try await plans.plans
             if self.subscription == nil, sub.billingInterval == .year { interval = .year }
+            let first = self.subscription == nil
             self.subscription = sub
             self.billing = billing
+            fitSize(reset: first)
             problem = nil
         } catch {
             problem = APIError.from(error)
@@ -158,15 +168,84 @@ public final class PlanModel {
         }
     }
 
-    public var nextPlan: BusinessPlanOut? { plans.first { $0.key == billing?.nextPlanKey } }
+    // MARK: by stands or barbers
 
-    public func buy(_ offer: Offer) async {
+    /// Sizes that cover what is open now, up to the largest on sale; nil when there is none, or
+    /// the business is on the general plans.
+    public var sizes: ClosedRange<Int>? {
+        guard let units = subscription?.units, let top = topSize else { return nil }
+        let least = max(1, units.count)
+        return least <= top ? least...top : nil
+    }
+
+    public var topSize: Int? { billing?.products.compactMap(\.units).max() }
+
+    public struct SizeOffer: Identifiable, Hashable, Sendable {
+        public let size: Int
+        public let product: StoreProduct
+        public let current: Bool
+        /// Days before the first charge; nil when payment starts at once.
+        public let freeDays: Int?
+        public var id: String { product.id }
+    }
+
+    /// The subscription for `size`, only at the App Store's price.
+    public var sizeOffer: SizeOffer? {
+        guard let billing, canBuy, sizes?.contains(size) == true,
+              let entry = billing.products.first(where: { $0.units == size }),
+              let product = prices[entry.productId]
+        else { return nil }
+        let units = subscription?.units
+        let renewing = units?.nextPaidFor ?? units?.paidFor
+        return SizeOffer(
+            size: size, product: product,
+            current: billing.paysWith == .apple && renewing == size,
+            freeDays: billing.freeTrial == true ? product.freeDays : nil)
+    }
+
+    /// The App Store subscription covers fewer than are open.
+    public var isShort: Bool {
+        guard billing?.paysWith == .apple, let units = subscription?.units, let paid = units.paidFor else { return false }
+        return units.count > paid
+    }
+
+    private func fitSize(reset: Bool) {
+        guard let sizes else { return }
+        if reset, let units = subscription?.units, let paid = units.nextPaidFor ?? units.paidFor {
+            size = paid
+        }
+        size = min(max(size, sizes.lowerBound), sizes.upperBound)
+    }
+
+    public func buy(_ offer: SizeOffer) async {
         guard let billing, canBuy, busy == nil, unconfirmed == nil, !offer.current else { return }
         busy = offer.id
         defer { busy = nil }
         clear()
+        let account: String
+        do { account = try await store.appTransactionID() } catch {
+            storeFailed = true
+            return
+        }
+        let trial: AppleTrialOut
         do {
-            switch try await store.purchase(offer.id, business: billing.accountToken) {
+            trial = try await api.send(API.signAppleTrial(AppleTrialIn(productId: offer.id, appTransactionId: account)))
+        } catch {
+            problem = APIError.from(error)
+            return
+        }
+        // The free days ended while the screen was open: show the new terms, charge nothing.
+        guard trial.freeTrial == (billing.freeTrial ?? false) else {
+            await load()
+            if problem == nil { notice = .termsChanged }
+            return
+        }
+        await purchase(offer.id, business: billing.accountToken, trial: trial.signature)
+    }
+
+    private func purchase(_ id: String, business: UUID, trial: String?) async {
+        do {
+            switch try await store.purchase(id, business: business, trial: trial) {
             case .bought(let purchase): await confirm(purchase)
             case .pending: notice = .pending
             case .cancelled: break
@@ -174,6 +253,16 @@ public final class PlanModel {
         } catch {
             storeFailed = true
         }
+    }
+
+    public var nextPlan: BusinessPlanOut? { plans.first { $0.key == billing?.nextPlanKey } }
+
+    public func buy(_ offer: Offer) async {
+        guard let billing, canBuy, busy == nil, unconfirmed == nil, !offer.current else { return }
+        busy = offer.id
+        defer { busy = nil }
+        clear()
+        await purchase(offer.id, business: billing.accountToken, trial: nil)
     }
 
     /// Sends a paid purchase to the server again.

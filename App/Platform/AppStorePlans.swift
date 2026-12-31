@@ -12,12 +12,28 @@ final class AppStorePlans: PlanStore {
     func products(_ ids: [String]) async throws -> [StoreProduct] {
         let found = try await Product.products(for: ids)
         known = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return found.map { StoreProduct(id: $0.id, displayPrice: $0.displayPrice) }
+        return found.map { StoreProduct(id: $0.id, displayPrice: $0.displayPrice, freeDays: Self.freeDays($0)) }
     }
 
-    func purchase(_ id: String, business: UUID) async throws -> PurchaseResult {
+    private static func freeDays(_ product: Product) -> Int? {
+        guard let offer = product.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
+        let count = offer.period.value * offer.periodCount
+        switch offer.period.unit {
+        case .day: return count
+        case .week: return count * 7
+        default: return nil  // we sell no free months
+        }
+    }
+
+    func appTransactionID() async throws -> String {
+        try await AppTransaction.shared.payloadValue.appTransactionID
+    }
+
+    func purchase(_ id: String, business: UUID, trial: String?) async throws -> PurchaseResult {
         guard let product = known[id] else { throw StoreKitError.unknown }
-        switch try await product.purchase(options: [.appAccountToken(business)]) {
+        var options: Set<Product.PurchaseOption> = [.appAccountToken(business)]
+        if let trial { options.insert(.introductoryOfferEligibility(compactJWS: trial)) }
+        switch try await product.purchase(options: options) {
         case .success(let result): return .bought(await Self.signed(result))
         case .pending: return .pending
         case .userCancelled: return .cancelled

@@ -275,6 +275,7 @@ enum ProblemCopy {
         "name-required": "problem.name-required",
         "branch-not-allowed": "problem.branch-not-allowed",
         "plan-limit": "problem.plan-limit",
+        "plan-units": "problem.plan-units",
         // Deleting a product (the combinations it is in come in `detail`).
         "product-in-combo": "problem.product-in-combo",
         // Managing a worker: deleting them, making them an owner, roles.

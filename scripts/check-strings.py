@@ -47,6 +47,8 @@ AREAS = {
     "rating",
     # The shop's back office: products, the shop's setup.
     "catalog", "shopSetup",
+    # The business's own plan.
+    "plan",
 }
 # Literals that look like copy keys but aren't: SF Symbols and storage keys.
 NOT_COPY = {

@@ -92056,6 +92056,261 @@
         }
       }
     },
+    "plan.line.freeUntil %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הניסיון חינם עד %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial runs until %@."
+          }
+        }
+      }
+    },
+    "plan.line.firstCharge %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התקופה חינם עד %@, ואז מתחיל התשלום. אפשר לבטל עד יום לפני."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free until %@, then payment starts. You can cancel up to a day before."
+          }
+        }
+      }
+    },
+    "plan.line.size %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מ־%1$@ המנוי יתאים ל־%2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1$@ the subscription covers %2$@."
+          }
+        }
+      }
+    },
+    "plan.size.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מנוי חודשי"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly subscription"
+          }
+        }
+      }
+    },
+    "plan.size.stands %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דוכנים: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stands: %@"
+          }
+        }
+      }
+    },
+    "plan.size.barbers %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ספרים: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbers: %@"
+          }
+        }
+      }
+    },
+    "plan.size.standsNow %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דוכנים פתוחים עכשיו: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open stands now: %@"
+          }
+        }
+      }
+    },
+    "plan.size.barbersNow %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ספרים שמקבלים תורים עכשיו: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbers taking appointments now: %@"
+          }
+        }
+      }
+    },
+    "plan.size.free %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ הימים הראשונים חינם. התשלום הראשון אחריהם."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first %@ days are free. The first payment is after them."
+          }
+        }
+      }
+    },
+    "plan.size.short %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המנוי מתאים ל־%1$@, ויש לכם יותר. הכול ממשיך לעבוד. כדי להוסיף עוד אחרי %2$@, הגדילו את המנוי."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subscription covers %1$@, and you have more. Everything keeps working. To add more after %2$@, choose a larger subscription."
+          }
+        }
+      }
+    },
+    "plan.size.full %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המנוי מתאים ל־%@, ויש לכם יותר. מה שפתוח ממשיך לעבוד. כדי להוסיף עוד, הגדילו את המנוי."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subscription covers %@, and you have more. What is open keeps working. To add more, choose a larger subscription."
+          }
+        }
+      }
+    },
+    "plan.size.above %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "באפליקציה יש מנוי לעד %@. לעסק גדול יותר, כתבו לתמיכה."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app has subscriptions for up to %@. For a larger business, write to support."
+          }
+        }
+      }
+    },
+    "plan.size.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגדלה נכנסת לתוקף מיד, ו־Apple מחזירה את החלק שלא נוצל מהמנוי הקודם. הקטנה נכנסת לתוקף בחידוש הבא."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A larger subscription starts right away, and Apple refunds the unused part of the previous one. A smaller one starts at the next renewal."
+          }
+        }
+      }
+    },
+    "plan.notice.termsChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התנאים השתנו בזמן שהמסך היה פתוח. לא חויבתם. בדקו את המחיר ונסו שוב."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The terms changed while this screen was open. You were not charged. Check the price and try again."
+          }
+        }
+      }
+    },
+    "problem.plan-units": {
+      "extractionState": "manual",
+      "localizations": {
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המסלול לא מכסה עוד אחד. הגדילו את המסלול, ואז הוסיפו."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan doesn't cover another one. Choose a larger plan, then add it."
+          }
+        }
+      }
+    },
     "plan.line.retry": {
       "extractionState": "manual",
       "localizations": {

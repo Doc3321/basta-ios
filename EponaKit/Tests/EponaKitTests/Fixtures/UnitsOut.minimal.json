@@ -1,0 +1,13 @@
+{
+ "add_until": null,
+ "can_add": true,
+ "count": 1,
+ "first_agorot": 1,
+ "next_agorot": 1,
+ "next_paid_for": null,
+ "paid_for": null,
+ "plan_key": "stands",
+ "price_agorot": 1,
+ "unit": "stand",
+ "vat_included": null
+}

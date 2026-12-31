@@ -163,13 +163,26 @@ class Handler(BaseHTTPRequestHandler):
             for p in ("starter", "pro", "growth")
             for per, i in (("monthly", "month"), ("yearly", "year"))
         ]
+        kind = STATE.get("units")  # "stand" or "barber": priced by how many are open
+        count = STATE.get("count", 2)
+        plan_key = {"stand": "stands", "barber": "barbershop"}.get(kind)
+        if kind:
+            name, top = ("stands", 20) if kind == "stand" else ("barbers", 10)
+            ids = [
+                {"product_id": f"com.eponaapp.business.{name}.{n}.monthly", "plan_key": plan_key, "interval": "month", "units": n}
+                for n in range(1, top + 1)
+            ]
+        if path.endswith("/trial"):
+            # Not Apple's signature: only the App Store on the simulator sees it.
+            self.reply(200, json.dumps({"free_trial": STATE["plan"] == "none", "signature": "e30.e30.e30"}).encode())
+            return
         if path.endswith("/transactions"):
             payload = json.loads(body)["transaction"].split(".")[1]
             bought = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["productId"]
             entry = next(p for p in ids if p["product_id"] == bought)
-            STATE.update(plan="apple", plan_key=entry["plan_key"], interval=entry["interval"])
+            STATE.update(plan="apple", plan_key=entry["plan_key"], interval=entry["interval"], paid_for=entry.get("units"))
         pays = STATE["plan"]
-        key = STATE.get("plan_key") or ("free" if pays == "none" else "pro")
+        key = plan_key or STATE.get("plan_key") or ("free" if pays == "none" else "pro")
         plans = [p | {"most_popular": p["key"] == "growth"} for p in PLANS["plans"]]
         if path.endswith("/plans"):
             value: dict = {"plans": plans}
@@ -177,14 +190,26 @@ class Handler(BaseHTTPRequestHandler):
             value = {
                 "enabled": True, "account_token": DATA["roles"][STATE["role"]]["/v1/auth/me"]["j"]["business"]["id"],
                 "products": ids, "pays_with": pays, "second_payment": False, "next_plan_key": None,
-                "state": "active" if pays == "apple" else None,
+                "state": "active" if pays == "apple" else None, "free_trial": bool(kind) and pays == "none",
             }
         else:
-            end = dt.date.today() + dt.timedelta(days=30)
+            trial = bool(kind) and STATE.get("trial", True)
+            end = dt.date.today() + dt.timedelta(days=14 if trial else 30)
+            plan = next((p for p in plans if p["key"] == key), None) or plans[0] | {
+                "key": plan_key, "name_he": "דוכנים" if kind == "stand" else "מספרה",
+                "name_en": "Stands" if kind == "stand" else "Barbershop",
+            }
+            paid = STATE.get("paid_for") if pays == "apple" else None
+            first, more = 1000, 1000  # made up; the app shows only the store's price
+            units = {
+                "plan_key": plan_key, "unit": kind, "count": count, "first_agorot": first, "next_agorot": more,
+                "price_agorot": first + (max(1, count) - 1) * more, "vat_included": None, "paid_for": paid,
+                "next_paid_for": None, "can_add": True, "add_until": end.isoformat() if paid and paid < count else None,
+            } if kind else None
             value = {
                 "billing_interval": STATE.get("interval", "month"), "cancel_at_period_end": False,
-                "period_end": end.isoformat(), "plan": next(p for p in plans if p["key"] == key),
-                "status": "active", "trial_ends_on": None,
+                "period_end": end.isoformat(), "plan": plan, "units": units,
+                "status": "trialing" if trial else "active", "trial_ends_on": end.isoformat() if trial else None,
             }
         self.reply(200, json.dumps(value, ensure_ascii=False).encode())
 

@@ -258,6 +258,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
     @State private var environment = Preferences.environment
+    @State private var billing: AppleBillingOut?
 
     var body: some View {
         Form {
@@ -321,7 +322,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            BusinessPlanLink()
+            BusinessPlanLink(billing: billing)
             // The business's presence: branding, WhatsApp, the app builder (WP6).
             PresenceSettingsSection()
             // "My goal today" for each worker or stand (`ops:manage`, like the web's /ops/settings).
@@ -369,6 +370,9 @@ struct SettingsView: View {
             #endif
         }
         .navigationTitle(Text("more.settings"))
+        .task {
+            if app.session.capabilities.managePlan { billing = try? await app.api.send(API.getAppleBilling()) }
+        }
     }
 }
 

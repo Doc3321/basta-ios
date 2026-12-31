@@ -1,0 +1,13 @@
+{
+ "add_until": "2026-10-04",
+ "can_add": true,
+ "count": 1,
+ "first_agorot": 1,
+ "next_agorot": 1,
+ "next_paid_for": 1,
+ "paid_for": 1,
+ "plan_key": "stands",
+ "price_agorot": 1,
+ "unit": "stand",
+ "vat_included": true
+}

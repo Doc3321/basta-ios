@@ -1,5 +1,6 @@
 {
  "interval": "month",
  "plan_key": "text",
- "product_id": "text"
+ "product_id": "text",
+ "units": 1
 }

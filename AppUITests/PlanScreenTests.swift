@@ -8,6 +8,7 @@ final class PlanScreenTests: XCTestCase {
     private var session: SKTestSession!
     private var folder = URL(fileURLWithPath: "/tmp")
     private var locale = "he"
+    private static var opened = false
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -24,16 +25,24 @@ final class PlanScreenTests: XCTestCase {
     }
 
     /// `pays`: how the server says the business pays now.
-    private func open(pays: String) throws {
+    private func open(pays: String, more: String = #""units":null"#) throws {
         var request = URLRequest(url: URL(string: "http://127.0.0.1:3000/__role")!)
         request.httpMethod = "POST"
-        request.httpBody = Data(#"{"role":"owner","signed_in":true,"plan":"\#(pays)","plan_key":null,"interval":"month"}"#.utf8)
+        request.httpBody = Data(#"{"role":"owner","signed_in":true,"plan":"\#(pays)","plan_key":null,"interval":"month",\#(more)}"#.utf8)
         let sent = expectation(description: "role")
         URLSession.shared.dataTask(with: request) { _, _, _ in sent.fulfill() }.resume()
         wait(for: [sent], timeout: 10)
         app.launchArguments = (locale == "en" ? ["-AppleLanguages", "(en)", "-AppleLocale", "en_IL"] : ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"])
             + ["-EponaStoreShots", "YES", "-EponaTab", "more"]
+        if !Self.opened {
+            // A new install's first launch signs in and may show its welcome cards.
+            app.launch()
+            Thread.sleep(forTimeInterval: 8)
+            app.terminate()
+            Self.opened = true
+        }
         app.launch()
+        Thread.sleep(forTimeInterval: 2)
         tap("more.settings")
         tap("settings.plan")
     }
@@ -42,6 +51,7 @@ final class PlanScreenTests: XCTestCase {
         let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
         _ = element.waitForExistence(timeout: 15)
         for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        if !(element.exists && element.isHittable) { shoot("missing-\(id)") }
         XCTAssertTrue(element.exists && element.isHittable, "\(id) is not on the screen")
         element.tap()
     }
@@ -75,6 +85,21 @@ final class PlanScreenTests: XCTestCase {
         for _ in 0..<4 { app.swipeDown() }
         shoot("5-restored")
         XCTAssertEqual(session.allTransactions().count, 1)
+    }
+
+    /// Priced by stands: the size starts at what is open, and the price follows it. The test store
+    /// charges a made-up 10 for each one.
+    func testASizeForTheStands() throws {
+        try open(pays: "none", more: #""units":"stand","count":2,"trial":true"#)
+        XCTAssertTrue(app.buttons["plan.buy.size"].waitForExistence(timeout: 20), "No size on sale")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '20'")).firstMatch.exists)
+        shoot("7-stands-trial")
+        try open(pays: "apple", more: #""units":"stand","count":3,"trial":false,"paid_for":2"#)
+        XCTAssertTrue(app.buttons["plan.buy.size"].waitForExistence(timeout: 20))
+        shoot("8-stands-too-small")
+        try open(pays: "none", more: #""units":"barber","count":3,"trial":true"#)
+        XCTAssertTrue(app.buttons["plan.buy.size"].waitForExistence(timeout: 20))
+        shoot("9-barbers-trial")
     }
 
     func testAWebPayerIsNotSoldAPlan() throws {

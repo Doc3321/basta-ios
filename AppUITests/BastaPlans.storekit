@@ -185,6 +185,966 @@
           "subscriptionGroupID": "21900001",
           "type": "RecurringSubscription",
           "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "200.00",
+          "familyShareable": false,
+          "groupNumber": 4,
+          "internalID": "6900000101",
+          "introductoryOffer": {
+            "internalID": "6900000201",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 20 stands, monthly",
+              "displayName": "Stands: 20",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 20, חודשי",
+              "displayName": "דוכנים: 20",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.20.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 20 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "190.00",
+          "familyShareable": false,
+          "groupNumber": 5,
+          "internalID": "6900000102",
+          "introductoryOffer": {
+            "internalID": "6900000202",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 19 stands, monthly",
+              "displayName": "Stands: 19",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 19, חודשי",
+              "displayName": "דוכנים: 19",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.19.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 19 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "180.00",
+          "familyShareable": false,
+          "groupNumber": 6,
+          "internalID": "6900000103",
+          "introductoryOffer": {
+            "internalID": "6900000203",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 18 stands, monthly",
+              "displayName": "Stands: 18",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 18, חודשי",
+              "displayName": "דוכנים: 18",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.18.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 18 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "170.00",
+          "familyShareable": false,
+          "groupNumber": 7,
+          "internalID": "6900000104",
+          "introductoryOffer": {
+            "internalID": "6900000204",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 17 stands, monthly",
+              "displayName": "Stands: 17",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 17, חודשי",
+              "displayName": "דוכנים: 17",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.17.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 17 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "160.00",
+          "familyShareable": false,
+          "groupNumber": 8,
+          "internalID": "6900000105",
+          "introductoryOffer": {
+            "internalID": "6900000205",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 16 stands, monthly",
+              "displayName": "Stands: 16",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 16, חודשי",
+              "displayName": "דוכנים: 16",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.16.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 16 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "150.00",
+          "familyShareable": false,
+          "groupNumber": 9,
+          "internalID": "6900000106",
+          "introductoryOffer": {
+            "internalID": "6900000206",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 15 stands, monthly",
+              "displayName": "Stands: 15",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 15, חודשי",
+              "displayName": "דוכנים: 15",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.15.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 15 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "140.00",
+          "familyShareable": false,
+          "groupNumber": 10,
+          "internalID": "6900000107",
+          "introductoryOffer": {
+            "internalID": "6900000207",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 14 stands, monthly",
+              "displayName": "Stands: 14",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 14, חודשי",
+              "displayName": "דוכנים: 14",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.14.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 14 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "130.00",
+          "familyShareable": false,
+          "groupNumber": 11,
+          "internalID": "6900000108",
+          "introductoryOffer": {
+            "internalID": "6900000208",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 13 stands, monthly",
+              "displayName": "Stands: 13",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 13, חודשי",
+              "displayName": "דוכנים: 13",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.13.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 13 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "120.00",
+          "familyShareable": false,
+          "groupNumber": 12,
+          "internalID": "6900000109",
+          "introductoryOffer": {
+            "internalID": "6900000209",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 12 stands, monthly",
+              "displayName": "Stands: 12",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 12, חודשי",
+              "displayName": "דוכנים: 12",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.12.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 12 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "110.00",
+          "familyShareable": false,
+          "groupNumber": 13,
+          "internalID": "6900000110",
+          "introductoryOffer": {
+            "internalID": "6900000210",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 11 stands, monthly",
+              "displayName": "Stands: 11",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 11, חודשי",
+              "displayName": "דוכנים: 11",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.11.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 11 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "100.00",
+          "familyShareable": false,
+          "groupNumber": 14,
+          "internalID": "6900000111",
+          "introductoryOffer": {
+            "internalID": "6900000211",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 10 stands, monthly",
+              "displayName": "Stands: 10",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 10, חודשי",
+              "displayName": "דוכנים: 10",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.10.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 10 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "90.00",
+          "familyShareable": false,
+          "groupNumber": 15,
+          "internalID": "6900000112",
+          "introductoryOffer": {
+            "internalID": "6900000212",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 9 stands, monthly",
+              "displayName": "Stands: 9",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 9, חודשי",
+              "displayName": "דוכנים: 9",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.9.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 9 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "80.00",
+          "familyShareable": false,
+          "groupNumber": 16,
+          "internalID": "6900000113",
+          "introductoryOffer": {
+            "internalID": "6900000213",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 8 stands, monthly",
+              "displayName": "Stands: 8",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 8, חודשי",
+              "displayName": "דוכנים: 8",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.8.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 8 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "70.00",
+          "familyShareable": false,
+          "groupNumber": 17,
+          "internalID": "6900000114",
+          "introductoryOffer": {
+            "internalID": "6900000214",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 7 stands, monthly",
+              "displayName": "Stands: 7",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 7, חודשי",
+              "displayName": "דוכנים: 7",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.7.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 7 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "60.00",
+          "familyShareable": false,
+          "groupNumber": 18,
+          "internalID": "6900000115",
+          "introductoryOffer": {
+            "internalID": "6900000215",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 6 stands, monthly",
+              "displayName": "Stands: 6",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 6, חודשי",
+              "displayName": "דוכנים: 6",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.6.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 6 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "50.00",
+          "familyShareable": false,
+          "groupNumber": 19,
+          "internalID": "6900000116",
+          "introductoryOffer": {
+            "internalID": "6900000216",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 5 stands, monthly",
+              "displayName": "Stands: 5",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 5, חודשי",
+              "displayName": "דוכנים: 5",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.5.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 5 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "40.00",
+          "familyShareable": false,
+          "groupNumber": 20,
+          "internalID": "6900000117",
+          "introductoryOffer": {
+            "internalID": "6900000217",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 4 stands, monthly",
+              "displayName": "Stands: 4",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 4, חודשי",
+              "displayName": "דוכנים: 4",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.4.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 4 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "30.00",
+          "familyShareable": false,
+          "groupNumber": 21,
+          "internalID": "6900000118",
+          "introductoryOffer": {
+            "internalID": "6900000218",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 3 stands, monthly",
+              "displayName": "Stands: 3",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 3, חודשי",
+              "displayName": "דוכנים: 3",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.3.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 3 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "20.00",
+          "familyShareable": false,
+          "groupNumber": 22,
+          "internalID": "6900000119",
+          "introductoryOffer": {
+            "internalID": "6900000219",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 2 stands, monthly",
+              "displayName": "Stands: 2",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 2, חודשי",
+              "displayName": "דוכנים: 2",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.2.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 2 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "10.00",
+          "familyShareable": false,
+          "groupNumber": 23,
+          "internalID": "6900000120",
+          "introductoryOffer": {
+            "internalID": "6900000220",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 1 stands, monthly",
+              "displayName": "Stands: 1",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, דוכנים: 1, חודשי",
+              "displayName": "דוכנים: 1",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.stands.1.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Stands 1 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "100.00",
+          "familyShareable": false,
+          "groupNumber": 24,
+          "internalID": "6900000121",
+          "introductoryOffer": {
+            "internalID": "6900000221",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 10 barbers, monthly",
+              "displayName": "Barbers: 10",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 10, חודשי",
+              "displayName": "ספרים: 10",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.10.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 10 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "90.00",
+          "familyShareable": false,
+          "groupNumber": 25,
+          "internalID": "6900000122",
+          "introductoryOffer": {
+            "internalID": "6900000222",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 9 barbers, monthly",
+              "displayName": "Barbers: 9",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 9, חודשי",
+              "displayName": "ספרים: 9",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.9.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 9 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "80.00",
+          "familyShareable": false,
+          "groupNumber": 26,
+          "internalID": "6900000123",
+          "introductoryOffer": {
+            "internalID": "6900000223",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 8 barbers, monthly",
+              "displayName": "Barbers: 8",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 8, חודשי",
+              "displayName": "ספרים: 8",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.8.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 8 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "70.00",
+          "familyShareable": false,
+          "groupNumber": 27,
+          "internalID": "6900000124",
+          "introductoryOffer": {
+            "internalID": "6900000224",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 7 barbers, monthly",
+              "displayName": "Barbers: 7",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 7, חודשי",
+              "displayName": "ספרים: 7",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.7.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 7 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "60.00",
+          "familyShareable": false,
+          "groupNumber": 28,
+          "internalID": "6900000125",
+          "introductoryOffer": {
+            "internalID": "6900000225",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 6 barbers, monthly",
+              "displayName": "Barbers: 6",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 6, חודשי",
+              "displayName": "ספרים: 6",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.6.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 6 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "50.00",
+          "familyShareable": false,
+          "groupNumber": 29,
+          "internalID": "6900000126",
+          "introductoryOffer": {
+            "internalID": "6900000226",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 5 barbers, monthly",
+              "displayName": "Barbers: 5",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 5, חודשי",
+              "displayName": "ספרים: 5",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.5.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 5 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "40.00",
+          "familyShareable": false,
+          "groupNumber": 30,
+          "internalID": "6900000127",
+          "introductoryOffer": {
+            "internalID": "6900000227",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 4 barbers, monthly",
+              "displayName": "Barbers: 4",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 4, חודשי",
+              "displayName": "ספרים: 4",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.4.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 4 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "30.00",
+          "familyShareable": false,
+          "groupNumber": 31,
+          "internalID": "6900000128",
+          "introductoryOffer": {
+            "internalID": "6900000228",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 3 barbers, monthly",
+              "displayName": "Barbers: 3",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 3, חודשי",
+              "displayName": "ספרים: 3",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.3.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 3 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "20.00",
+          "familyShareable": false,
+          "groupNumber": 32,
+          "internalID": "6900000129",
+          "introductoryOffer": {
+            "internalID": "6900000229",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 2 barbers, monthly",
+              "displayName": "Barbers: 2",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 2, חודשי",
+              "displayName": "ספרים: 2",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.2.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 2 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "10.00",
+          "familyShareable": false,
+          "groupNumber": 33,
+          "internalID": "6900000130",
+          "introductoryOffer": {
+            "internalID": "6900000230",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Basta AI, 1 barbers, monthly",
+              "displayName": "Barbers: 1",
+              "locale": "en_US"
+            },
+            {
+              "description": "Basta AI, ספרים: 1, חודשי",
+              "displayName": "ספרים: 1",
+              "locale": "he"
+            }
+          ],
+          "productID": "com.eponaapp.business.barbers.1.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Barbers 1 monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
         }
       ]
     }
